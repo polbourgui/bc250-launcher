@@ -102,3 +102,8 @@ Classés par intérêt pour Paul :
 7. **Services systemd utilisateur** plutôt que des fils dans le menu (vérification de mises à jour, mesures, sauvegardes),
    avec une petite API locale (socket Unix) que le menu interroge.
 8. Profils de réglages par jeu (Qualité / Performance), images personnalisées pour les jeux sans illustration.
+
+## Refonte bc250-launcher (décidée le 20/12/2026)
+
+Le projet devient un launcher manette générique pour la BC-250 (multi-sources, centre BC-250, communauté).
+Plan, décisions et étapes : [PLAN-bc250-launcher.md](PLAN-bc250-launcher.md).
