@@ -35,6 +35,11 @@ avec la communauté :
 | Session | **labwc** par défaut, **gamescope en option par jeu** |
 | Méthode | Ce plan d'abord, puis une PR par étape |
 | Licence | **MIT** (fichier `LICENSE`, 20/12/2026) : pas de code GPL copié dans le launcher ; les outils GPL sont seulement lancés ou lus |
+| Contact amont (control center) | **Plus tard**, après la v1 du centre BC-250 |
+| Dossiers de jeux | **`~/Games/<Plateforme>`** (convention MastaG) ; `~/Jeux/PS5` repris par la migration chez Paul |
+| Veille machine (bc250-sleep) | **Intégrée mais désactivée** par défaut (option des Réglages, visible seulement si bc250-sleep est installé). Sur la BC-250 de Paul, la règle « pas de veille » de `CLAUDE.md` reste en vigueur tant qu'il ne l'active pas |
+| Steam | **En arrière-plan** (`steam -silent` au démarrage de la session) ; `kytyps5-run` le décharge pendant un jeu PS5 |
+| Données réelles BC-250 (fixtures) | **Plus tard**, à l'étape 10 |
 
 ## 3. Session : labwc + gamescope par jeu
 
@@ -151,7 +156,7 @@ compte le temps de jeu (toutes les 30 s, session ≥ 30 s comme aujourd'hui), m�
 | Source | Détection | Bibliothèque | Lancement | Notes |
 | --- | --- | --- | --- | --- |
 | **PS5 (Kyty)** | `kytyps5-run` | dossiers configurables (défaut `~/Games/PS5` comme MastaG ; Paul : `~/Jeux/PS5`) : `*.lz4.zar`, dossiers `eboot.bin` | `kytyps5-run <jeu>` | onglets Émulateur, Patchs, dernière quête (modules). `kytyps5-run` décharge déjà Steam par défaut *(cf. doc MastaG)* → simplifier le handoff |
-| **Steam** | `~/.local/share/Steam` | `libraryfolders.vdf` + `appmanifest_*.acf` ; raccourcis non-Steam (`shortcuts.vdf`) en option | `steam steam://rungameid/<id>` (avec `-gamepadui` si Big Picture voulu) | tuile « Ouvrir Big Picture » conservée ; Steam peut rester fermé tant qu'on ne lance pas un jeu Steam |
+| **Steam** | `~/.local/share/Steam` | `libraryfolders.vdf` + `appmanifest_*.acf` ; raccourcis non-Steam (`shortcuts.vdf`) en option | `steam steam://rungameid/<id>` (avec `-gamepadui` si Big Picture voulu) | tuile « Ouvrir Big Picture » conservée ; Steam démarre en arrière-plan avec la session (`-silent`) ; `kytyps5-run` le décharge pendant un jeu PS5 |
 | **Heroic** | `heroic` ou Flatpak `com.heroicgameslauncher.hgl` | `legendaryConfig/legendary/installed.json`, `gog_store/installed.json`, caches `store_cache/*` *(chemins à vérifier)* | `heroic --no-gui heroic://launch/<runner>/<appName>` *(syntaxe à vérifier)* | Heroic gère comptes, téléchargements, Proton ; suivi du jeu par descendance de processus |
 | **PS4** | `shadps4` | `~/Games/PS4` | *(à vérifier)* | dépôt d'origine shadPS4 |
 | **PS3** | `rpcs3` | `~/Games/PS3` (dossiers `PS3_GAME`, `EBOOT.BIN`) + jeux installés dans `~/.config/rpcs3/dev_hdd0/game` | `rpcs3 --no-gui <chemin>` | |
@@ -315,12 +320,9 @@ Ensuite : services embarqués (§9) dans l'ordre de `docs/CONTEXTE.md`.
 
 1. ~~Licence~~ : **MIT**, décidé le 20/12/2026. Reste à faire clarifier par Necrosiak la licence de bc250-toolkit-decky
    (BSD-3 dans `LICENSE`, GPL-3.0 dans `package.json`) avant de réutiliser sa base de correctifs par jeu.
-2. **Contact amont** : veux-tu que je prépare une proposition (issue) pour movacx/bc250-control-center sur un
-   protocole « launcher » (§7.3) ? Rien ne sera publié sans ton accord.
-3. **Dossiers de jeux** : convention `~/Games/<Plateforme>` (MastaG) par défaut, en gardant `~/Jeux/PS5` chez toi ?
-4. **Veille machine** : la règle actuelle l'interdit ; bc250-sleep reste-t-il hors du launcher, ou intégré
-   désactivé par défaut ?
-5. **Steam au démarrage** : lancer Steam en arrière-plan (`-silent`) pour des lancements rapides, ou seulement à
-   la demande (plus de mémoire libre pour Kyty) ?
-6. Capturer sur ta BC-250, pour les fixtures : `bc250-control-center-cli --json telemetry`, `wpctl status`,
-   `wlr-randr`, et dire quels outils BC-250 sont installés (`pacman -Qs bc250`).
+2. ~~Contact amont~~ : plus tard (après l'étape 10).
+3. ~~Dossiers de jeux~~ : `~/Games/<Plateforme>`.
+4. ~~Veille machine~~ : intégrée, désactivée par défaut.
+5. ~~Steam au démarrage~~ : en arrière-plan.
+6. Fixtures réelles de la BC-250 : à l'étape 10 (`bc250-control-center-cli --json telemetry`, `wpctl status`,
+   `wlr-randr`, `pacman -Qs bc250`).
