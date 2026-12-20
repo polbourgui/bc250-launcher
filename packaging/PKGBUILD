@@ -14,7 +14,8 @@ license=('MIT')
 depends=('python' 'python-pygame' 'labwc' 'xorg-xwayland' 'xdg-desktop-portal-wlr' 'grim' 'wlopm'
          'pacman-contrib' 'sudo' 'systemd')
 makedepends=('git')
-optdepends=('kytyps5-native-git: PS5 games (KytyPS5 Native)'
+optdepends=('wtype: on-screen keyboard (Guide + Y in an app) types with it'
+            'kytyps5-native-git: PS5 games (KytyPS5 Native)'
             'zarchive: bc250-convert (game folder to .zar)'
             'steam: Steam library and Big Picture'
             'heroic-games-launcher-bin: Epic, GOG and Amazon games'

@@ -14,6 +14,8 @@ fi
 
 sudo pacman -S --needed labwc xorg-xwayland python-pygame zarchive xdg-desktop-portal-wlr grim \
     pacman-contrib wlopm
+# clavier virtuel (PS + Triangle dans une appli) : tape avec wtype ; facultatif
+sudo pacman -S --needed wtype || echo "wtype non installé : le clavier virtuel s'affichera sans pouvoir taper."
 
 # le code du launcher (paquet Python) dans /usr/local/lib/bc250-launcher, lancé par bc250-launcher
 pkgdst=/usr/local/lib/bc250-launcher

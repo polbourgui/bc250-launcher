@@ -84,6 +84,8 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.controllers, self.held, self.dir_held, self.stick = {}, set(), {}, {}
         self.pad_families, self.last_pad = {}, None    # instance SDL -> famille (glyphes)
         self.combo_since = None
+        self.osk_proc = None            # clavier virtuel (bc250-launcher --keyboard)
+        self.osk_combo = False
         self.create_at, self.create_combo = 0.0, False
         # stockage, mises à jour, veille
         self.storage_open, self.sto_i = False, 0
@@ -303,6 +305,10 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                 if was_ps5 and self.home() == "steam":
                     self.open_steam()
             elif self.state == "running":
+                osk = {pygame.CONTROLLER_BUTTON_GUIDE, pygame.CONTROLLER_BUTTON_Y} <= self.held
+                if osk and not self.osk_combo and self.current.kind == "app":
+                    self.toggle_keyboard()
+                self.osk_combo = osk
                 combo = {pygame.CONTROLLER_BUTTON_GUIDE, pygame.CONTROLLER_BUTTON_BACK}
                 if combo <= self.held:
                     if self.combo_since is None:
@@ -376,6 +382,9 @@ def main():
                 for line in save_strings(p):
                     print("   ", line)
         return 0
+    if sys.argv[1:] == ["--keyboard"]:
+        from .osk import run as run_keyboard          # clavier virtuel (ouvert par le launcher pendant une appli)
+        return run_keyboard()
     if sys.argv[1:] == ["--migrate"]:
         r = migrate.run(force=True)
         print(t('Migration depuis kyty-menu : {} fichier(s) copié(s), {} déjà présent(s) (gardés), {} erreur(s).', r['copied'], r['kept'], len(r['errors'])))

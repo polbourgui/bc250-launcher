@@ -104,6 +104,7 @@ session.
 | Screenshot in a PS5 game | Create / View (short press) | — |
 | Quit the running PS5 game | Hold Guide + Create 2 s | — |
 | Close a Steam game, emulator or app | Hold Guide + Select 2 s | — |
+| On-screen keyboard (in an app) | Guide + Y | — |
 
 Play time is counted for games started from the launcher or from Big Picture, saved every 30 s in
 `~/.local/share/bc250-launcher/stats.json`.
@@ -123,6 +124,9 @@ Play time is counted for games started from the launcher or from Big Picture, sa
   Ryujinx, Lichii (package or Flatpak). The launcher installs no emulator and ships no BIOS, keys or firmware.
 - **Apps**: any installed `.desktop` app can get a tile (Settings > Apps); Firefox, VacuumTube, Kodi, OBS Studio and
   BC250 Control Center by default.
+  **On-screen keyboard**: Guide + Y in an app (Firefox…) shows a controller-driven keyboard at the bottom of the
+  screen (A type, X delete, Y space, L1 shift, R1 symbols and accents, Start Enter, B close). Keys are sent with
+  `wtype` (package `wtype`); the keyboard window never takes focus (XWayland override-redirect).
 
 Folders can be changed in `~/.config/bc250-launcher/config.json`, e.g. `"dirs": {"emu.ps2": ["~/Games/PS2"]}`.
 

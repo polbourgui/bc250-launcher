@@ -85,6 +85,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net`, `bc250` (Centre BC-250 : capteurs hwmon, noyau, journal, services, versions, audio `wpctl` ; lecture seule, fil `Monitor`), `stability` (journal de stabilité : fin de partie, erreurs GPU et plantages du journal du noyau, `stability.json` ; `Source.crash_names`) |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam), `gamescope` (options par jeu / source, `wrap()`) |
 | `input/controller.py` | manette / clavier, combos |
+| `osk.py` | clavier virtuel (`bc250-launcher --keyboard`, ouvert par PS + Triangle pendant une appli) : processus à part, fenêtre X11 override-redirect de type utility (pas de focus), touches par `wtype` |
 | `ui/` | `theme`, `look` (retouches empilables : `self.look`, `self.R(px)` pour les rayons), `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |
 | `i18n/` | `t()`, `N()`, `set_lang()`, `en.json` ; `keys.py` liste les textes marqués |
 | `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs`, `bc250` (page Centre BC-250) |

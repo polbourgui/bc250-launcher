@@ -2,6 +2,7 @@
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -15,6 +16,10 @@ from . import gamescope
 from ..system.stats import game_key
 from ..modules.kyty_patches import load_patches
 from ..i18n import t
+
+# clavier virtuel : le paquet lancé avec le même Python (installé hors du sys.path : PYTHONPATH)
+_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+KEYBOARD_CMD = ["env", f"PYTHONPATH={_ROOT}", sys.executable, "-m", "bc250_launcher", "--keyboard"]
 
 
 class LaunchMixin:
@@ -126,10 +131,22 @@ class LaunchMixin:
                 self.play["start"] = time.time()
         if prev in ("running", "quitting") and st not in ("running", "quitting"):
             self.end_play()
+            self.close_keyboard()
         elif st == "menu":
             self.play = None             # lancement abandonné (Steam n'a pas démarré…)
         if prev == "running" and st != "running":
             self.end_tracking()
+
+    def toggle_keyboard(self):
+        """PS + Triangle pendant une appli : ouvre ou ferme le clavier virtuel (processus à part)."""
+        if self.osk_proc and self.osk_proc.poll() is None:
+            return self.close_keyboard()
+        self.osk_proc = run_detached(KEYBOARD_CMD)
+
+    def close_keyboard(self):
+        p, self.osk_proc = self.osk_proc, None
+        if p and p.poll() is None:
+            p.terminate()
 
     def end_play(self, started=True):
         """Fin de partie : note-la dans le journal de stabilité (analyse dans un fil)."""
