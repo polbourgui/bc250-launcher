@@ -107,4 +107,4 @@ class UpdatesMixin:
             if "password" in line or line.startswith("sudo"):
                 line = "sudo refuse la commande : relance bash install.sh"
             self.upd = dict(self.upd, status="failed", error=line)
-            self.flash("Échec de la mise à jour (journal : ~/.cache/kyty-menu/update.log)", 8)
+            self.flash("Échec de la mise à jour (journal : ~/.cache/bc250-launcher/update.log)", 8)

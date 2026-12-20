@@ -1,5 +1,5 @@
 #!/bin/bash
-echo "steam $*" >> "${KYTY_TEST_CALLS:-/tmp/kyty-test-calls}"
+echo "steam $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
 last=${@: -1}
 case "$*" in *-shutdown*) pkill -f "fake-steam-client"; exit;; esac
 pgrep -f fake-steam-client >/dev/null || (exec -a "fake-steam-client" sleep 30) &

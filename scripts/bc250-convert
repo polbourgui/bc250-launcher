@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""kyty-convert : prépare un jeu PS5 pour Kyty (dossier -> .zar -> .lz4.zar dans ~/Jeux/PS5).
+"""bc250-convert : prépare un jeu PS5 pour Kyty (dossier -> .zar -> .lz4.zar dans ~/Jeux/PS5).
 
-Usage : kyty-convert <dossier du jeu | fichier .zar | dossier de téléchargement>
-Lancé automatiquement par Transmission (kyty-convert-hook) à la fin d'un téléchargement.
+Usage : bc250-convert <dossier du jeu | fichier .zar | dossier de téléchargement>
+Lancé automatiquement par Transmission (bc250-convert-hook) à la fin d'un téléchargement.
 
 - Les conversions passent une par une (file d'attente).
 - Pause automatique pendant qu'un jeu PS5 tourne (kyty_emulator), reprise ensuite.
 - Le téléchargement d'origine n'est pas touché (partage en cours) ; seul le .zar intermédiaire est supprimé.
-- Journal : ~/.cache/kyty-convert.log
+- Journal : ~/.cache/bc250-launcher/convert.log
+- Réglages : variables BC250_CONVERT_DEST, _WORK, _THREADS, _LEVEL (anciens noms KYTY_CONVERT_* acceptés).
 """
 import fcntl
 import json
@@ -20,13 +21,20 @@ import sys
 import time
 
 HOME = os.path.expanduser("~")
-DEST = os.environ.get("KYTY_CONVERT_DEST", os.path.join(HOME, "Jeux/PS5"))
-WORK = os.environ.get("KYTY_CONVERT_WORK", os.path.join(HOME, "Jeux/PS5-conversion"))
-THREADS = os.environ.get("KYTY_CONVERT_THREADS", "8")
-LEVEL = os.environ.get("KYTY_CONVERT_LEVEL", "9")
-CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache")))
-LOG = os.path.join(CACHE, "kyty-convert.log")
-LOCK = os.path.join(CACHE, "kyty-convert.lock")
+
+
+def env(name, default):
+    """BC250_CONVERT_<name>, ou l'ancien KYTY_CONVERT_<name>."""
+    return os.environ.get("BC250_CONVERT_" + name, os.environ.get("KYTY_CONVERT_" + name, default))
+
+
+DEST = env("DEST", os.path.join(HOME, "Jeux/PS5"))
+WORK = env("WORK", os.path.join(HOME, "Jeux/PS5-conversion"))
+THREADS = env("THREADS", "8")
+LEVEL = env("LEVEL", "9")
+CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME", os.path.join(HOME, ".cache")), "bc250-launcher")
+LOG = os.path.join(CACHE, "convert.log")
+LOCK = os.path.join(CACHE, "convert.lock")
 EMU = shutil.which("kyty_emulator") or "/usr/bin/kyty_emulator"
 
 
@@ -202,7 +210,7 @@ def main():
         return 0
     kind, path = found
     if kind == "pkg":
-        log(f"  {path} : fichier .pkg, non pris en charge. Extrais-le en dossier, puis : kyty-convert <dossier>")
+        log(f"  {path} : fichier .pkg, non pris en charge. Extrais-le en dossier, puis : bc250-convert <dossier>")
         return 0
 
     name = game_name(kind, path)

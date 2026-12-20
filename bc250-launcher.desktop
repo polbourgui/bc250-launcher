@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=BC-250 Launcher (manette)
+Comment=Launcher plein écran piloté à la manette (labwc + bc250-launcher)
+Exec=/usr/local/bin/bc250-launcher-session
+Type=Application
+DesktopNames=labwc;wlroots

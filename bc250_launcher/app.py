@@ -22,6 +22,7 @@ from .modules.captures import list_captures
 from .system.storage import measure_sizes
 from .system.display import has_wlopm
 from .ui.constants import LIB_FILTERS
+from . import migrate
 
 from .ui.anim import AnimMixin
 from .ui.assets import AssetsMixin
@@ -42,14 +43,15 @@ from .ui.screens.dialogs import DialogsMixin
 
 class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMixin, LaunchMixin, WidgetsMixin, FrameMixin, HomeMixin, LibraryMixin, CapturesMixin, SettingsMixin, GameMixin, DialogsMixin):
     def __init__(self):
+        migrate.run()               # une fois : réglages et temps de jeu de kyty-menu (ancien nom)
         pygame.display.init()
         pygame.font.init()
         sdlctl.init()
         pygame.mouse.set_visible(False)
-        windowed = bool(os.environ.get("KYTY_MENU_WINDOWED"))
+        windowed = bool(os.environ.get("BC250_LAUNCHER_WINDOWED") or os.environ.get("KYTY_MENU_WINDOWED"))
         self.display = pygame.display.set_mode((1280, 720) if windowed else (0, 0),
                                                0 if windowed else pygame.FULLSCREEN)
-        pygame.display.set_caption("Kyty")
+        pygame.display.set_caption("BC-250 Launcher")
         self.W, self.H = self.display.get_size()
         # dessin sur une image opaque recopiée d'un bloc (Wayland : sinon textes en rectangles pleins)
         self.screen = pygame.Surface((self.W, self.H), 0, 32)
@@ -274,8 +276,12 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                 clock.tick(60 if self.animating else 30)
 
 
+RESTART = 75   # code de sortie non nul : la boucle de labwc/autostart relance le launcher
+
+
 def main():
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))      # arrêt : la boucle d'autostart s'arrête
+    signal.signal(signal.SIGHUP, lambda *_: sys.exit(RESTART))  # relance : pkill -HUP -f bc250-launcher
     if len(sys.argv) == 3 and sys.argv[1] == "--save-info":
         # diagnostic : textes trouvés dans les sauvegardes d'un jeu PS5
         base = os.path.join(SAVE_ROOT, sys.argv[2])
@@ -286,4 +292,12 @@ def main():
                 for line in save_strings(p):
                     print("   ", line)
         return 0
+    if sys.argv[1:] == ["--migrate"]:
+        r = migrate.run(force=True)
+        print(f"Migration depuis kyty-menu : {r['copied']} fichier(s) copié(s), "
+              f"{r['kept']} déjà présent(s) (gardés), {len(r['errors'])} erreur(s).")
+        for e in r["errors"]:
+            print("  ", e)
+        print("Journal :", migrate.LOG)
+        return 1 if r["errors"] else 0
     return Menu().run()

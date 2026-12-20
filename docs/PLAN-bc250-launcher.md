@@ -36,7 +36,7 @@ avec la communauté :
 | Méthode | Ce plan d'abord, puis une PR par étape |
 | Licence | **MIT** (fichier `LICENSE`, 20/12/2026) : pas de code GPL copié dans le launcher ; les outils GPL sont seulement lancés ou lus |
 | Contact amont (control center) | **Plus tard**, après la v1 du centre BC-250 |
-| Dossiers de jeux | **`~/Games/<Plateforme>`** (convention MastaG) ; `~/Jeux/PS5` repris par la migration chez Paul |
+| Dossiers de jeux | **`~/Games/<Plateforme>`** (convention MastaG) ; `~/Jeux/PS5` gardé chez Paul : dossiers configurables à l'étape 3 (d'ici là, `~/Jeux/PS5` et `~/Games/PS5` sont lus tous les deux) |
 | Veille machine (bc250-sleep) | **Intégrée mais désactivée** par défaut (option des Réglages, visible seulement si bc250-sleep est installé). Sur la BC-250 de Paul, la règle « pas de veille » de `CLAUDE.md` reste en vigueur tant qu'il ne l'active pas |
 | Steam | **En arrière-plan** (`steam -silent` au démarrage de la session) ; `kytyps5-run` le décharge pendant un jeu PS5 |
 | Données réelles BC-250 (fixtures) | **Plus tard**, à l'étape 10 |
@@ -270,11 +270,14 @@ Place réservée, rien d'implémenté dans cette refonte :
 | `kyty-minimal-session`, `kyty-minimal.desktop` | `bc250-launcher-session`, `bc250-launcher.desktop` |
 | `~/.config/kyty-labwc/` | `~/.config/bc250-launcher/labwc/` |
 | `~/.config/kyty-menu/` (conf, thèmes) | `~/.config/bc250-launcher/` |
-| `~/.local/share/kyty-menu/stats.json` | `~/.local/share/bc250-launcher/stats.json` (clés converties en `uid`) |
+| `~/.local/share/kyty-menu/stats.json` | `~/.local/share/bc250-launcher/stats.json` (clés converties en `uid` à l'étape 3, avec l'interface `Source`) |
 | `~/.cache/kyty-menu/` | `~/.cache/bc250-launcher/` |
 | `$XDG_RUNTIME_DIR/kyty-menu/pid` | `$XDG_RUNTIME_DIR/bc250-launcher/pid` |
-| `kyty-handoff`, `kyty-update`, `kyty-convert*`, `kyty-steam-shortcuts`, `kyty-add-shortcut` | `bc250-*` ; les anciens noms restent une version comme liens (raccourcis Steam existants) |
+| `kyty-handoff`, `kyty-update`, `kyty-convert*`, `kyty-steam-shortcuts`, `kyty-add-shortcut` | `bc250-*` (dans `scripts/`) ; les anciens noms restent des liens (`kyty-update` est retiré). `kyty-handoff` reste tant que des raccourcis Steam le désignent : les réécrire changerait leur identifiant Steam |
 | `/etc/sudoers.d/kyty-update` | `/etc/sudoers.d/bc250-update` (même règle : une commande exacte sans argument) |
+| `~/.config/kyty-menu/themes/`, `config.json` | `~/.config/bc250-launcher/` |
+| `~/.cache/kyty-convert.log`, `~/.cache/kyty-menu.log` | `~/.cache/bc250-launcher/convert.log`, `launcher.log` |
+| `.bak-kytymenu` (copie de l'original avant 1re écriture) | `.bak-bc250-launcher` (pas de seconde copie si `.bak-kytymenu` existe) |
 
 **Inchangés** (appartiennent à Kyty) : `~/.config/KytyPS5-Native/…`, `~/.local/share/KytyPS5-Native/…`,
 sauvegardes, `~/Images/Captures Kyty/` (dossier de captures déplaçable en option, jamais supprimé).
@@ -302,7 +305,7 @@ Chaque étape = une PR testée hors matériel, avec la liste de ce que Paul doit
 | --- | --- | --- | --- |
 | 0 | **Ce plan** | — | relecture |
 | 1 ✅ | Découpage de `kyty-menu.py` en paquet `bc250_launcher/` **sans changement de comportement** (PNG identiques) | aucun | le menu se lance et tout marche comme avant |
-| 2 | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
+| 2 ✅ | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
 | 3 | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
 | 4 | i18n FR/EN, glyphes et API GameController, détection d'écran | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |
 | 5 | Option gamescope par jeu | réglage dans la page jeu | un jeu avec / sans gamescope, perfs et VRAM |

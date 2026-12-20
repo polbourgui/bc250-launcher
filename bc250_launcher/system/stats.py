@@ -3,11 +3,11 @@ import json
 import os
 import time
 
-from ..paths import DATA
+from ..paths import APP_DATA
 
 
 # --------------------------------------------------------------- temps de jeu
-STATS_FILE = os.path.join(DATA, "kyty-menu", "stats.json")
+STATS_FILE = os.path.join(APP_DATA, "stats.json")
 MIN_SESSION_S = 30          # en dessous : lancement raté, pas compté comme session
 
 

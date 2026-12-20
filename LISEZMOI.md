@@ -1,20 +1,33 @@
-# Kyty minimal : session manette pour la BC-250
+# BC-250 Launcher : session manette pour la BC-250
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `kyty-menu`, un menu plein écran qui liste les jeux de `~/Jeux/PS5` et les lance avec `kytyps5-run`. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+(Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
+
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui liste les jeux de `~/Jeux/PS5` et les lance avec `kytyps5-run`. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
 ```
-cd ~/kyty-minimal
+cd ~/kyty-minimal        # dossier où le dépôt est cloné
 bash install.sh
 ```
 
 Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
-- `/usr/local/bin/kyty-menu` (lanceur), le code du menu dans `/usr/local/lib/bc250-launcher/`, et `/usr/local/bin/kyty-minimal-session`
-- `/usr/share/wayland-sessions/kyty-minimal.desktop`
-- `~/.config/kyty-labwc/` (configuration labwc séparée de tout autre usage)
+- `/usr/local/bin/bc250-launcher` (lanceur), le code dans `/usr/local/lib/bc250-launcher/`, `/usr/local/bin/bc250-launcher-session`
+  et les outils `bc250-handoff`, `bc250-steam-shortcuts`, `bc250-add-shortcut`, `bc250-convert`, `bc250-convert-hook`, `bc250-update`
+- `/usr/share/wayland-sessions/bc250-launcher.desktop`
+- `~/.config/bc250-launcher/` : `config.json`, `themes/`, `labwc/` (configuration labwc séparée de tout autre usage)
 
-Déconnecte-toi et choisis **Kyty minimal (manette)** sur l'écran de connexion.
+Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexion.
+
+### Mise à jour depuis « Kyty minimal »
+
+`bash install.sh` s'en charge :
+- réglages, thèmes, temps de jeu et cache de `kyty-menu` sont **copiés** au nouvel emplacement (les anciens restent
+  intacts ; journal : `~/.cache/bc250-launcher/migration.log`). À refaire à la main : `bc250-launcher --migrate` ;
+- les anciens noms (`kyty-menu`, `kyty-handoff`, `kyty-convert-hook`, `kyty-steam-shortcuts`…) deviennent des liens vers
+  les nouveaux : les raccourcis Steam et Transmission continuent de marcher sans rien changer ;
+- si la connexion automatique désigne encore `kyty-minimal.desktop`, cette entrée est gardée (elle lance BC-250 Launcher)
+  et `install.sh` indique le fichier où remplacer le nom.
 
 ## Utilisation (interface façon Steam Deck)
 
@@ -40,9 +53,9 @@ Déconnecte-toi et choisis **Kyty minimal (manette)** sur l'écran de connexion.
 | Capture d'écran en jeu PS5 | Create (appui court) | — |
 | Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
 
-**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/kyty-menu/stats.json`.
+**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`.
 
-**Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `kyty-menu --save-info PPSA38500`.
+**Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `bc250-launcher --save-info PPSA38500`.
 
 **Captures** : `~/Images/Captures Kyty/<jeu>/`. Appui court sur Create pendant un jeu PS5 ; PS + Create sert à quitter, et dans les jeux Steam Create reste au jeu (capture Steam : Steam + R1).
 
@@ -54,25 +67,25 @@ Déconnecte-toi et choisis **Kyty minimal (manette)** sur l'écran de connexion.
 
 ## Steam Big Picture comme accueil
 
-Par défaut (« Accueil : Steam » dans la barre système), la session s'ouvre directement sur **Steam Big Picture**. Le menu Kyty reste en arrière-plan :
+Par défaut (« Accueil : Steam » dans la barre système), la session s'ouvre directement sur **Steam Big Picture**. Le launcher reste en arrière-plan :
 
-- Un jeu PS5 lancé depuis Steam passe par `kyty-handoff` : Steam se ferme (mémoire libérée), le menu lance le jeu, puis rouvre Big Picture quand tu le quittes.
-- Quitter Steam (Alimentation > Quitter Steam) affiche le menu Kyty : réglages des jeux PS5, thèmes, Bureau KDE, Éteindre. La tuile Steam y rouvre Big Picture.
-- « Accueil : Menu » revient au fonctionnement précédent (le menu Kyty d'abord).
+- Un jeu PS5 lancé depuis Steam passe par `bc250-handoff` : Steam se ferme (mémoire libérée), le menu lance le jeu, puis rouvre Big Picture quand tu le quittes.
+- Quitter Steam (Alimentation > Quitter Steam) affiche le launcher : réglages des jeux PS5, thèmes, Bureau KDE, Éteindre. La tuile Steam y rouvre Big Picture.
+- « Accueil : Menu » revient au fonctionnement précédent (le launcher d'abord).
 
-Pour que les raccourcis PS5 de Steam passent par `kyty-handoff`, Steam fermé :
+Pour que les raccourcis PS5 de Steam passent par `bc250-handoff`, Steam fermé (les raccourcis déjà passés par l'ancien `kyty-handoff` sont laissés tels quels, c'est un lien vers `bc250-handoff`) :
 
 ```
-kyty-steam-shortcuts
+bc250-steam-shortcuts
 ```
 
 À relancer après chaque `kytyps5-steam-sync` (qui remet `kytyps5-run` pour les nouveaux jeux). `kyty-steam-shortcuts --undo` remet tout comme avant. Hors de la session Kyty minimal (Plasma, mode Jeu), `kyty-handoff` lance simplement le jeu avec `kytyps5-run`.
 
 ## Conversion automatique des jeux téléchargés
 
-`kyty-convert <dossier ou .zar>` : dossier du jeu (avec `eboot.bin`) → `.zar` → `.lz4.zar` rangé dans `~/Jeux/PS5` (nommé d'après l'identifiant du jeu). Le téléchargement d'origine n'est pas touché ; le `.zar` intermédiaire est supprimé. Une conversion à la fois, pause automatique pendant qu'un jeu PS5 tourne, vérification de l'archive avant de la ranger. Les `.pkg` ne sont pas pris en charge. Journal : `~/.cache/kyty-convert.log`.
+`bc250-convert <dossier ou .zar>` : dossier du jeu (avec `eboot.bin`) → `.zar` → `.lz4.zar` rangé dans `~/Jeux/PS5` (nommé d'après l'identifiant du jeu). Le téléchargement d'origine n'est pas touché ; le `.zar` intermédiaire est supprimé. Une conversion à la fois, pause automatique pendant qu'un jeu PS5 tourne, vérification de l'archive avant de la ranger. Les `.pkg` ne sont pas pris en charge. Journal : `~/.cache/bc250-launcher/convert.log`.
 
-Avec Transmission, `kyty-convert-hook` la lance à la fin de chaque téléchargement (voir `settings.json` : `script-torrent-done-enabled` et `script-torrent-done-filename`).
+Avec Transmission, `bc250-convert-hook` (ou l'ancien nom `kyty-convert-hook`) la lance à la fin de chaque téléchargement (voir `settings.json` : `script-torrent-done-enabled` et `script-torrent-done-filename`).
 
 ## Steam (Big Picture)
 
@@ -89,11 +102,11 @@ Avec Transmission, `kyty-convert-hook` la lance à la fin de chaque télécharge
 - **Émulateur** : mise à l'échelle, génération d'images, limite d'images, fréquence de l'écran (vblank), priorité temps réel, journal. « Par défaut » retire la ligne du fichier : Kyty applique alors sa valeur par défaut pour le jeu.
 - **Patchs** : tous les patchs du fichier `patches/<ID>.xml`, avec interrupteurs. Les patchs incompatibles se désactivent entre eux (60/40 FPS/Unlock, 1080p/720p, les deux corrections météo, etc.).
 
-Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les mêmes fichiers que le lanceur et Steam. Au premier changement, une copie de l'ancien fichier est gardée en `*.bak-kytymenu`.
+Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les mêmes fichiers que le lanceur et Steam. Au premier changement, une copie de l'ancien fichier est gardée en `*.bak-bc250-launcher` (sauf si une copie `*.bak-kytymenu` de l'ancien nom existe déjà : c'est elle, l'original).
 
 ## Thèmes
 
-Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens). Pour en créer un, copie `~/.config/kyty-menu/themes/exemple-orange.json`, change le nom et les couleurs, puis relance la session.
+Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens). Pour en créer un, copie `~/.config/bc250-launcher/themes/exemple-orange.json`, change le nom et les couleurs, puis relance la session.
 
 ## Vue épurée
 
@@ -103,11 +116,11 @@ Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (
 
 ## Démarrage direct
 
-Une fois testé : Paramètres système > Écran de connexion > connexion automatique, session **Kyty minimal (manette)**.
+Une fois testé : Paramètres système > Écran de connexion > connexion automatique, session **BC-250 Launcher (manette)**.
 
 ## En cas de souci
 
-- Journal du menu : `~/.cache/kyty-menu.log`
+- Journal du launcher : `~/.cache/bc250-launcher/launcher.log`
 - Journal du jeu : `~/.local/share/KytyPS5-Native/logs/`
 - Quitter le jeu à distance : `pkill -x kyty_emulator` en SSH
 - Revenir au bureau : `loginctl terminate-user paulb` en SSH, puis choisir Plasma

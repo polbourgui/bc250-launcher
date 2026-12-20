@@ -1,4 +1,4 @@
-"""Configuration du menu et écritures de fichiers sûres (atomiques, sauvegarde .bak-kytymenu)."""
+"""Configuration du menu et écritures de fichiers sûres (atomiques, sauvegarde .bak-bc250-launcher)."""
 import json
 import os
 import shutil
@@ -24,8 +24,9 @@ _backed_up = set()
 def atomic_write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if path not in _backed_up and os.path.exists(path):
-        bak = path + ".bak-kytymenu"
-        if not os.path.exists(bak):
+        bak = path + ".bak-bc250-launcher"
+        # une seule sauvegarde de l'original : celle de l'ancien nom (kyty-menu) compte aussi
+        if not os.path.exists(bak) and not os.path.exists(path + ".bak-kytymenu"):
             shutil.copy2(path, bak)
         _backed_up.add(path)
     tmp = path + ".tmp"

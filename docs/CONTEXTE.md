@@ -41,15 +41,16 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
   Steam : restauré depuis `.bak-kyty-20261213-123557`.
 - Lancement : `steam -gamepadui steam://rungameid/<id>` ; processus de jeu trouvés par
   `pgrep -f "SteamLaunch AppId=<id>"`. `steam -shutdown` seulement si `pgrep -x steam`.
-- Handoff : tous les raccourcis PS5 de Steam pointent vers `kyty-handoff` (via `kyty-steam-shortcuts`). Si le menu
-  tourne (`$XDG_RUNTIME_DIR/kyty-menu/pid`), il écrit la demande et ferme Steam ; le menu lance le jeu puis rouvre Big
+- Handoff : tous les raccourcis PS5 de Steam pointent vers `kyty-handoff` (via l'ancien `kyty-steam-shortcuts`), devenu
+  un lien vers `bc250-handoff` ; les nouveaux raccourcis passent par `bc250-handoff`. Si le launcher
+  tourne (`$XDG_RUNTIME_DIR/bc250-launcher/pid`), il écrit la demande et ferme Steam ; le menu lance le jeu puis rouvre Big
   Picture. Sinon `exec kytyps5-run`.
 - Raccourcis ajoutés : VacuumTube (plein écran forcé par rc.xml), Firefox (X11 : `MOZ_ENABLE_WAYLAND=0`, clavier
   virtuel Steam), OBS (NDI).
 
 ## Session minimale
 
-- labwc avec la config `~/.config/kyty-labwc/`, autologin, accueil au choix Big Picture ou menu.
+- labwc avec la config `~/.config/bc250-launcher/labwc/` (avant l'étape 2 : `~/.config/kyty-labwc/`), autologin, accueil au choix Big Picture ou menu.
 - `XDG_CURRENT_DESKTOP` doit valoir `labwc:wlroots` (le login manager écrit `labwc;wlroots`, ce qui casse le portail) :
   corrigé dans `labwc/environment` + `dbus-update-activation-environment` dans l'autostart.
 - OBS 33 + DistroAV 6.2.2 + NDI SDK 6.3.2, capture via xdg-desktop-portal-wlr (+ grim, slurp). Sous Plasma, le portail
@@ -57,21 +58,21 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
 - pygame : `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` pour recevoir la manette quand un jeu est au premier plan
   (combo PS + Create pour quitter, Create pour la capture).
 
-## Menu (v19 ; paquet `bc250_launcher/` lancé par `kyty-menu`)
+## Menu (v19 ; paquet `bc250_launcher/` lancé par `bc250-launcher`, ex-`kyty-menu`)
 
 Style Steam Deck / Decky : barre latérale (Accueil, Bibliothèque, Captures, Réglages), accès rapide (Options),
 page jeu (Aperçu, Captures, Émulateur, Patchs), écran « en cours de jeu ».
 
-- Temps de jeu : `~/.local/share/kyty-menu/stats.json`, écrit toutes les 30 s, session comptée si ≥ 30 s ; jeux Steam
+- Temps de jeu : `~/.local/share/bc250-launcher/stats.json` (copié depuis `~/.local/share/kyty-menu/`), écrit toutes les 30 s, session comptée si ≥ 30 s ; jeux Steam
   lancés depuis Big Picture suivis aussi.
-- « Dernière quête » : chaînes lisibles du `param.bin` le plus récent (`kyty-menu --save-info PPSA38500`). Heuristique
+- « Dernière quête » : chaînes lisibles du `param.bin` le plus récent (`bc250-launcher --save-info PPSA38500`). Heuristique
   **non calibrée** : Paul doit encore envoyer la sortie réelle pour GTA VI.
 - Captures : `~/Images/Captures Kyty/<jeu>/`, `grim` + son, bouton Create (appui court, jeux PS5 seulement).
-- Stockage : `measure_sizes` en arrière-plan, cache `~/.cache/kyty-menu/sizes.json`.
+- Stockage : `measure_sizes` en arrière-plan, cache `~/.cache/bc250-launcher/sizes.json`.
 - Mises à jour : `checkupdates` toutes les 6 h, paquets des deux dépôts MastaG signalés à part, installation par
-  `sudo -n /usr/local/bin/kyty-update`, journal `~/.cache/kyty-menu/update.log`.
+  `sudo -n /usr/local/bin/bc250-update`, journal `~/.cache/bc250-launcher/update.log`.
 - Veille écran : `wlopm --off '*'` après 5 min d'inactivité dans le menu (réglable), jamais en jeu ni sous Steam.
-- Conversion : `kyty-convert` (journal `~/.cache/kyty-convert.log`), mis en pause (SIGSTOP) quand un jeu tourne.
+- Conversion : `bc250-convert` (journal `~/.cache/bc250-launcher/convert.log`), mis en pause (SIGSTOP) quand un jeu tourne.
 
 ## Problèmes connus / en attente d'un retour de Paul
 
@@ -97,13 +98,15 @@ Classés par intérêt pour Paul :
 3. **Menu en jeu** (appui long PS) : fenêtre labwc par-dessus le jeu (quitter, capture, OBS, volume, perfs) ; vérifier
    l'impact sur les i/s de Kyty.
 4. **Overlay de performances** : i/s, charge et fréquence GPU (`amdgpu_top`), températures (`sensors`), mémoire.
-5. **Progression des conversions** `kyty-convert` dans le menu.
+5. **Progression des conversions** `bc250-convert` dans le menu.
 6. **Sortie audio** TV / DualSense et volume dans l'accès rapide.
 7. **Services systemd utilisateur** plutôt que des fils dans le menu (vérification de mises à jour, mesures, sauvegardes),
    avec une petite API locale (socket Unix) que le menu interroge.
 8. Profils de réglages par jeu (Qualité / Performance), images personnalisées pour les jeux sans illustration.
 
 ## Refonte bc250-launcher (décidée le 20/12/2026)
+
+Étape 1 (paquet `bc250_launcher/`) et étape 2 (renommage kyty-* → bc250-*, migration des réglages) faites.
 
 Le projet devient un launcher manette générique pour la BC-250 (multi-sources, centre BC-250, communauté).
 Plan, décisions et étapes : [PLAN-bc250-launcher.md](PLAN-bc250-launcher.md).

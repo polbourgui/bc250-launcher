@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""kyty-add-shortcut : ajoute un raccourci « non-Steam » à Steam, sans passer par l'interface.
+"""bc250-add-shortcut : ajoute un raccourci « non-Steam » à Steam, sans passer par l'interface.
 
-Usage : kyty-add-shortcut "Nom" /chemin/vers/programme [options de lancement…]
+Usage : bc250-add-shortcut "Nom" /chemin/vers/programme [options de lancement…]
 Exemples :
-  kyty-add-shortcut "VacuumTube" /usr/bin/vacuumtube
-  kyty-add-shortcut "VacuumTube" /usr/bin/flatpak run rocks.shy.VacuumTube
-  kyty-add-shortcut "Firefox" /usr/bin/firefox --kiosk https://www.google.com
+  bc250-add-shortcut "VacuumTube" /usr/bin/vacuumtube
+  bc250-add-shortcut "VacuumTube" /usr/bin/flatpak run rocks.shy.VacuumTube
+  bc250-add-shortcut "Firefox" /usr/bin/firefox --kiosk https://www.google.com
 
-Steam doit être fermé. Une copie de shortcuts.vdf est gardée (.bak-kyty-<date>).
+Steam doit être fermé. Une copie de shortcuts.vdf est gardée (.bak-bc250-<date>).
 Un raccourci du même nom n'est pas ajouté deux fois.
 """
 import glob
@@ -22,7 +22,7 @@ import zlib
 
 def backup(path):
     """Copie datée de path, sans jamais écraser une copie existante."""
-    base = path + ".bak-kyty-" + time.strftime("%Y%m%d-%H%M%S")
+    base = path + ".bak-bc250-" + time.strftime("%Y%m%d-%H%M%S")
     bak, n = base, 1
     while os.path.exists(bak):
         n += 1
