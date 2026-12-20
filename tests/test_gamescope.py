@@ -56,7 +56,7 @@ try:
     # --- onglet et réglages par jeu
     m.open_game(gta)
     tabs = m.game_tabs()
-    ok(tabs[-1] == "Gamescope", "jeu PS5 : onglet Gamescope")
+    ok(tabs[-2:] == ["Gamescope", "Images"], "jeu PS5 : onglets Gamescope et Images")
     m.open_game(cp)
     ok("Gamescope" not in m.game_tabs(), "jeu Steam : pas d'onglet Gamescope (Steam lance ses jeux)")
     m.open_game(gta)

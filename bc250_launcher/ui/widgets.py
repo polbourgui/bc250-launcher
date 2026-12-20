@@ -3,6 +3,8 @@ import pygame
 
 from .glyphs import SHAPES, label as glyph_label
 from ..sources import source_of
+from .constants import PLATFORM_COLORS
+from ..i18n import t
 
 
 class WidgetsMixin:
@@ -124,15 +126,36 @@ class WidgetsMixin:
         if img:
             self.screen.blit(img, rect)
         else:
-            self.rr(self.c["row"], rect, 12)
-            label = "Steam" if g.kind == "steamui" else g.title
-            for k, line in enumerate(self.wrap(self.f_rowb, label, rect.w - int(24 * s))[:3]):
-                self.text(self.f_rowb, line, self.c["text"],
-                          midtop=(rect.centerx, rect.top + int(30 * s) + k * int(34 * s)))
+            self.generated_tile(g, rect)
         if caption:
             col = self.c["text"] if focused else self.c["dim"]
             self.text(self.f_small, self.fit(self.f_small, g.title, rect.w), col,
                       midtop=(rect.centerx, rect.bottom + int(12 * s)))
+
+    def generated_tile(self, g, rect):
+        """Tuile d'un jeu sans image : couleur de sa plateforme, titre, nom de la plateforme."""
+        s = self.s
+        src = source_of(g) if g.kind not in ("steamui",) else None
+        badge = src.badge(g) if src else ""
+        col = PLATFORM_COLORS.get(badge) or PLATFORM_COLORS.get(src.platform if src else "") or self.c["row"]
+        key = ("gen", tuple(col), rect.w, rect.h)
+        img = self.img_cache.get(key)
+        if img is None:                  # dégradé vertical (clair en haut), coins arrondis, mis en cache
+            img = pygame.Surface(rect.size, pygame.SRCALPHA)
+            for y in range(rect.h):
+                k = 1.15 - 0.55 * y / max(1, rect.h - 1)
+                img.fill([max(0, min(255, int(c * k))) for c in col[:3]] + [255], (0, y, rect.w, 1))
+            mask = pygame.Surface(rect.size, pygame.SRCALPHA)
+            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=int(12 * s))
+            img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
+            self.img_cache[key] = img
+        self.screen.blit(img, rect)
+        label = "Steam" if g.kind == "steamui" else g.title
+        for k, line in enumerate(self.wrap(self.f_rowb, label, rect.w - int(24 * s))[:3]):
+            self.text(self.f_rowb, line, (245, 245, 245),
+                      midtop=(rect.centerx, rect.top + int(30 * s) + k * int(34 * s)))
+        if badge and badge != t("APPLI"):
+            self.text(self.f_tiny, badge, (220, 220, 225), midbottom=(rect.centerx, rect.bottom - int(14 * s)))
 
     def wrap(self, font, text, width):
         words, lines, cur = text.split(), [], ""

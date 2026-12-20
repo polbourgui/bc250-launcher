@@ -19,3 +19,11 @@ LANG_NAMES = {"fr": "Français", "en": "English"}
 OVERSCAN_CHOICES = [0, 2, 4, 6]         # marge TV, % de chaque côté
 CREATE_MAX_S = 0.8                       # appui court sur Create = capture (long, ou avec PS : rien)
 FADE_S = 0.18                            # fondu entre deux écrans
+
+# couleurs des tuiles générées (jeu sans image), par plateforme (pastille de la source)
+PLATFORM_COLORS = {
+    "PS5": (24, 58, 140), "PS4": (0, 70, 150), "PS3": (40, 40, 48), "PS2": (25, 35, 95), "PS1": (95, 95, 105),
+    "PSP": (60, 60, 70), "STEAM": (27, 40, 56), "EPIC": (45, 45, 45), "GOG": (85, 30, 120), "AMAZON": (20, 60, 80),
+    "PC": (40, 60, 80), "GameCube": (75, 60, 140), "Wii": (60, 130, 170), "Wii U": (0, 120, 160),
+    "Switch": (200, 30, 40), "Switch 2": (170, 20, 35),
+}

@@ -161,6 +161,28 @@ liste toutes les applis installées (paquets et Flatpak) : A affiche ou masque c
   met lui-même en plein écran.
 - Une appli déjà ouverte ailleurs qui rend la main aussitôt : retour au menu après 3 s, avec un message.
 
+## Jaquettes (SteamGridDB)
+
+Les jeux sans image (émulateurs surtout) reçoivent une tuile à la couleur de leur plateforme, et, si tu as une clé
+**SteamGridDB**, leurs jaquettes et images de fond sont téléchargées d'office :
+
+1. crée un compte gratuit sur steamgriddb.com, puis Préférences > API > clé ;
+2. copie-la dans `~/.config/steamgriddb_api_key` (le même fichier que `lichii-steam-sync` de MastaG), ou dans la
+   variable `SGDB_API_KEY` ;
+3. Réglages > Jaquettes SteamGridDB : activé (désactivable).
+
+Recherche par nom, en arrière-plan, une requête à la fois ; images en cache dans `~/.cache/bc250-launcher/artwork/`.
+Un jeu introuvable n'est cherché à nouveau qu'au bout de 7 jours. Les images fournies par la source (jeux PS5, Steam,
+Heroic, PS4/PS3) sont gardées : SteamGridDB ne complète que ce qui manque.
+
+**Page du jeu > Images** : jeu SteamGridDB trouvé (‹ › si la correspondance est fausse), jaquette et image de fond
+(‹ › pour parcourir les propositions ; une image choisie à la main remplace aussi celle d'origine), « Revenir aux
+images d'origine ».
+
+**Tes propres images** : `~/.local/share/bc250-launcher/artwork/<identifiant>/grid.png` (jaquette) et `hero.png`
+(fond), prioritaires sur tout le reste. L'identifiant est l'uid du jeu avec `:`, espaces et parenthèses remplacés par
+`_` (ex. `emu.ps2_Kingdom_Quest_Europe_.chd`, `kyty_PPSA38500`).
+
 ## Dossiers des jeux PS5
 
 Par défaut `~/Games/PS5` (convention des paquets MastaG) et `~/Jeux/PS5`. Pour en choisir d'autres, dans `~/.config/bc250-launcher/config.json` :
