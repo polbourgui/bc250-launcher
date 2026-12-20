@@ -6,6 +6,12 @@ here="$(cd "$(dirname "$0")" && pwd)"
 sudo pacman -S --needed labwc xorg-xwayland python-pygame zarchive xdg-desktop-portal-wlr grim \
     pacman-contrib wlopm
 
+# le code du menu (paquet Python) dans /usr/local/lib/bc250-launcher, lancé par /usr/local/bin/kyty-menu
+pkgdst=/usr/local/lib/bc250-launcher
+sudo rm -rf "$pkgdst/bc250_launcher"
+sudo mkdir -p "$pkgdst"
+tar -C "$here" --exclude=__pycache__ -cf - bc250_launcher | sudo tar -C "$pkgdst" --no-same-owner -xf -
+sudo chmod -R u=rwX,go=rX "$pkgdst"
 sudo install -Dm755 "$here/kyty-menu.py"           /usr/local/bin/kyty-menu
 sudo install -Dm755 "$here/kyty-minimal-session"   /usr/local/bin/kyty-minimal-session
 sudo install -Dm755 "$here/kyty-handoff"           /usr/local/bin/kyty-handoff

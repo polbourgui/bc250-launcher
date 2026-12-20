@@ -4,6 +4,11 @@ import os
 
 km, home = load_menu()
 import pygame  # noqa: E402
+import time  # noqa: E402
+
+# horloge figée : images identiques d'une exécution à l'autre (comparaison pixel à pixel)
+_strftime = time.strftime
+time.strftime = lambda fmt, *t: "20:30" if fmt == "%H:%M" and not t else _strftime(fmt, *t)
 
 m = new_menu(km)
 m.conf["anim"] = False          # images nettes, sans transition en cours

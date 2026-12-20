@@ -12,7 +12,8 @@ changement qui touche le système, Steam, Kyty ou la session.
 
 | Fichier | Rôle | Installé dans |
 | --- | --- | --- |
-| `kyty-menu.py` | Le menu plein écran (pygame/SDL2, Wayland), un seul fichier | `/usr/local/bin/kyty-menu` |
+| `bc250_launcher/` | Le menu plein écran (pygame/SDL2, Wayland), paquet Python (voir « Structure du paquet ») | `/usr/local/lib/bc250-launcher/` |
+| `kyty-menu.py` | Petit lanceur : trouve le paquet (à côté, sinon `/usr/local/lib/bc250-launcher`) et lance `main()` | `/usr/local/bin/kyty-menu` |
 | `kyty-minimal-session`, `kyty-minimal.desktop` | Session de connexion labwc | `/usr/local/bin`, `/usr/share/wayland-sessions` |
 | `labwc/` | rc.xml, environment, autostart (boucle qui relance le menu) | `~/.config/kyty-labwc/` |
 | `portal/labwc-portals.conf` | ScreenCast/Screenshot via xdg-desktop-portal-wlr (OBS) | `~/.config/xdg-desktop-portal/` |
@@ -50,6 +51,25 @@ python3 tests/record_demo.py  # vidéo des animations dans tests/out/ (ffmpeg)
 - Les tests ne touchent ni au vrai HOME ni à Steam : `tests/harness.py` copie `tests/fixtures/home` dans un dossier
   temporaire et met de faux `steam`, `kytyps5-run`, `grim`, `kyty_emulator` en tête du PATH.
 - Sur la BC-250, valide ensuite pour de vrai (menu relancé, manette) et dis à Paul ce qui reste à vérifier à l'écran.
+
+## Structure du paquet
+
+Découpé depuis l'ancien `kyty-menu.py` (étape 1 de `docs/PLAN-bc250-launcher.md`), sans changement de comportement.
+La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un par domaine :
+
+| Où | Quoi |
+| --- | --- |
+| `paths.py`, `config.py` | chemins XDG, config du menu, `atomic_write` |
+| `model.py`, `sources/kyty.py`, `sources/steam.py` | jeux, découverte PS5 (.zar) et Steam, réglages Kyty par jeu |
+| `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures` |
+| `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
+| `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam) |
+| `input/controller.py` | manette / clavier, combos |
+| `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `nav` (réaction aux boutons), `constants` |
+| `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs` |
+
+Dans les tests, `km` (voir `tests/harness.py`) donne accès à tous les noms du paquet ; `km.nom = …` remplace ce nom
+dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée une copie locale du nom).
 
 ## Règles de code du menu
 

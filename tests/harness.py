@@ -1,19 +1,24 @@
 """Environnement factice pour tester kyty-menu sans la BC-250.
 
 Copie tests/fixtures/home dans un HOME temporaire, met de faux steam / kytyps5-run / grim / kyty_emulator
-en tête du PATH, utilise le pilote vidéo SDL « dummy » (aucun écran nécessaire) et charge kyty-menu.py
-comme module. À importer AVANT pygame : les chemins du menu sont calculés à l'import depuis $HOME.
+en tête du PATH, utilise le pilote vidéo SDL « dummy » (aucun écran nécessaire) et charge le paquet
+bc250_launcher. À importer AVANT pygame : les chemins du menu sont calculés à l'import depuis $HOME.
+
+`km` donne accès à tous les noms du paquet (km.Menu, km.Game, km.fmt_size…). Remplacer un nom
+(km.take_capture = …) le remplace dans chaque module qui le définit ou l'importe.
 
     from harness import load_menu
     km, home = load_menu()
     m = km.Menu(); m.refresh()
 """
+import importlib
 import os
+import pkgutil
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
-from importlib.machinery import SourceFileLoader
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
@@ -23,9 +28,48 @@ OUT = os.path.join(TESTS, "out")
 FAKE_SIZES = {"PPSA28416": 40 * 2**30, "PPSAGTAVI": 152 * 2**30}
 
 
+class Package:
+    """Vue à plat des modules du paquet : lecture dans le premier qui a le nom, écriture dans tous."""
+
+    def __init__(self, modules):
+        object.__setattr__(self, "_mods", modules)
+
+    def __getattr__(self, name):
+        for m in self._mods:
+            if hasattr(m, name):
+                return getattr(m, name)
+        raise AttributeError(name)
+
+    def __setattr__(self, name, value):
+        found = False
+        for m in self._mods:
+            if hasattr(m, name):
+                setattr(m, name, value)
+                found = True
+        if not found:
+            setattr(self._mods[0], name, value)
+
+
+def import_package():
+    sys.path.insert(0, ROOT)
+    pkg = importlib.import_module("bc250_launcher")
+    mods = [importlib.import_module("bc250_launcher.app")]
+    for info in pkgutil.walk_packages(pkg.__path__, "bc250_launcher."):
+        if info.name != "bc250_launcher.__main__":
+            mods.append(importlib.import_module(info.name))
+    return Package(mods)
+
+
 def load_menu(fake_sizes=True):
     home = tempfile.mkdtemp(prefix="kyty-test-home-")
     shutil.copytree(os.path.join(TESTS, "fixtures", "home"), home, dirs_exist_ok=True)
+    # dates fixes (3 h avant le test) : « il y a 3 h » quel que soit le moment du clone du dépôt
+    t = time.time() - 3 * 3600
+    for d, _, files in os.walk(home):
+        for f in files:
+            p = os.path.join(d, f)
+            if not os.path.islink(p):
+                os.utime(p, (t, t))
     bindir = os.path.join(home, ".test-bin")
     shutil.copytree(os.path.join(TESTS, "fixtures", "fakebin"), bindir)
     sleep = shutil.which("sleep")
@@ -44,7 +88,7 @@ def load_menu(fake_sizes=True):
         "KYTY_TEST_BIN": bindir, "KYTY_TEST_CALLS": os.path.join(home, "calls.log"),
     })
     os.environ.pop("WAYLAND_DISPLAY", None)      # pas de wlopm en test
-    km = SourceFileLoader("kyty_menu", os.path.join(ROOT, "kyty-menu.py")).load_module()
+    km = import_package()
     # pas de vrai Steam ni de vraies captures
     km.steam_running = lambda: subprocess.run(["pgrep", "-f", "fake-steam-client"],
                                               stdout=subprocess.DEVNULL).returncode == 0

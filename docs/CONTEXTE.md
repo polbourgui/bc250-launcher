@@ -57,7 +57,7 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
 - pygame : `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1` pour recevoir la manette quand un jeu est au premier plan
   (combo PS + Create pour quitter, Create pour la capture).
 
-## Menu (kyty-menu.py, v19)
+## Menu (v19 ; paquet `bc250_launcher/` lancé par `kyty-menu`)
 
 Style Steam Deck / Decky : barre latérale (Accueil, Bibliothèque, Captures, Réglages), accès rapide (Options),
 page jeu (Aperçu, Captures, Émulateur, Patchs), écran « en cours de jeu ».

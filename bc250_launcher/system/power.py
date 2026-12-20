@@ -1,0 +1,107 @@
+"""Système : veille de l'écran, OBS, accueil, bureau / redémarrage / extinction."""
+import os
+import shutil
+import subprocess
+import time
+
+from ..config import save_menu_conf
+from ..launch.runner import run_detached
+from ..modules.captures import list_captures
+from ..ui.constants import SLEEP_CHOICES
+
+
+class SystemMixin:
+    # ------------------------------------------------------------ veille de l'écran
+    def blank(self):
+        self.blanked = True
+        if self.wlopm:
+            subprocess.run(["wlopm", "--off", "*"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+
+    def unblank(self):
+        self.blanked = False
+        self.last_input = time.time()
+        if self.wlopm:
+            subprocess.run(["wlopm", "--on", "*"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+
+    def delete_capture(self):
+        if not self.viewer_list:
+            return
+        path = self.viewer_list[self.viewer_i]
+        try:
+            os.remove(path)
+        except OSError as e:
+            self.flash(f"Suppression impossible : {e}")
+            return
+        self.captures_all = list_captures()
+        if self.game:
+            self.game_caps = list_captures(self.game)
+        self.viewer_list = [p for p in self.viewer_list if p != path]
+        self.viewer_i = min(self.viewer_i, max(0, len(self.viewer_list) - 1))
+        self.cap_i = min(self.cap_i, max(0, len(self.captures_all) - 1))
+        if self.game_open:
+            self.gsel = min(self.gsel, max(0, len(self.game_caps) - 1))
+        if not self.viewer_list:
+            self.viewer_open = False
+        self.flash("Capture supprimée.", 2)
+
+    # ------------------------------------------------------------ actions système
+    def obs_running(self):
+        return subprocess.run(["pgrep", "-x", "obs"], stdout=subprocess.DEVNULL).returncode == 0
+
+    def toggle_obs(self):
+        if self.obs_running():
+            subprocess.run(["pkill", "-x", "obs"])
+            self.obs_on = False
+            self.flash("OBS arrêté.", 3)
+        elif shutil.which("obs") and run_detached(["obs", "--minimize-to-tray"]):
+            self.obs_on = True
+            self.flash("OBS lancé en arrière-plan (sortie NDI).", 4)
+        else:
+            self.flash("OBS introuvable.", 4)
+
+    def home(self):
+        h = self.conf.get("home", "steam")
+        return h if (h == "menu" or self.steam_ui) else "menu"
+
+    def do_system(self, action, confirmed=False, step=1):
+        if action == "obs":
+            return self.toggle_obs()
+        if action == "anim":
+            self.conf["anim"] = not self.anim_on()
+            save_menu_conf(self.conf)
+            return
+        if action == "sleep":
+            cur = self.conf.get("sleep_min", 5)
+            i = SLEEP_CHOICES.index(cur) if cur in SLEEP_CHOICES else 2
+            self.conf["sleep_min"] = SLEEP_CHOICES[(i + step) % len(SLEEP_CHOICES)]
+            save_menu_conf(self.conf)
+            return
+        if action == "storage":
+            self.qam_open = False
+            self.storage_open, self.sto_i = True, 0
+            return
+        if action == "update":
+            return self.update_action(confirmed)
+        if action == "home":
+            self.conf["home"] = "menu" if self.home() == "steam" else "steam"
+            save_menu_conf(self.conf)
+            return
+        if action == "theme":
+            names = list(self.themes)
+            self.theme_name = names[(names.index(self.theme_name) + step) % len(names)]
+            self.apply_theme()
+            self.conf["theme"] = self.theme_name
+            save_menu_conf(self.conf)
+            return
+        if action == "refresh":
+            self.refresh()
+            self.flash(f"{len(self.games)} jeu(x) trouvé(s).", 3)
+            return
+        if not confirmed:
+            return self.ask(action)
+        if action == "desktop":
+            run_detached(["labwc", "--exit"])
+        elif action == "reboot":
+            run_detached(["systemctl", "reboot"])
+        elif action == "poweroff":
+            run_detached(["systemctl", "poweroff"])
