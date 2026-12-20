@@ -3,11 +3,15 @@ import glob
 import os
 import re
 import shutil
+import signal
+import struct
 import subprocess
 
-from ..paths import DATA, HOME
+from ..paths import DATA, HOME, STEAM_START_TIMEOUT_S
 from ..config import read_text
 from ..model import Game
+from ..launch.runner import descendants, run_detached
+from .base import Source
 
 
 # --------------------------------------------------------------- jeux Steam
@@ -73,7 +77,7 @@ def find_steam_games():
             if flags and not (int(flags) & 4):   # 4 = entièrement installé
                 continue
             seen.add(appid)
-            g = Game(acf)
+            g = Game(acf, source="steam")
             g.kind, g.appid, g.title = "steam", appid, name or appid
             try:
                 g.disk_hint = int(vdf_value(t, "SizeOnDisk") or 0)
@@ -93,7 +97,7 @@ def steam_tile():
     """Tuile « Steam » : ouvre Steam en mode Big Picture."""
     if not shutil.which("steam"):
         return None
-    g = Game("steam")
+    g = Game("steam", source="steam")
     g.kind, g.title = "steamui", "Steam"
     g.icon_path = next((p for p in STEAM_ICONS if os.path.exists(p)), None)
     return g
@@ -112,3 +116,130 @@ def steam_running():
 def steam_running_appids():
     r = subprocess.run(["pgrep", "-af", "SteamLaunch AppId="], capture_output=True, text=True)
     return set(re.findall(r"AppId=(\d+)", r.stdout))
+
+
+# --------------------------------------------------------------- raccourcis non-Steam (shortcuts.vdf)
+T_MAP, T_STR, T_INT, T_END = 0, 1, 2, 8
+FIXED = {2: 4, 3: 4, 4: 4, 6: 4, 7: 8, 10: 8}
+# raccourcis PS5 (déjà dans la bibliothèque par la source Kyty)
+PS5_MARKERS = ("kytyps5-run", "kyty-handoff", "bc250-handoff")
+
+
+def parse_vdf(b, i=0):
+    """VDF binaire -> dict (clés en minuscules) ; valeurs : dict, str ou bytes (entiers bruts)."""
+    out = {}
+    while i < len(b):
+        t = b[i]
+        i += 1
+        if t == T_END:
+            return out, i
+        j = b.index(b"\x00", i)
+        key, i = b[i:j].decode("utf-8", "replace").lower(), j + 1
+        if t == T_MAP:
+            val, i = parse_vdf(b, i)
+        elif t == T_STR:
+            j = b.index(b"\x00", i)
+            val, i = b[i:j].decode("utf-8", "replace"), j + 1
+        elif t in FIXED:
+            val, i = b[i:i + FIXED[t]], i + FIXED[t]
+        else:
+            raise ValueError(f"type VDF inconnu {t}")
+        out[key] = val
+    return out, i
+
+
+def shortcut_files(root):
+    return glob.glob(os.path.join(root, "userdata", "*", "config", "shortcuts.vdf"))
+
+
+def find_shortcuts(root):
+    """Raccourcis non-Steam visibles (appid 32 bits non signé), hors raccourcis PS5."""
+    games, seen = [], set()
+    for path in shortcut_files(root):
+        try:
+            with open(path, "rb") as f:
+                data, _ = parse_vdf(f.read())
+        except (OSError, ValueError, IndexError):
+            continue
+        for sc in (data.get("shortcuts") or {}).values():
+            if not isinstance(sc, dict):
+                continue
+            raw = sc.get("appid")
+            name = sc.get("appname") or ""
+            exe = f"{sc.get('exe', '')} {sc.get('launchoptions', '')}"
+            hidden = sc.get("ishidden")
+            if not isinstance(raw, bytes) or len(raw) != 4 or not name or any(m in exe for m in PS5_MARKERS):
+                continue
+            if isinstance(hidden, bytes) and struct.unpack("<I", hidden[:4].ljust(4, b"\x00"))[0]:
+                continue
+            appid = str(struct.unpack("<I", raw)[0])
+            if appid in seen:
+                continue
+            seen.add(appid)
+            g = Game(path, source="steam")
+            g.kind, g.appid, g.title, g.shortcut = "steam", appid, name, True
+            g.icon_path, g.hero_path = steam_art(root, appid)
+            games.append(g)
+    return games
+
+
+def handoff_in_use():
+    """Des raccourcis Steam passent déjà par le relais (installation Kyty minimal) ?"""
+    root = steam_root()
+    for path in shortcut_files(root) if root else []:
+        try:
+            with open(path, "rb") as f:
+                if b"-handoff" in f.read():
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def rungameid(game):
+    """Identifiant pour steam://rungameid : appid, ou (appid << 32) | 0x02000000 pour un raccourci."""
+    return str((int(game.appid) << 32) | 0x02000000) if game.shortcut else game.appid
+
+
+class SteamSource(Source):
+    """Bibliothèque Steam (jeux installés, raccourcis non-Steam en option), lancée dans Big Picture."""
+    id, name, platform = "steam", "Steam", "PC"
+    start_timeout = STEAM_START_TIMEOUT_S
+
+    def available(self):
+        return steam_root() is not None
+
+    def scan(self, conf):
+        games = find_steam_games()
+        if conf.get("steam_shortcuts"):
+            root = steam_root()
+            have = {g.appid for g in games}
+            games += [g for g in find_shortcuts(root) if g.appid not in have]
+        games.sort(key=lambda g: g.title.lower())
+        return games
+
+    def launch_cmd(self, game):
+        cmd = ["steam", "-gamepadui"]
+        if game.kind == "steam":
+            cmd.append(f"steam://rungameid/{rungameid(game)}")
+        return cmd
+
+    def is_running(self, game):
+        if game.kind == "steamui":
+            return steam_running()
+        return bool(steam_game_pids(game.appid))
+
+    def stop(self, game, force=False):
+        if game.kind == "steamui":
+            if force:
+                subprocess.run(["pkill", "-KILL", "-x", "steam"])
+            else:
+                run_detached(["steam", "-shutdown"])
+            return
+        for pid in steam_game_pids(game.appid):
+            procs = descendants(pid) + [pid] if force else list(reversed(descendants(pid)))
+            for c in procs:
+                try:
+                    os.kill(c, signal.SIGKILL if force else signal.SIGTERM)
+                except OSError:
+                    pass

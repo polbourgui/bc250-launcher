@@ -93,6 +93,18 @@ class SystemMixin:
             self.conf["theme"] = self.theme_name
             save_menu_conf(self.conf)
             return
+        if action == "steam_shortcuts":
+            self.conf["steam_shortcuts"] = not self.conf.get("steam_shortcuts")
+            save_menu_conf(self.conf)
+            self.refresh()
+            return
+        if action == "steam_handoff":
+            self.conf["steam_handoff"] = not self.handoff_on()
+            save_menu_conf(self.conf)
+            return
+        if action == "dirs":
+            self.flash("Dossiers : clé « dirs » de ~/.config/bc250-launcher/config.json, puis Actualiser.", 6)
+            return
         if action == "refresh":
             self.refresh()
             self.flash(f"{len(self.games)} jeu(x) trouvé(s).", 3)

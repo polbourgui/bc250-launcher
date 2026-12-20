@@ -4,9 +4,13 @@ import json
 import os
 import subprocess
 
-from ..paths import CACHE, EMU, GAME_DIRS, KYTY_CONF
+from ..paths import CACHE, EMU, KYTY_CONF, KYTY_LOG_DIR, RUN_CMD
 from ..config import atomic_write, read_text
 from ..model import Game
+from .base import Source, shorten
+
+# ~/Games/PS5 : convention des paquets MastaG ; ~/Jeux/PS5 : dossier historique de Kyty minimal
+DEFAULT_DIRS = ("~/Games/PS5", "~/Jeux/PS5")
 
 
 # --------------------------------------------------------------- réglages Kyty
@@ -73,7 +77,7 @@ def set_setting(tid, s, value):
     atomic_write(path, "\n".join(out) + ("\n" if out else ""))
 
 
-def find_games():
+def find_games(dirs):
     seen, games = set(), []
 
     def add(p):
@@ -82,7 +86,7 @@ def find_games():
             seen.add(real)
             games.append(Game(p))
 
-    for root in GAME_DIRS:
+    for root in dirs:
         if not os.path.isdir(root):
             continue
         for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
@@ -170,6 +174,32 @@ def load_meta(game):
 # --------------------------------------------------------------- système
 def emu_running():
     return subprocess.run(["pgrep", "-x", "kyty_emulator"], stdout=subprocess.DEVNULL).returncode == 0
+
+
+class KytySource(Source):
+    """Jeux PS5 : archives .zar / .lz4.zar et dossiers extraits (eboot.bin), lancés par kytyps5-run."""
+    id, name, platform = "kyty", "KytyPS5 Native", "PS5"
+    default_dirs = DEFAULT_DIRS
+    close_steam_first = True     # 16 Go partagés CPU/GPU : Steam fermé pendant un jeu PS5
+    has_meta = True
+
+    def scan(self, conf):
+        return find_games(self.dirs(conf))
+
+    def load_meta(self, game):
+        load_meta(game)
+
+    def launch_cmd(self, game):
+        return [RUN_CMD, game.path]
+
+    def is_running(self, game):
+        return emu_running()
+
+    def stop(self, game, force=False):
+        subprocess.run(["pkill", "-KILL" if force else "-TERM", "-x", "kyty_emulator"])
+
+    def fail_hint(self, game):
+        return f" Journal : {shorten(KYTY_LOG_DIR)}"
 
 
 def kyty_version():

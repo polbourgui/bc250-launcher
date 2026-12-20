@@ -5,7 +5,6 @@ import os
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME", os.path.join(HOME, ".local/share"))
 CONF = os.environ.get("XDG_CONFIG_HOME", os.path.join(HOME, ".config"))
-GAME_DIRS = [os.path.join(HOME, "Jeux/PS5"), os.path.join(HOME, "Games/PS5")]
 EMU = os.path.join(DATA, "KytyPS5-Native/package/kyty_emulator")
 KYTY_CONF = os.path.join(CONF, "KytyPS5-Native")
 KYTY_LOG_DIR = os.path.join(DATA, "KytyPS5-Native/logs")

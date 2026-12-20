@@ -2,7 +2,7 @@
 
 (Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui liste les jeux de `~/Jeux/PS5` et les lance avec `kytyps5-run`. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`) et la bibliothèque Steam. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
@@ -36,7 +36,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
 - **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam (L1 / R1), tuile Steam (Big Picture).
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
-- **Réglages** : OBS (NDI), accueil au démarrage, thème, animations, veille de l'écran, mises à jour, stockage, actualiser, bureau, redémarrer, éteindre, informations.
+- **Réglages** : OBS (NDI), accueil au démarrage, thème, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
 - **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
 - **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
@@ -53,13 +53,13 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 | Capture d'écran en jeu PS5 | Create (appui court) | — |
 | Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
 
-**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`.
+**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
 
 **Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `bc250-launcher --save-info PPSA38500`.
 
 **Captures** : `~/Images/Captures Kyty/<jeu>/`. Appui court sur Create pendant un jeu PS5 ; PS + Create sert à quitter, et dans les jeux Steam Create reste au jeu (capture Steam : Steam + R1).
 
-**Mises à jour** : le menu vérifie toutes les 6 h (`checkupdates`) et signale celles de KytyPS5 Native (dépôt `bc250-emulators`) et des paquets de MastaG (`bc250-cachyos`) par une pastille sur Réglages. L'installation fait un `pacman -Syu` complet via `/usr/local/bin/kyty-update`, seule commande autorisée sans mot de passe (`/etc/sudoers.d/kyty-update`). Journal : `~/.cache/kyty-menu/update.log`. Après un nouveau noyau, la ligne propose de redémarrer.
+**Mises à jour** : le menu vérifie toutes les 6 h (`checkupdates`) et signale celles de KytyPS5 Native (dépôt `bc250-emulators`) et des paquets de MastaG (`bc250-cachyos`) par une pastille sur Réglages. L'installation fait un `pacman -Syu` complet via `/usr/local/bin/bc250-update`, seule commande autorisée sans mot de passe (`/etc/sudoers.d/bc250-update`). Journal : `~/.cache/bc250-launcher/update.log`. Après un nouveau noyau, la ligne propose de redémarrer.
 
 **Veille de l'écran** : après 5 min sans toucher la manette dans ce menu (réglable, ou Jamais), l'écran est éteint avec `wlopm` ; n'importe quel bouton le rallume (cet appui n'agit pas). Jamais pendant un jeu ni quand Steam est ouvert (Steam a son propre réglage).
 
@@ -73,13 +73,15 @@ Par défaut (« Accueil : Steam » dans la barre système), la session s'ouvre d
 - Quitter Steam (Alimentation > Quitter Steam) affiche le launcher : réglages des jeux PS5, thèmes, Bureau KDE, Éteindre. La tuile Steam y rouvre Big Picture.
 - « Accueil : Menu » revient au fonctionnement précédent (le launcher d'abord).
 
-Pour que les raccourcis PS5 de Steam passent par `bc250-handoff`, Steam fermé (les raccourcis déjà passés par l'ancien `kyty-handoff` sont laissés tels quels, c'est un lien vers `bc250-handoff`) :
+Ce relais est le réglage **Jeux PS5 depuis Big Picture** : activé d'office si tes raccourcis Steam passent déjà par `kyty-handoff`/`bc250-handoff` (installation Kyty minimal), désactivé sinon. Activé, le launcher fait passer les nouveaux raccourcis PS5 par `bc250-handoff` à chaque ouverture de Big Picture ; désactivé, il ne touche plus à `shortcuts.vdf` (les raccourcis déjà convertis restent tels quels).
+
+Pour le faire à la main, Steam fermé (les raccourcis déjà passés par l'ancien `kyty-handoff` sont laissés tels quels, c'est un lien vers `bc250-handoff`) :
 
 ```
 bc250-steam-shortcuts
 ```
 
-À relancer après chaque `kytyps5-steam-sync` (qui remet `kytyps5-run` pour les nouveaux jeux). `kyty-steam-shortcuts --undo` remet tout comme avant. Hors de la session Kyty minimal (Plasma, mode Jeu), `kyty-handoff` lance simplement le jeu avec `kytyps5-run`.
+À relancer après chaque `kytyps5-steam-sync` (qui remet `kytyps5-run` pour les nouveaux jeux). `bc250-steam-shortcuts --undo` remet tout comme avant. Hors de la session BC-250 Launcher (Plasma, mode Jeu), `bc250-handoff` lance simplement le jeu avec `kytyps5-run`.
 
 ## Conversion automatique des jeux téléchargés
 
@@ -91,10 +93,21 @@ Avec Transmission, `bc250-convert-hook` (ou l'ancien nom `kyty-convert-hook`) la
 
 - **Tuile Steam** (entre les jeux PS5 et les jeux Steam) : ouvre Steam en **Big Picture** (`steam -gamepadui`) pour la boutique, les téléchargements, les réglages et tous tes jeux. Quitter Steam (menu Alimentation > Quitter Steam) ramène au menu ; PS + Select 2 s ferme Steam.
 - **Jeux Steam installés** : ils apparaissent dans la rangée avec leurs images Steam et une pastille STEAM. Ils se lancent aussi via Big Picture (`steam -gamepadui steam://rungameid/<AppID>`). À la fin du jeu tu restes dans Big Picture ; quitte Steam pour revenir au menu. PS + Select 2 s ferme le jeu en cours.
-- Les outils (Proton, runtimes) et les raccourcis non-Steam (dont les jeux PS5 ajoutés par `kytyps5-steam-sync`) ne sont pas affichés.
+- Les outils (Proton, runtimes) ne sont pas affichés.
+- **Raccourcis non-Steam** (réglage, désactivé par défaut) : les applis et jeux ajoutés à Steam apparaissent dans la bibliothèque et se lancent via Big Picture. Les raccourcis PS5 (`kytyps5-run`, `kyty-handoff`, `bc250-handoff`) ne sont pas listés en double.
 - Avant un jeu PS5, Steam est fermé automatiquement pour libérer la mémoire.
 - Premier lancement : Steam peut demander la connexion ou se mettre à jour ; le menu attend jusqu'à 10 min.
 - Un jeu installé depuis Steam apparaît après « Actualiser ».
+
+## Dossiers des jeux PS5
+
+Par défaut `~/Games/PS5` (convention des paquets MastaG) et `~/Jeux/PS5`. Pour en choisir d'autres, dans `~/.config/bc250-launcher/config.json` :
+
+```json
+"dirs": {"kyty": ["~/Games/PS5", "/mnt/jeux/PS5"]}
+```
+
+puis Réglages > Actualiser la bibliothèque. La liste remplace les dossiers par défaut ; deux sous-dossiers de profondeur sont parcourus.
 
 ## Page du jeu
 

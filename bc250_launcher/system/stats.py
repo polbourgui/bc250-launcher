@@ -1,6 +1,7 @@
 """Temps de jeu (stats.json)."""
 import json
 import os
+import shutil
 import time
 
 from ..paths import APP_DATA
@@ -12,9 +13,29 @@ MIN_SESSION_S = 30          # en dessous : lancement raté, pas compté comme se
 
 
 def game_key(g):
-    if g.kind == "steam":
-        return f"steam:{g.appid}"
-    return g.title_id or os.path.basename(g.path.rstrip("/"))
+    return g.uid
+
+
+def convert_keys(data):
+    """Anciennes clés (kyty-menu) -> uid : « PPSA38500 » devient « kyty:PPSA38500 » ; « steam:… » ne change pas.
+
+    Renvoie le nombre de clés converties. Si l'uid existe déjà, les totaux sont additionnés.
+    """
+    n = 0
+    for key in [k for k in data if ":" not in k]:
+        old, new = data.pop(key), f"kyty:{key}"
+        cur = data.get(new)
+        if isinstance(cur, dict) and isinstance(old, dict):
+            cur["total"] = cur.get("total", 0) + old.get("total", 0)
+            cur["sessions"] = cur.get("sessions", 0) + old.get("sessions", 0)
+            for k in ("last_start", "last_end"):
+                if k in old:
+                    cur[k] = max(cur.get(k, 0), old[k])
+            cur.setdefault("title", old.get("title", ""))
+        else:
+            data[new] = old
+        n += 1
+    return n
 
 
 class Stats:
@@ -27,6 +48,16 @@ class Stats:
         except (OSError, ValueError):
             self.data = {}
         self.open = {}      # clé -> [début, dernier enregistrement]
+        if isinstance(self.data, dict) and any(":" not in k for k in self.data):
+            bak = STATS_FILE + ".bak-bc250-launcher"
+            try:
+                if not os.path.exists(bak):
+                    shutil.copy2(STATS_FILE, bak)     # avant conversion des clés (une seule fois)
+            except OSError:
+                pass
+            if os.path.exists(bak):                  # pas de conversion sans copie de l'original
+                convert_keys(self.data)
+                self.save()
 
     def save(self):
         try:
