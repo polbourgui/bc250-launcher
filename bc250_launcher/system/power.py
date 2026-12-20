@@ -11,6 +11,7 @@ from ..ui.constants import SLEEP_CHOICES, LANG_CHOICES, OVERSCAN_CHOICES
 from ..i18n import set_lang, t
 from ..ui.glyphs import FAMILIES
 from ..sources import BY_ID
+from ..modules.artwork import sgdb_key
 
 
 
@@ -84,6 +85,15 @@ class SystemMixin:
             i = SLEEP_CHOICES.index(cur) if cur in SLEEP_CHOICES else 2
             self.conf["sleep_min"] = SLEEP_CHOICES[(i + step) % len(SLEEP_CHOICES)]
             save_menu_conf(self.conf)
+            return
+        if action == "sgdb":
+            if not sgdb_key(self.conf):
+                return self.flash(t("Crée une clé sur steamgriddb.com (Préférences > API) et copie-la dans {}.",
+                                    "~/.config/steamgriddb_api_key"), 10)
+            self.conf["sgdb"] = self.conf.get("sgdb") is False
+            save_menu_conf(self.conf)
+            if self.conf["sgdb"]:
+                self.artwork.queue_games(self.games, self.conf)
             return
         if action == "apps":
             return self.open_apps()

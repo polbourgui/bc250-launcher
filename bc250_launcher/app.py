@@ -20,6 +20,7 @@ from .system.net import local_ip
 from .system.stats import Stats, game_key
 from .modules.save_info import SAVE_ROOT, save_strings
 from .modules.captures import list_captures
+from .modules.artwork import Artwork
 from .system.storage import measure_sizes
 from .system.display import has_wlopm
 from .ui.constants import LIB_ALL, LIB_CORE
@@ -46,6 +47,7 @@ from .i18n import set_lang, t
 class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMixin, LaunchMixin, WidgetsMixin, FrameMixin, HomeMixin, LibraryMixin, CapturesMixin, SettingsMixin, GameMixin, DialogsMixin):
     def __init__(self):
         migrate.run()               # une fois : réglages et temps de jeu de kyty-menu (ancien nom)
+        self.artwork = Artwork()
         pygame.display.init()
         pygame.font.init()
         sdlctl.init()
@@ -166,10 +168,13 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             th.start()
         self.steam_ui = steam_tile()
         self.games = games
+        # images : tout de suite pour les jeux sans métadonnées lentes, après leur lecture pour les autres
+        self.artwork.queue_games([g for g in games if not source_of(g).has_meta], self.conf)
 
         def sizes():
             for th in metas:
                 th.join()            # l'identifiant du jeu sert à trouver ses sauvegardes
+            self.artwork.queue_games([g for g in games if source_of(g).has_meta], self.conf)
             measure_sizes(games)
         threading.Thread(target=sizes, daemon=True).start()
         self.captures_all = list_captures()

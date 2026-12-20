@@ -7,6 +7,7 @@ from ..sources.base import shorten
 from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
 from ..modules.captures import list_captures
+from ..modules.artwork import sgdb_key
 from ..system.storage import size_total
 from ..i18n import lang
 from ..ui.constants import A, B, DOWN, L1, LANG_NAMES, LEFT, PAGES, R1, RIGHT, UP, X, Y
@@ -150,6 +151,7 @@ class NavMixin:
              "dirs"),
             ("action", t('Applis'), t('Tuiles de la bibliothèque (Firefox, Kodi…)'),
              t('{} choisie(s)', len(BY_ID["apps"].chosen_ids(self.conf))), "apps"),
+            self.sgdb_row(),
         ] + ([
             ("toggle", t('Raccourcis non-Steam'), t('Applis et jeux ajoutés à Steam, dans la bibliothèque'),
              bool(self.conf.get("steam_shortcuts")), "steam_shortcuts"),
@@ -160,6 +162,14 @@ class NavMixin:
             ("action", t('Redémarrer'), "", "", "reboot"),
             ("action", t('Éteindre'), "", "", "poweroff"),
         ]
+
+    def sgdb_row(self):
+        if not sgdb_key(self.conf):
+            return ("action", t("Jaquettes SteamGridDB"), t("Clé API gratuite à mettre dans ~/.config/steamgriddb_api_key"),
+                    t("Pas de clé"), "sgdb")
+        sub = (t("Clé refusée par SteamGridDB : vérifie-la") if self.artwork.status == "key"
+               else t("Images des jeux qui n'en ont pas"))
+        return ("toggle", t("Jaquettes SteamGridDB"), sub, self.conf.get("sgdb") is not False, "sgdb")
 
     def emulator_rows(self):
         """Choix de l'émulateur, pour chaque plateforme qui a des jeux et plus d'un émulateur installé."""
@@ -272,7 +282,34 @@ class NavMixin:
         src = source_of(self.game) if self.game else None
         if src and src.gamescope_ok:
             tabs.append(N("Gamescope"))
+        if self.game and self.game.kind not in ("steamui", "app"):
+            tabs.append(N("Images"))
         return tabs
+
+    def art_rows(self):
+        """Lignes de l'onglet Images : jeu SteamGridDB trouvé, jaquette, fond, retour aux images d'origine."""
+        g = self.game
+        if not sgdb_key(self.conf):
+            return []
+        info = self.artwork.info(g)
+        origin = {"local": t("image locale"), "source": t("image d'origine"), "sgdb": "SteamGridDB", "": t("aucune")}
+
+        def count(kind):
+            i, n = info[kind]
+            src = origin[info["from"].get(kind, "")]
+            return t("{} / {}  ·  {}", i + 1, n, src) if n else src
+        busy = t("Recherche…") if self.artwork.busy else ""
+        return [
+            ("art", dict(key="game", label=t("Jeu SteamGridDB"), help=t("Si la correspondance est fausse"),
+                         value=busy or info["game"] or (t("Introuvable") if info["none"] else t("Pas encore cherché")),
+                         lit=bool(info["game"]))),
+            ("art", dict(key="grid", label=t("Jaquette"), help=t("Tuile de la bibliothèque"), value=count("grid"),
+                         lit=info["from"].get("grid") == "sgdb")),
+            ("art", dict(key="hero", label=t("Image de fond"), help=t("Page du jeu et accueil"), value=count("hero"),
+                         lit=info["from"].get("hero") == "sgdb")),
+            ("art", dict(key="reset", label=t("Revenir aux images d'origine"),
+                         help=t("Oublie les images SteamGridDB de ce jeu"), value="", lit=False)),
+        ]
 
     def open_game(self, game):
         if game.kind == "steamui":
@@ -292,6 +329,8 @@ class NavMixin:
             return [("patch", i) for i in range(len(self.patches))]
         if tab == "Captures":
             return [("cap", i) for i in range(len(self.game_caps))]
+        if tab == "Images":
+            return self.art_rows()
         if tab == "Gamescope" and gamescope.available():
             return [("gs", o) for o in gamescope.OPTIONS] + [("gs_all", None)]
         return []
@@ -349,6 +388,15 @@ class NavMixin:
                 gamescope.set_option(self.conf, self.game, data["key"],
                                      values[(i + (-1 if b == LEFT else 1)) % len(values)])
                 save_menu_conf(self.conf)
+            elif kind == "art":
+                step = -1 if b == LEFT else 1
+                if data["key"] == "game":
+                    self.artwork.request(self.conf, "game", self.game, step)
+                elif data["key"] in ("grid", "hero"):
+                    self.artwork.request(self.conf, "pick", self.game, (data["key"], step))
+                elif b == A:
+                    self.artwork.reset(self.game)
+                    self.flash(t("Images d'origine rétablies."), 3)
             elif kind == "gs_all" and b == A:
                 gamescope.apply_to_source(self.conf, self.game)
                 save_menu_conf(self.conf)

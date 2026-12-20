@@ -165,6 +165,8 @@ class GameMixin:
             tab = self.game_tabs()[self.gtab]
             if tab == "Gamescope":
                 msg = t("gamescope n'est pas installé (paquet gamescope).")
+            elif tab == "Images":
+                msg = t("Images SteamGridDB : clé API gratuite (steamgriddb.com) dans {}.", "~/.config/steamgriddb_api_key")
             elif not g.title_id:
                 msg = t('Identifiant du jeu inconnu : réglages indisponibles.')
             else:
@@ -212,6 +214,18 @@ class GameMixin:
                 if foc:
                     self.text(self.f_row, "‹", self.c["text"], midright=(vr.left - int(14 * s), r.centery))
                     self.text(self.f_row, "›", self.c["text"], midleft=(vr.right + int(14 * s), r.centery))
+            elif kind == "art":
+                self.text(self.f_row, data["label"], self.c["text"], topleft=(lx, r.top + int(8 * s)))
+                self.text(self.f_small, data["help"], self.c["dim"], topleft=(lx, r.top + int(42 * s)))
+                if data["key"] == "reset":
+                    self.text(self.f_row, "›", self.c["dim"], midright=(r.right - int(28 * s), r.centery))
+                else:
+                    vr = self.text(self.f_rowb, self.fit(self.f_rowb, data["value"], int(r.width * 0.45)),
+                                   self.c["accent"] if data["lit"] else self.c["dim"],
+                                   midright=(r.right - int(70 * s), r.centery))
+                    if foc:
+                        self.text(self.f_row, "‹", self.c["text"], midright=(vr.left - int(14 * s), r.centery))
+                        self.text(self.f_row, "›", self.c["text"], midleft=(vr.right + int(14 * s), r.centery))
             elif kind == "gs_all":
                 self.text(self.f_row, t("Appliquer à tous les jeux {}", source_of(g).platform), self.c["text"],
                           topleft=(lx, r.top + int(8 * s)))

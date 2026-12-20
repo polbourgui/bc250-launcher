@@ -19,6 +19,7 @@ echo "== gamescope"; python3 test_gamescope.py  2>&1 | grep -v ALSA
 echo "== heroic";    python3 test_heroic.py    2>&1 | grep -v ALSA
 echo "== émulateurs"; python3 test_emulators.py 2>&1 | grep -v ALSA
 echo "== applis";    python3 test_apps.py      2>&1 | grep -v ALSA
+echo "== jaquettes"; python3 test_artwork.py   2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== langues";   python3 test_i18n.py      2>&1 | grep -v ALSA
 echo "== rendu";     python3 test_render.py    2>&1 | grep -v ALSA
 echo "== rendu en anglais"
