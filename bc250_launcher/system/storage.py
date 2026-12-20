@@ -39,6 +39,8 @@ def measure_sizes(games):
         cache = {}
     changed = False
     for g in games:
+        if g.kind == "app":
+            continue                 # la taille d'un .desktop ne dit rien de l'appli
         if g.kind == "steam" or g.disk_hint:
             game_b = g.disk_hint
         else:

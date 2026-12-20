@@ -37,10 +37,31 @@ class AssetsMixin:
         self.img_cache[key] = img
         return img
 
+    def icon_tile(self, path, w, h, radius=0):
+        """Icône d'appli centrée sur un fond uni (pas recadrée : les icônes ont de la transparence)."""
+        key = ("icon", path, w, h, radius, self.c["row"])
+        if key in self.img_cache:
+            return self.img_cache[key]
+        try:
+            ic = pygame.image.load(path).convert_alpha()
+        except (pygame.error, FileNotFoundError):
+            self.img_cache[key] = None
+            return None
+        side = int(min(w, h) * 0.56)
+        sc = side / max(ic.get_size())
+        ic = pygame.transform.smoothscale(ic, (max(1, int(ic.get_width() * sc)), max(1, int(ic.get_height() * sc))))
+        img = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(img, self.c["row"], img.get_rect(), border_radius=radius)
+        img.blit(ic, ic.get_rect(center=(w // 2, h // 2)))
+        self.img_cache[key] = img
+        return img
+
     def art(self, g, w, h, radius=0, blur=False, wide=False):
         """Illustration d'un jeu : large (hero) si demandé et disponible, sinon vignette."""
         if not g:
             return None
+        if getattr(g, "art_fit", "cover") == "contain":
+            return None if (wide or blur or not g.icon_path) else self.icon_tile(g.icon_path, w, h, radius)
         path = (g.hero_path or g.icon_path) if wide else (g.icon_path or g.hero_path)
         return self.cover(path, w, h, radius, blur)
 

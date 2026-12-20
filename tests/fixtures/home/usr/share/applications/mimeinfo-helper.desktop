@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Helper
+Exec=helper %f
+NoDisplay=true
+Type=Application

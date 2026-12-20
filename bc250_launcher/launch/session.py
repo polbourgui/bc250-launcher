@@ -97,10 +97,12 @@ class LaunchMixin:
                     cmd = gamescope.wrap(cmd, opts, *self.display.get_size())
                 else:
                     self.flash(t("gamescope introuvable (paquet gamescope) : jeu lancé sans."), 6)
-        if not run_detached(cmd):
+        proc = run_detached(cmd)
+        if not proc:
             self.flash(t('Impossible de lancer {}.', cmd[0]))
             self.set_state("menu")
             return
+        src.started(game, proc)
         self.set_state("starting")
 
     def set_state(self, st):

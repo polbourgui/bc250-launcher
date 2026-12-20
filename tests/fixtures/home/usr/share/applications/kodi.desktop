@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Kodi
+Comment=Media center
+TryExec=kodi
+Exec=kodi --standalone %F
+Icon=kodi
+Type=Application

@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=Ghost Player
+TryExec=ghost-player-introuvable
+Exec=ghost-player
+Type=Application

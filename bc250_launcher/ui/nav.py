@@ -2,6 +2,7 @@
 from ..config import save_menu_conf
 from ..launch import gamescope
 from ..sources import BY_ID, SOURCES, source_of
+from ..sources.apps import local_name
 from ..sources.base import shorten
 from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
@@ -147,6 +148,8 @@ class NavMixin:
             ("action", t('Actualiser la bibliothèque'), t("Après l'ajout ou la conversion d'un jeu"), "", "refresh"),
             ("action", t('Dossiers des jeux PS5'), t('Modifiables dans config.json'), self.dirs_label("kyty"),
              "dirs"),
+            ("action", t('Applis'), t('Tuiles de la bibliothèque (Firefox, Kodi…)'),
+             t('{} choisie(s)', len(BY_ID["apps"].chosen_ids(self.conf))), "apps"),
         ] + ([
             ("toggle", t('Raccourcis non-Steam'), t('Applis et jeux ajoutés à Steam, dans la bibliothèque'),
              bool(self.conf.get("steam_shortcuts")), "steam_shortcuts"),
@@ -209,9 +212,38 @@ class NavMixin:
                 return
             self.do_system(rows[self.qam_i][4], step=-1 if b == LEFT else 1)
 
+    # ------------------------------------------------------------ choix des applis
+    def apps_rows(self):
+        src = BY_ID["apps"]
+        on = set(src.chosen_ids(self.conf))
+        items = sorted(src.all.items(), key=lambda kv: (local_name(kv[1][1]) or kv[0]).lower())
+        return [("toggle", local_name(e) or i, e.get("Comment") or i, i in on, i) for i, (_, e) in items]
+
+    def open_apps(self):
+        src = BY_ID["apps"]
+        if not src.all:
+            src.scan(self.conf)
+        self.qam_open = False
+        self.apps_open, self.apps_i = True, 0
+
+    def on_apps(self, b):
+        rows = self.apps_rows()
+        if b == B:
+            self.apps_open = False
+            self.refresh()
+        elif b == UP:
+            self.apps_i = max(0, self.apps_i - 1)
+        elif b == DOWN:
+            self.apps_i = min(max(0, len(rows) - 1), self.apps_i + 1)
+        elif b == A and rows:
+            i = rows[self.apps_i][4]
+            ids = BY_ID["apps"].chosen_ids(self.conf)
+            self.conf["apps"] = [x for x in ids if x != i] if i in ids else ids + [i]
+            save_menu_conf(self.conf)
+
     # ------------------------------------------------------------ stockage
     def storage_games(self):
-        games = [g for g in self.games if g.kind in ("ps5", "steam")]
+        games = [g for g in self.games if g.kind not in ("steamui", "app")]
         return sorted(games, key=lambda g: (g.sizes is None, -size_total(g), g.title.lower()))
 
     def on_storage(self, b):
@@ -229,7 +261,7 @@ class NavMixin:
 
     def view_key(self):
         return (self.state == "menu", self.page, self.game_open, id(self.game) if self.game_open else 0,
-                self.gtab if self.game_open else 0, self.viewer_open, self.storage_open, bool(self.confirm),
+                self.gtab if self.game_open else 0, self.viewer_open, self.storage_open, self.apps_open, bool(self.confirm),
                 self.lib_filter if self.page == "library" else 0)
 
     # ------------------------------------------------------------ page jeu

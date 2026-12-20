@@ -3,8 +3,9 @@ from .kyty import KytySource
 from .steam import SteamSource
 from .heroic import HeroicSource
 from .emulators import EMU_SOURCES
+from .apps import AppsSource
 
-SOURCES = [KytySource(), SteamSource(), HeroicSource()] + EMU_SOURCES
+SOURCES = [KytySource(), SteamSource(), HeroicSource()] + EMU_SOURCES + [AppsSource()]
 BY_ID = {s.id: s for s in SOURCES}
 
 

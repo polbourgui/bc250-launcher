@@ -22,8 +22,8 @@ def descendants(pid):
 
 
 def run_detached(cmd):
+    """Lance cmd dans sa propre session de processus ; renvoie le Popen (vrai) ou None."""
     try:
-        subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        return True
+        return subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
-        return False
+        return None

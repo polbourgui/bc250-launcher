@@ -33,6 +33,8 @@ class FrameMixin:
                 self.draw_game()
             elif self.storage_open:
                 self.draw_storage()
+            elif self.apps_open:
+                self.draw_apps()
             else:
                 self.draw_main()
             if self.viewer_open:

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Konsole
+Comment=Terminal
+Exec=konsole
+Icon=utilities-terminal
+Type=Application

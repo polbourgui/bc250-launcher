@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Name=Firefox
+Name[fr]=Navigateur Firefox
+Comment=Browse the Web
+Exec=firefox %u
+Icon=firefox
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=firefox --new-window %u

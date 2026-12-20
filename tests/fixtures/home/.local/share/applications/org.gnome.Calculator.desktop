@@ -1,0 +1,4 @@
+[Desktop Entry]
+Name=Calculatrice
+Exec=gnome-calculator --mode=basic
+Type=Application
