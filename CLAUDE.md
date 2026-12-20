@@ -28,7 +28,8 @@ changement qui touche le système, Steam, Kyty ou la session.
 | `tests/` | Tests hors matériel (faux HOME, faux Steam/Kyty, SDL « dummy ») | — |
 
 Le dépôt est la **source** ; le système n'utilise que les copies installées. Après une modification :
-`bash install.sh` puis relancer le launcher avec `pkill -HUP -f /usr/local/bin/bc250-launcher` (code de sortie 75 :
+`bash install.sh` puis relancer le launcher avec `pkill -HUP -f 'bin/bc250-launcher$'` (le `$` exclut le processus de connexion
+de la session, dont la ligne contient `bc250-launcher-session` ; jamais avec sudo) (code de sortie 75 :
 l'autostart le relance). **Pas `pkill` seul** : sur SIGTERM le launcher sort avec le code 0 et la boucle d'autostart
 s'arrête (plus de menu). Ou relancer la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la
 session de Paul).

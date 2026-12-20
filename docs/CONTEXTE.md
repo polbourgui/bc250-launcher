@@ -17,10 +17,15 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
   amdgpu.bc250_gfx_eop_events=2 amdgpu.cwsr_enable=0 nowatchdog`. Les anciens `gfx_queues/tlb_flush_type/
   flush_by_runlist` (AppImage) ont été retirés. `bc250-fixes` installé, service `bc250-ksoftirqd-rt` activé.
 - Dépôts pacman de MastaG : `bc250-emulators` (kytyps5-native-git) et `bc250-cachyos` (noyau, Mesa, Proton).
+- **Noyau : toujours `linux-cachyos-bc250`** (`uname -r` finit par `-cachyos-bc250`). `linux-cachyos` (générique) et
+  `linux-cachyos-lts` sont aussi installés. Piège vu le 20/12/2026 : après une mise à jour des noyaux (7.3.8 → 7.3.9),
+  `grub-mkconfig` a mis le noyau générique en entrée par défaut ; `amdgpu.bc250_*` est alors ignoré
+  (`journalctl -k -b | grep "unknown parameter"`) et GTA VI saccade fortement. Vérifier après chaque mise à jour
+  de noyau ; correctif proposé : `GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos-bc250"` dans `/etc/default/grub`.
 
 ## KytyPS5 Native
 
-- Version installée en dernier : `20261218.r5691.g25e839f-173` (le paquet installe aussi un plugin Decky).
+- Version installée en dernier : `20261219.r5820.g3524ab1-177` (20/12/2026 ; r5691-173 encore dans le cache pacman) (le paquet installe aussi un plugin Decky).
 - `kytyps5-run <jeu>` détache le jeu. Binaire : `kyty_emulator` (`--zar-cat <archive> <membre>` sert au menu).
 - Jeux : `~/Jeux/PS5/*.lz4.zar` (ou dossiers avec `eboot.bin`).
 - Sauvegardes : `~/.local/share/KytyPS5-Native/data/_SaveData/<TITLEID>/…/param.bin` ; lien
