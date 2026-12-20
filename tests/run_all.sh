@@ -14,4 +14,5 @@ for s in ../scripts/* ../install.sh ../uninstall.sh ../labwc/autostart; do
 done
 echo "== logique";   python3 test_logic.py     2>&1 | grep -v ALSA
 echo "== migration"; python3 test_migration.py 2>&1 | grep -v ALSA
+echo "== sources";   python3 test_sources.py   2>&1 | grep -v ALSA
 echo "== rendu";     python3 test_render.py    2>&1 | grep -v ALSA

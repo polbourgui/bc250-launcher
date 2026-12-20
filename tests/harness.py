@@ -62,7 +62,7 @@ def import_package():
 
 def load_menu(fake_sizes=True):
     home = tempfile.mkdtemp(prefix="bc250-test-home-")
-    shutil.copytree(os.path.join(TESTS, "fixtures", "home"), home, dirs_exist_ok=True)
+    shutil.copytree(os.path.join(TESTS, "fixtures", "home"), home, symlinks=True, dirs_exist_ok=True)
     # dates fixes (3 h avant le test) : « il y a 3 h » quel que soit le moment du clone du dépôt
     t = time.time() - 3 * 3600
     for d, _, files in os.walk(home):

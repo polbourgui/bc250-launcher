@@ -115,7 +115,8 @@ class GameMixin:
                 parts.append(f"Captures : {fmt_size(g.sizes['captures'])}")
             cards.append(("Espace disque", fmt_size(size_total(g)), [" · ".join(parts[:2])] + parts[2:]))
         if g.kind == "steam":
-            cards.append(("Steam", f"AppID {g.appid}", ["Lancé via Big Picture"]))
+            cards.append(("Steam", "Raccourci non-Steam" if g.shortcut else f"AppID {g.appid}",
+                          ["Lancé via Big Picture"]))
         else:
             active = [p.name for p in self.patches if p.on]
             cards.append(("Kyty", g.title_id or "?",

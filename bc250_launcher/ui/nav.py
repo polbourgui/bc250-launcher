@@ -1,4 +1,6 @@
 """Navigation : réaction aux boutons sur chaque écran."""
+from ..sources import BY_ID
+from ..sources.base import shorten
 from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
 from ..modules.captures import list_captures
@@ -125,8 +127,8 @@ class NavMixin:
         sl = self.conf.get("sleep_min", 5)
         return [
             ("toggle", "OBS (sortie NDI)", "Capture et diffusion vers ton PC", self.obs_on, "obs"),
-            ("value", "Accueil au démarrage", "Steam Big Picture ou ce menu",
-             "Steam" if self.home() == "steam" else "Menu Kyty", "home"),
+            ("value", "Accueil au démarrage", "Steam Big Picture ou ce launcher",
+             "Steam" if self.home() == "steam" else "Launcher", "home"),
             ("value", "Thème", "Couleurs de l'interface", self.theme_name, "theme"),
             ("toggle", "Animations", "Défilements, sélection et transitions fluides", self.anim_on(), "anim"),
             ("value", "Veille de l'écran", "Écran éteint après inactivité dans ce menu (jamais en jeu)",
@@ -134,10 +136,21 @@ class NavMixin:
             ("action", "Mises à jour", self.upd_sub(), self.upd_value(), "update"),
             ("action", "Stockage", "Espace occupé par chaque jeu", self.disk_short, "storage"),
             ("action", "Actualiser la bibliothèque", "Après l'ajout ou la conversion d'un jeu", "", "refresh"),
+            ("action", "Dossiers des jeux PS5", "Modifiables dans config.json", self.dirs_label("kyty"),
+             "dirs"),
+        ] + ([
+            ("toggle", "Raccourcis non-Steam", "Applis et jeux ajoutés à Steam, dans la bibliothèque",
+             bool(self.conf.get("steam_shortcuts")), "steam_shortcuts"),
+            ("toggle", "Jeux PS5 depuis Big Picture", "Raccourcis PS5 de Steam lancés par ce launcher",
+             self.handoff_on(), "steam_handoff"),
+        ] if BY_ID["steam"].available() else []) + [
             ("action", "Bureau KDE", "Fermer la session et revenir à l'écran de connexion", "", "desktop"),
             ("action", "Redémarrer", "", "", "reboot"),
             ("action", "Éteindre", "", "", "poweroff"),
         ]
+
+    def dirs_label(self, source_id):
+        return ", ".join(shorten(d) for d in BY_ID[source_id].dirs(self.conf))
 
     def on_settings(self, b):
         rows = self.settings_rows()

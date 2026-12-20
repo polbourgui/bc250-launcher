@@ -1,16 +1,16 @@
 """Session de jeu : lancement, suivi, relais Steam (handoff), fin de partie."""
 import os
 import shutil
-import signal
 import subprocess
 import threading
 import time
 
-from ..paths import REQUEST, RUN_CMD
+from ..paths import REQUEST
 from ..model import Game
+from ..sources import source_of
 from ..sources.kyty import emu_running, load_meta
-from ..sources.steam import steam_game_pids, steam_running, steam_running_appids
-from ..launch.runner import descendants, run_detached
+from ..sources.steam import handoff_in_use, steam_running, steam_running_appids
+from ..launch.runner import run_detached
 from ..system.stats import game_key
 
 
@@ -20,9 +20,19 @@ class LaunchMixin:
             self.fix_shortcuts()
             self.launch(self.steam_ui)
 
+    def handoff_on(self):
+        """Relais Steam -> launcher pour les raccourcis PS5 (bc250-steam-shortcuts).
+
+        Non réglé : activé seulement si des raccourcis passent déjà par le relais (installation Kyty minimal).
+        """
+        v = self.conf.get("steam_handoff")
+        if v is None:
+            v = self.conf["steam_handoff"] = handoff_in_use()
+        return bool(v)
+
     def fix_shortcuts(self):
         tool = shutil.which("bc250-steam-shortcuts")
-        if tool and not steam_running():
+        if tool and self.handoff_on() and not steam_running():
             try:
                 subprocess.run([tool], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
             except (OSError, subprocess.TimeoutExpired):
@@ -52,35 +62,29 @@ class LaunchMixin:
     # ------------------------------------------------------------ lancement et suivi
     def game_running(self):
         g = self.current
-        if g and g.kind == "steam":
-            return bool(steam_game_pids(g.appid))
-        if g and g.kind == "steamui":
-            return steam_running()
-        return emu_running()
+        src = source_of(g) if g else None
+        return src.is_running(g) if src else emu_running()
 
     def launch(self, game):
         if emu_running():
             self.flash("Un jeu tourne déjà.")
             return
+        src = source_of(game)
+        if src is None:
+            self.flash("Source de ce jeu indisponible.")
+            return
         self.current = game
         self.viewer_open = self.qam_open = False
-        if game.kind in ("steam", "steamui"):
-            cmd = ["steam", "-gamepadui"]
-            if game.kind == "steam":
-                cmd.append(f"steam://rungameid/{game.appid}")
-            if not run_detached(cmd):
-                self.flash("Impossible de lancer Steam.")
-                return
-            self.set_state("starting")
-        elif steam_running():
+        if src.close_steam_first and steam_running():
             run_detached(["steam", "-shutdown"])
-            self.set_state("prelaunch")
-        else:
-            self.start_ps5(game)
+            self.set_state("prelaunch")       # tick() lance le jeu une fois Steam fermé
+            return
+        self.start_game(game)
 
-    def start_ps5(self, game):
-        if not run_detached([RUN_CMD, game.path]):
-            self.flash(f"Impossible de lancer {RUN_CMD}.")
+    def start_game(self, game):
+        cmd = source_of(game).launch_cmd(game)
+        if not run_detached(cmd):
+            self.flash(f"Impossible de lancer {cmd[0]}.")
             self.set_state("menu")
             return
         self.set_state("starting")
@@ -91,7 +95,7 @@ class LaunchMixin:
         prev = self.state
         self.state, self.state_since = st, time.time()
         g = self.current
-        if st == "running" and g and g.kind in ("ps5", "steam"):
+        if st == "running" and g and g.kind != "steamui":
             self.stats.start(game_key(g), g.title)
         if prev == "running" and st != "running":
             self.end_tracking()
@@ -107,7 +111,7 @@ class LaunchMixin:
         known = {g.appid: g for g in self.games if g.kind == "steam"}
         for appid in ids - self.steam_tracked:
             if appid in known:
-                self.stats.start(f"steam:{appid}", known[appid].title)
+                self.stats.start(known[appid].uid, known[appid].title)
                 self.steam_tracked.add(appid)
         for appid in self.steam_tracked - ids:
             self.stats.stop(f"steam:{appid}")
@@ -115,29 +119,11 @@ class LaunchMixin:
 
     def quit_game(self):
         g = self.current
-        if g and g.kind == "steamui":
-            run_detached(["steam", "-shutdown"])
-        elif g and g.kind == "steam":
-            for pid in steam_game_pids(g.appid):
-                for c in reversed(descendants(pid)):
-                    try:
-                        os.kill(c, signal.SIGTERM)
-                    except OSError:
-                        pass
-        else:
-            subprocess.run(["pkill", "-TERM", "-x", "kyty_emulator"])
+        if g and source_of(g):
+            source_of(g).stop(g)
         self.set_state("quitting")
 
     def kill_game(self):
         g = self.current
-        if g and g.kind == "steamui":
-            subprocess.run(["pkill", "-KILL", "-x", "steam"])
-        elif g and g.kind == "steam":
-            for pid in steam_game_pids(g.appid):
-                for c in descendants(pid) + [pid]:
-                    try:
-                        os.kill(c, signal.SIGKILL)
-                    except OSError:
-                        pass
-        else:
-            subprocess.run(["pkill", "-KILL", "-x", "kyty_emulator"])
+        if g and source_of(g):
+            source_of(g).stop(g, force=True)

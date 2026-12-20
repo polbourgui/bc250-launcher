@@ -45,7 +45,11 @@ try:
     ok(os.path.exists(H(".cache/bc250-launcher/update.log")), "cache copié (journal des mises à jour)")
     ok(not os.path.exists(H(".cache/bc250-launcher/sizes.json.tmp")), "fichiers temporaires ignorés")
     ok(read(H(".cache/bc250-launcher/convert.log")) == "conversion\n", "journal de conversion copié")
-    ok(m.stats.get("PPSA38500")["total"] > 0, "temps de jeu migré et lu")
+    ok(m.stats.get("kyty:PPSA38500")["total"] > 0, "temps de jeu migré et lu (clé kyty:<id>)")
+    saved = json.loads(read(H(".local/share/bc250-launcher/stats.json")))
+    ok(all(":" in k for k in saved) and "steam:1245620" in saved, "clés du temps de jeu converties en uid")
+    ok("PPSA38500" in json.loads(read(H(".local/share/bc250-launcher/stats.json.bak-bc250-launcher"))),
+       "copie de stats.json avant conversion")
     ok(read(H(".local/share/kyty-menu/stats.json")) == old_stats, "anciens fichiers intacts (copie, pas déplacement)")
     ok(os.path.exists(km.migrate.MARKER), "marqueur de migration posé")
     ok("migration depuis kyty-menu" in read(km.migrate.LOG), "journal de migration écrit")

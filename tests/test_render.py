@@ -39,6 +39,7 @@ try:
     k("left", "down"); shot("settings")
     k("right", *["down"] * 5); shot("settings_updates")
     k("down", "a"); shot("storage"); k("b")
+    k(*["down"] * 4); shot("settings_sources")
     k("start"); shot("qam"); k("b")
     m.open_game(gta); shot("game_overview")
     k("r1"); shot("game_captures")
@@ -49,7 +50,7 @@ try:
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
              "mastag": [("kytyps5-native-git", "20261218.r5691.g25e839f-173", "20261219.r5702.g8a1c3d0-174")]}
     m.ask("update"); shot("confirm_update"); k("b")
-    m.current = gta; m.stats.start("PPSA38500", gta.title); m.state = "running"; shot("running")
+    m.current = gta; m.stats.start(gta.uid, gta.title); m.state = "running"; shot("running")
     print("rendu OK ->", OUT)
 finally:
     cleanup()

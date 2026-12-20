@@ -173,6 +173,11 @@ plateforme et glyphe. La plupart des paquets viennent des dépôts Arch, de l'AU
 émulateur à confirmer sur CachyOS)* ; le launcher **ne les installe pas** en v1, il les détecte et indique le paquet.
 Les BIOS / clés / firmwares restent à la charge de l'utilisateur (même règle que le .pkg PS5 : hors périmètre).
 
+**Steam en arrière-plan (reporté après l'étape 3)** : le launcher sait aujourd'hui que Big Picture est fermé quand le
+processus `steam` disparaît. Avec un Steam lancé en `-silent` au démarrage, il faudra détecter la fermeture de la
+fenêtre Big Picture autrement (fenêtre labwc, ou `steam -shutdown` remplacé par un retour au launcher), et revoir la
+fermeture de Steam avant un jeu PS5. À faire avec un test sur la BC-250.
+
 **Conflit à régler** : MastaG fournit `kytyps5-steam-sync` et `lichii-steam-sync`, qui écrivent eux aussi
 `shortcuts.vdf`. Avec « Steam = une source », le launcher n'a plus besoin de réécrire les raccourcis Steam
 (`kyty-steam-shortcuts`) : on le garde en outil optionnel, et on documente qu'il ne faut pas mélanger les deux.
@@ -270,7 +275,7 @@ Place réservée, rien d'implémenté dans cette refonte :
 | `kyty-minimal-session`, `kyty-minimal.desktop` | `bc250-launcher-session`, `bc250-launcher.desktop` |
 | `~/.config/kyty-labwc/` | `~/.config/bc250-launcher/labwc/` |
 | `~/.config/kyty-menu/` (conf, thèmes) | `~/.config/bc250-launcher/` |
-| `~/.local/share/kyty-menu/stats.json` | `~/.local/share/bc250-launcher/stats.json` (clés converties en `uid` à l'étape 3, avec l'interface `Source`) |
+| `~/.local/share/kyty-menu/stats.json` | `~/.local/share/bc250-launcher/stats.json` (clés converties en `uid` à l'étape 3 : `PPSA…` → `kyty:PPSA…`, copie `.bak-bc250-launcher` avant) |
 | `~/.cache/kyty-menu/` | `~/.cache/bc250-launcher/` |
 | `$XDG_RUNTIME_DIR/kyty-menu/pid` | `$XDG_RUNTIME_DIR/bc250-launcher/pid` |
 | `kyty-handoff`, `kyty-update`, `kyty-convert*`, `kyty-steam-shortcuts`, `kyty-add-shortcut` | `bc250-*` (dans `scripts/`) ; les anciens noms restent des liens (`kyty-update` est retiré). `kyty-handoff` reste tant que des raccourcis Steam le désignent : les réécrire changerait leur identifiant Steam |
@@ -306,7 +311,7 @@ Chaque étape = une PR testée hors matériel, avec la liste de ce que Paul doit
 | 0 | **Ce plan** | — | relecture |
 | 1 ✅ | Découpage de `kyty-menu.py` en paquet `bc250_launcher/` **sans changement de comportement** (PNG identiques) | aucun | le menu se lance et tout marche comme avant |
 | 2 ✅ | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
-| 3 | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
+| 3 ✅ | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel (réglage) ; raccourcis non-Steam (réglage) ; temps de jeu par `uid` ; dossiers PS5 configurables (`config.json`, sélecteur à la manette plus tard) ; Steam en arrière-plan reporté (voir §5) | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
 | 4 | i18n FR/EN, glyphes et API GameController, détection d'écran | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |
 | 5 | Option gamescope par jeu | réglage dans la page jeu | un jeu avec / sans gamescope, perfs et VRAM |
 | 6 | Source Heroic | jeux Epic/GOG | lancement via Heroic |

@@ -88,8 +88,8 @@ class SettingsMixin:
         for label, value in (("Adresse SSH", self.ip), ("Disque", self.disk_free),
                              ("KytyPS5-Native", short_ver(self.kyty_ver)), ("Noyau", self.kernel),
                              ("Captures", CAPTURES.replace(HOME, "~")),
-                             ("Jeux", f"{sum(g.kind == 'ps5' for g in self.games)} PS5, "
-                                      f"{sum(g.kind == 'steam' for g in self.games)} Steam")):
+                             ("Jeux", f"{sum(g.source == 'kyty' for g in self.games)} PS5, "
+                                      f"{sum(g.source == 'steam' for g in self.games)} Steam")):
             self.section(label, x, y)
             self.text(self.f_small, self.fit(self.f_small, value, info.width - int(56 * s)), self.c["text"],
                       topleft=(x, y + int(26 * s)))

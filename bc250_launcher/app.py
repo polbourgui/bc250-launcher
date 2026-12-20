@@ -10,11 +10,12 @@ import time
 import pygame
 from pygame._sdl2 import controller as sdlctl
 
-from .paths import HOME, KYTY_LOG_DIR, QUIT_HOLD_S, REQUEST, RUNTIME, START_TIMEOUT_S, STEAM_START_TIMEOUT_S
+from .paths import HOME, QUIT_HOLD_S, REQUEST, RUNTIME
 from .ui.theme import THEME_KEYS, hex_rgb, load_themes
 from .config import load_menu_conf
-from .sources.kyty import find_games, kyty_version, load_meta
-from .sources.steam import find_steam_games, steam_running, steam_tile
+from .sources import scan_all, source_of
+from .sources.kyty import kyty_version
+from .sources.steam import steam_running, steam_tile
 from .system.net import local_ip
 from .system.stats import Stats, game_key
 from .modules.save_info import SAVE_ROOT, save_strings
@@ -137,22 +138,18 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
 
     # ------------------------------------------------------------ données
     def refresh(self):
-        ps5 = find_games()
-        metas = [threading.Thread(target=load_meta, args=(g,), daemon=True) for g in ps5]
+        games = scan_all(self.conf)
+        metas = [threading.Thread(target=source_of(g).load_meta, args=(g,), daemon=True) for g in games
+                 if source_of(g).has_meta]
         for t in metas:
             t.start()
-        try:
-            steam = find_steam_games()
-        except OSError:
-            steam = []
-        steam.sort(key=lambda g: g.title.lower())
         self.steam_ui = steam_tile()
-        self.games = ps5 + steam
+        self.games = games
 
         def sizes():
             for t in metas:
                 t.join()            # l'identifiant du jeu sert à trouver ses sauvegardes
-            measure_sizes(ps5 + steam)
+            measure_sizes(games)
         threading.Thread(target=sizes, daemon=True).start()
         self.captures_all = list_captures()
         try:
@@ -169,7 +166,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
 
     def library_games(self):
         f = LIB_FILTERS[self.lib_filter][0]
-        games = [g for g in self.games if f == "all" or g.kind == f]
+        games = [g for g in self.games if f == "all" or g.source == f]
         games.sort(key=lambda g: g.title.lower())
         if f in ("all", "steam") and self.steam_ui:
             games.insert(0, self.steam_ui)
@@ -199,18 +196,18 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             self.blank()
         if self.state == "prelaunch":
             if not steam_running() or now - self.state_since > 25:
-                self.start_ps5(self.current)
+                self.start_game(self.current)
         elif self.state == "starting":
             kind = self.current.kind
-            timeout = STEAM_START_TIMEOUT_S if kind in ("steam", "steamui") else START_TIMEOUT_S
+            src = source_of(self.current)
+            timeout = src.start_timeout
             if self.game_running():
                 self.set_state("running")
             elif kind == "steam" and now - self.state_since > 30 and not steam_running():
                 self.set_state("menu")
             elif now - self.state_since > timeout:
                 self.set_state("menu")
-                self.flash("Le jeu n'a pas démarré." + (
-                    "" if kind in ("steam", "steamui") else f" Journal : {KYTY_LOG_DIR}"), 10)
+                self.flash("Le jeu n'a pas démarré." + src.fail_hint(self.current), 10)
         elif self.state in ("running", "quitting"):
             if self.current.kind == "steamui" and self.state == "running":
                 self.track_steam()
@@ -219,7 +216,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                     self.stats.stop(game_key(self.current))
                     self.current = self.steam_ui      # jeu Steam fini : on reste dans Big Picture
                     return
-                was_ps5 = self.current.kind == "ps5"
+                was_ps5 = source_of(self.current).close_steam_first
                 self.set_state("menu")
                 self.held.clear()
                 self.dir_held.clear()

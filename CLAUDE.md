@@ -68,13 +68,17 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | Où | Quoi |
 | --- | --- |
 | `paths.py`, `config.py`, `migrate.py` | chemins XDG, config du launcher, `atomic_write`, migration depuis kyty-menu |
-| `model.py`, `sources/kyty.py`, `sources/steam.py` | jeux, découverte PS5 (.zar) et Steam, réglages Kyty par jeu |
+| `model.py`, `sources/` | `Game` (`source`, `uid = "<source>:<id>"`) ; `sources/base.py` : interface `Source` (scan, lancement, suivi, arrêt) ; `sources/__init__.py` : liste `SOURCES`, `source_of(jeu)` ; `kyty.py` (PS5 .zar, réglages Kyty par jeu), `steam.py` (bibliothèque, raccourcis non-Steam) |
 | `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures` |
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam) |
 | `input/controller.py` | manette / clavier, combos |
 | `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `nav` (réaction aux boutons), `constants` |
 | `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs` |
+
+Une nouvelle source (Heroic, émulateur…) = une sous-classe de `Source` ajoutée à `SOURCES` ; le lancement, le suivi, le
+temps de jeu et les filtres de la bibliothèque passent par elle (`launch/session.py`, `app.py`). Le temps de jeu est
+indexé par `game.uid`.
 
 Dans les tests, `km` (voir `tests/harness.py`) donne accès à tous les noms du paquet ; `km.nom = …` remplace ce nom
 dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée une copie locale du nom).

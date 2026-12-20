@@ -3,4 +3,9 @@ echo "steam $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
 last=${@: -1}
 case "$*" in *-shutdown*) pkill -f "fake-steam-client"; exit;; esac
 pgrep -f fake-steam-client >/dev/null || (exec -a "fake-steam-client" sleep 30) &
-case "$last" in *rungameid/*) id=${last##*/}; (exec -a "reaper SteamLaunch AppId=$id -- game" sleep 3) & ;; esac
+case "$last" in *rungameid/*)
+  id=${last##*/}
+  # raccourci non-Steam : rungameid = (appid << 32) | 0x02000000, le processus porte l'appid 32 bits
+  [ ${#id} -gt 10 ] && id=$(python3 -c "print(int('$id') >> 32)")
+  (exec -a "reaper SteamLaunch AppId=$id -- game" sleep 3) & ;;
+esac

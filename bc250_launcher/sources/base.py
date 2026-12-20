@@ -1,0 +1,57 @@
+"""Interface commune des sources de jeux (voir docs/PLAN-bc250-launcher.md §4.2).
+
+Une source sait trouver ses jeux (`scan`, appelé hors de la boucle d'affichage), les lancer et les suivre.
+Chaque jeu porte `game.source` (l'identifiant de sa source) et `game.uid = "<source>:<id>"`, la clé unique du
+temps de jeu et, plus tard, des réglages par jeu, des jaquettes et de gamescope.
+"""
+import os
+
+from ..paths import HOME, START_TIMEOUT_S
+
+
+def expand(p):
+    return os.path.expanduser(p) if p.startswith("~") else p
+
+
+def shorten(p):
+    return "~" + p[len(HOME):] if p == HOME or p.startswith(HOME + os.sep) else p
+
+
+class Source:
+    id = ""                     # "kyty", "steam"…
+    name = ""                   # nom affiché
+    platform = ""               # "PS5", "PC"… (filtres, étiquettes)
+    default_dirs = ()           # dossiers de jeux par défaut (configurables : conf["dirs"][id])
+    start_timeout = START_TIMEOUT_S
+    close_steam_first = False   # Steam doit être fermé avant le lancement (mémoire de la BC-250)
+    has_meta = False            # load_meta() à lancer dans un fil après scan()
+
+    def available(self):
+        """Rapide, sans E/S lourde : binaire ou dossier présent."""
+        return True
+
+    def dirs(self, conf):
+        lst = (conf.get("dirs") or {}).get(self.id)
+        if not isinstance(lst, list) or not lst:
+            lst = list(self.default_dirs)
+        return [expand(str(p)) for p in lst]
+
+    def scan(self, conf):
+        """Liste des jeux (appelé hors de la boucle d'affichage)."""
+        return []
+
+    def load_meta(self, game):
+        """Métadonnées lentes (nom, images) ; lancé dans un fil après `scan`."""
+
+    def launch_cmd(self, game):
+        raise NotImplementedError
+
+    def is_running(self, game):
+        return False
+
+    def stop(self, game, force=False):
+        """Demande la fermeture du jeu (force = tuer)."""
+
+    def fail_hint(self, game):
+        """Complément du message « Le jeu n'a pas démarré. »"""
+        return ""

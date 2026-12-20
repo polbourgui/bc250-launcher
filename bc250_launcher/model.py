@@ -1,20 +1,29 @@
-"""Modèle de données : un jeu (PS5 ou Steam)."""
+"""Modèle de données : un jeu, quelle que soit sa source."""
 import os
 
 
 # --------------------------------------------------------------- jeux
 class Game:
-    def __init__(self, path):
+    def __init__(self, path, source="kyty"):
         self.path = path
         base = os.path.basename(path.rstrip("/"))
         for ext in (".lz4.zar", ".zar"):
             if base.endswith(ext):
                 base = base[: -len(ext)]
         self.title = base
+        self.source = source     # identifiant de la source (sources/__init__.py)
         self.title_id = ""
         self.icon_path = None
         self.hero_path = None
-        self.kind = "ps5"        # ps5 | steam
+        self.kind = "ps5"        # ps5 | steam | steamui : affichage et cas particuliers de l'interface
         self.appid = ""
         self.sizes = None        # {"jeu", "sauvegardes", "captures"} en octets, calculé en arrière-plan
         self.disk_hint = 0       # Steam : SizeOnDisk du manifeste
+        self.shortcut = False    # Steam : raccourci non-Steam
+
+    @property
+    def uid(self):
+        """Clé unique « <source>:<id> » : temps de jeu, et plus tard réglages par jeu et jaquettes."""
+        if self.source == "steam":
+            return f"steam:{self.appid}" if self.appid else "steam:bigpicture"
+        return f"{self.source}:{self.title_id or os.path.basename(self.path.rstrip('/'))}"
