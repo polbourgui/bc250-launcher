@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=OBS Studio
+Comment=Live streaming and recording
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=obs com.obsproject.Studio
+Icon=com.obsproject.Studio
+Type=Application

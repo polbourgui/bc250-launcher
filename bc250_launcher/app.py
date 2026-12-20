@@ -74,6 +74,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.create_at, self.create_combo = 0.0, False
         # stockage, mises à jour, veille
         self.storage_open, self.sto_i = False, 0
+        self.apps_open, self.apps_i = False, 0
         self.upd = {"status": "idle"}
         self.upd_next = time.time() + 45          # première vérification peu après le démarrage
         self.upd_proc = None
@@ -213,7 +214,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         return games
 
     def any_overlay(self):
-        return self.game_open or self.viewer_open or self.qam_open or self.storage_open or bool(self.confirm)
+        return self.game_open or self.viewer_open or self.qam_open or self.storage_open or self.apps_open or bool(self.confirm)
 
     def game_active(self):
         return self.game_open and not (self.viewer_open or self.qam_open or self.confirm)
@@ -245,7 +246,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                 self.set_state("running")
             elif kind == "steam" and now - self.state_since > 30 and not steam_running():
                 self.set_state("menu")
-            elif now - self.state_since > timeout:
+            elif now - self.state_since > timeout or src.gave_up(self.current, now - self.state_since):
                 self.set_state("menu")
                 self.flash(t("Le jeu n'a pas démarré.") + src.fail_hint(self.current), 10)
         elif self.state in ("running", "quitting"):

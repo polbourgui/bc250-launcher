@@ -1,0 +1,6 @@
+#!/bin/bash
+# Faux Firefox : comme le vrai, le processus lancé rend la main tout de suite et laisse la fenêtre à un enfant
+# (même session de processus). Durée : BC250_FAKE_GAME_S (3 s).
+echo "firefox $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
+(exec -a firefox-content sleep "${BC250_FAKE_GAME_S:-3}") &
+exit 0

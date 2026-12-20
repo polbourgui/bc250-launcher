@@ -52,6 +52,13 @@ class Source:
     def missing_hint(self):
         return ""
 
+    def started(self, game, proc):
+        """Appelé juste après le lancement (proc : subprocess.Popen, dans sa propre session de processus)."""
+
+    def gave_up(self, game, elapsed):
+        """Pendant le démarrage : vrai si le lancement a sûrement échoué (inutile d'attendre start_timeout)."""
+        return False
+
     def is_running(self, game):
         return False
 

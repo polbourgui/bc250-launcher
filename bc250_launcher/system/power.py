@@ -85,6 +85,8 @@ class SystemMixin:
             self.conf["sleep_min"] = SLEEP_CHOICES[(i + step) % len(SLEEP_CHOICES)]
             save_menu_conf(self.conf)
             return
+        if action == "apps":
+            return self.open_apps()
         if action == "storage":
             self.qam_open = False
             self.storage_open, self.sto_i = True, 0

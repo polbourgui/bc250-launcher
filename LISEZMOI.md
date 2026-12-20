@@ -2,7 +2,7 @@
 
 (Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam, les jeux Epic / GOG installés avec Heroic et les jeux des émulateurs (PS4, PS3, PS2, PS1, PSP, GameCube, Wii, Wii U, Switch, Switch 2). Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam, les jeux Epic / GOG installés avec Heroic les jeux des émulateurs (PS4, PS3, PS2, PS1, PSP, GameCube, Wii, Wii U, Switch, Switch 2) et des applis (Firefox, Kodi, OBS…). Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
@@ -36,7 +36,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
 - **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam, puis Epic / GOG et chaque plateforme émulée qui a des jeux (L1 / R1 ; la rangée défile s'il y en a beaucoup), tuile Steam (Big Picture).
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
-- **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, émulateur à utiliser (plateformes qui en ont plusieurs d'installés), bureau, redémarrer, éteindre, informations.
+- **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, applis de la bibliothèque, raccourcis non-Steam, jeux PS5 depuis Big Picture, émulateur à utiliser (plateformes qui en ont plusieurs d'installés), bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
 - **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
 - **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
@@ -148,6 +148,18 @@ depuis le Bureau KDE.
   2 s ferme l'émulateur. Pense à régler l'émulateur pour qu'il quitte à la fin du jeu.
 - Dossiers modifiables dans `~/.config/bc250-launcher/config.json` : `"dirs": {"emu.ps2": ["~/Games/PS2", "/mnt/jeux/ps2"]}`.
 - gamescope : proposé dans la page du jeu (désactivé par défaut), comme pour les jeux PS5.
+
+## Applis
+
+Les applis de bureau ont leurs tuiles dans la bibliothèque (filtre « Applis », pastille APPLI). Par défaut, celles
+qui sont installées parmi Firefox, VacuumTube, Kodi, OBS Studio et BC-250 Control Center. **Réglages > Applis**
+liste toutes les applis installées (paquets et Flatpak) : A affiche ou masque chacune (`"apps"` dans `config.json`).
+
+- Lancement : la ligne `Exec` de son fichier `.desktop`. L'appli est « en cours » tant qu'un de ses processus vit ;
+  PS + Select 2 s la ferme et ramène au menu (pratique pour un navigateur, qui n'a pas de bouton pour quitter).
+- Plein écran : règles de fenêtre de labwc (`rc.xml`) : VacuumTube en plein écran, Firefox et OBS agrandis. Kodi se
+  met lui-même en plein écran.
+- Une appli déjà ouverte ailleurs qui rend la main aussitôt : retour au menu après 3 s, avec un message.
 
 ## Dossiers des jeux PS5
 

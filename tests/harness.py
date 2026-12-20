@@ -26,7 +26,7 @@ ROOT = os.path.dirname(TESTS)
 OUT = os.path.join(TESTS, "out")
 
 # tailles factices des archives de jeu (les fichiers des fixtures sont vides)
-FAKE_EMULATORS = ("shadps4", "rpcs3", "pcsx2-qt", "duckstation-qt", "PPSSPPSDL", "dolphin-emu", "lichii",
+FAKE_EMULATORS = ("kodi", "shadps4", "rpcs3", "pcsx2-qt", "duckstation-qt", "PPSSPPSDL", "dolphin-emu", "lichii",
                   "lichii-bc250", "eden")
 FAKE_SIZES = {"PPSA28416": 40 * 2**30, "PPSAGTAVI": 152 * 2**30}
 
@@ -104,6 +104,7 @@ def load_menu(fake_sizes=True):
         # langue fixe (le conteneur de test est souvent en C.UTF-8 = anglais) ; BC250_TEST_LANG=en pour l'anglais
         "LANG": os.environ.get("BC250_TEST_LANG", "fr") + ("_FR.UTF-8" if os.environ.get("BC250_TEST_LANG", "fr") == "fr"
                                                            else "_US.UTF-8"),
+        "XDG_DATA_DIRS": os.path.join(home, "usr/share"),     # applis et icônes « système » factices
         "BC250_TEST_BIN": bindir, "BC250_TEST_CALLS": os.path.join(home, "calls.log"),
     })
     os.environ.pop("WAYLAND_DISPLAY", None)      # pas de wlopm en test

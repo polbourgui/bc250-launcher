@@ -5,6 +5,10 @@
     <windowRule identifier="*" serverDecoration="no"/>
     <!-- VacuumTube (YouTube TV) : plein écran à l'ouverture -->
     <windowRule identifier="*acuum*ube*"><action name="ToggleFullscreen"/></windowRule>
+    <!-- Applis lancées depuis la bibliothèque : agrandies (Kodi se met lui-même en plein écran) -->
+    <windowRule identifier="firefox*"><action name="Maximize"/></windowRule>
+    <windowRule identifier="*obsproject*"><action name="Maximize"/></windowRule>
+    <windowRule identifier="obs"><action name="Maximize"/></windowRule>
   </windowRules>
   <keyboard>
     <default/>

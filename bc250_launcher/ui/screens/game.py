@@ -52,6 +52,8 @@ class GameMixin:
                  (t('DERNIÈRE SESSION'), fmt_ago(st["last"]) if st["last"] else "—"),
                  (t("CAPTURES"), str(len(self.game_caps))),
                  (t("TAILLE"), fmt_size(size_total(g)) if g.sizes else "…")]
+        if g.kind == "app":
+            chips = chips[:3]          # une appli n'a pas de taille de jeu
         x = play.right + int(48 * s)
         for label, value in chips:
             self.section(label, x, ay + int(6 * s))
@@ -122,6 +124,8 @@ class GameMixin:
                           [t('Lancé via Big Picture')]))
         elif g.source == "heroic":
             cards.append(("Heroic", source_of(g).label(g), [t("Lancé via Heroic"), g.path.replace(HOME, "~")]))
+        elif g.kind == "app":
+            cards.append((t("Appli"), g.appid, [t("Lancée depuis son fichier .desktop"), g.path.replace(HOME, "~")]))
         elif g.kind == "emu":
             emu = source_of(g).chosen(self.conf)
             lines = [g.path.replace(HOME, "~")]

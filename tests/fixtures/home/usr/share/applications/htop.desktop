@@ -1,0 +1,5 @@
+[Desktop Entry]
+Name=htop
+Exec=htop
+Terminal=true
+Type=Application

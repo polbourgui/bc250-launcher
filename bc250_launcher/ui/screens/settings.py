@@ -126,6 +126,23 @@ class SettingsMixin:
         if self.qam_open and not self.confirm:
             self.hints([("A", t('Choisir')), ("+", t('Changer')), ("B", t('Fermer'))])
 
+    # -- choix des applis (Réglages > Applis)
+    def draw_apps(self):
+        s = self.s
+        area = self.content_rect(full=True)
+        self.text(self.f_h1, t('Applis'), self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_small, t('Choisis les applis affichées dans la bibliothèque'), self.c["dim"],
+                  topleft=(area.left, int(110 * s)))
+        rows = self.apps_rows()
+        self.apps_i = min(self.apps_i, max(0, len(rows) - 1))
+        lst = pygame.Rect(area.left, int(160 * s), area.width - int(20 * s), self.H - int(160 * s) - int(90 * s))
+        if rows:
+            self.draw_rows(rows, lst, self.apps_i, not (self.qam_open or self.confirm), key="apps")
+        else:
+            self.text(self.f_row, t('Aucune appli trouvée'), self.c["dim"], center=lst.center)
+        if not (self.qam_open or self.confirm):
+            self.hints([("A", t('Afficher / masquer')), ("B", t('Retour'))])
+
     # -- stockage (façon Steam Deck : disque, puis jeux du plus gros au plus petit)
     def draw_storage(self):
         s = self.s
