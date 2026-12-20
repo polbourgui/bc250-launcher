@@ -1,4 +1,4 @@
-"""Thèmes : intégrés + ~/.config/kyty-menu/themes/*.json."""
+"""Thèmes : intégrés + ~/.config/bc250-launcher/themes/*.json."""
 import glob
 import json
 import os
@@ -7,7 +7,7 @@ from ..paths import MENU_CONF
 
 
 # --------------------------------------------------------------- thèmes
-# Comme CSS Loader : des thèmes intégrés + ceux de ~/.config/kyty-menu/themes/*.json
+# Comme CSS Loader : des thèmes intégrés + ceux de ~/.config/bc250-launcher/themes/*.json
 BUILTIN_THEMES = {
     "Steam Deck": dict(bg="#0e141b", bg2="#1b2838", panel="#23262e", row="#2b2f38",
                        focus="#3d4450", accent="#1a9fff", text="#ffffff", dim="#8b929a",

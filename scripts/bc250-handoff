@@ -1,0 +1,14 @@
+#!/bin/sh
+# Raccourci Steam d'un jeu PS5 (installé par bc250-steam-shortcuts à la place de kytyps5-run ;
+# /usr/local/bin/kyty-handoff, l'ancien nom, est un lien vers ce script).
+# Dans la session « BC-250 Launcher » : demande au launcher de lancer le jeu, puis ferme Steam pour
+# libérer la mémoire ; le launcher rouvre Big Picture à la fin du jeu.
+# Ailleurs (Plasma, mode Jeu gamescope) : lance le jeu normalement avec kytyps5-run.
+dir="${XDG_RUNTIME_DIR:-/tmp}/bc250-launcher"
+pid=$(cat "$dir/pid" 2>/dev/null)
+if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+    printf '%s\n' "$1" > "$dir/request.tmp" && mv "$dir/request.tmp" "$dir/request"
+    steam -shutdown >/dev/null 2>&1 &
+    exit 0
+fi
+exec /usr/bin/kytyps5-run "$@"

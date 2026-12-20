@@ -1,2 +1,2 @@
 #!/bin/sh
-echo "grim $*" >> "${KYTY_TEST_CALLS:-/tmp/kyty-test-calls}"; touch "$1"
+echo "grim $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"; touch "$1"

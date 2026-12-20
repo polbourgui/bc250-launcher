@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Fait passer les raccourcis Steam des jeux PS5 par bc250-handoff (ou l'inverse avec --undo).
+
+Steam doit être fermé. Une copie de shortcuts.vdf est gardée à côté (.bak-bc250-<date>).
+À relancer après kytyps5-steam-sync, qui remet kytyps5-run pour les jeux ajoutés.
+
+Les raccourcis déjà passés par l'ancien nom (/usr/local/bin/kyty-handoff, un lien vers bc250-handoff)
+sont laissés tels quels : changer le programme d'un raccourci change l'identifiant que Steam lui
+calcule (images, temps de jeu). --undo les remet aussi sur kytyps5-run.
+"""
+import glob
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+
+def backup(path):
+    """Copie datée de path, sans jamais écraser une copie existante."""
+    base = path + ".bak-bc250-" + time.strftime("%Y%m%d-%H%M%S")
+    bak, n = base, 1
+    while os.path.exists(bak):
+        n += 1
+        bak = f"{base}-{n}"
+    shutil.copy2(path, bak)
+
+
+RUN = b"/usr/bin/kytyps5-run"
+HANDOFF = b"/usr/local/bin/bc250-handoff"
+OLD_HANDOFF = b"/usr/local/bin/kyty-handoff"
+undo = "--undo" in sys.argv
+# (ancien, nouveau) dans l'ordre où les remplacer
+pairs = [(HANDOFF, RUN), (OLD_HANDOFF, RUN)] if undo else [(RUN, HANDOFF)]
+
+if subprocess.run(["pgrep", "-x", "steam"], stdout=subprocess.DEVNULL).returncode == 0:
+    sys.exit("Steam est ouvert : ferme-le d'abord (steam -shutdown), puis relance cette commande.")
+
+files = glob.glob(os.path.expanduser("~/.local/share/Steam/userdata/*/config/shortcuts.vdf"))
+if not files:
+    sys.exit("Aucun shortcuts.vdf trouvé.")
+for f in files:
+    with open(f, "rb") as fh:
+        data = fh.read()
+    n = sum(data.count(src) for src, _ in pairs)
+    if not n:
+        print(f"{f} : rien à changer")
+        continue
+    if not data.endswith(b"\x08"):
+        print(f"{f} : fichier incomplet (pas d'octet 0x08 final), laissé tel quel")
+        continue
+    new = data
+    for src, dst in pairs:
+        new = new.replace(src, dst)
+    backup(f)
+    with open(f + ".tmp", "wb") as fh:
+        fh.write(new)
+    os.replace(f + ".tmp", f)
+    print(f"{f} : {n} raccourci(s) {'remis sur kytyps5-run' if undo else 'passés par bc250-handoff'}")

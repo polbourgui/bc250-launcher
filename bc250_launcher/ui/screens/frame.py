@@ -63,7 +63,7 @@ class FrameMixin:
         s = self.s
         w = int(310 * s)
         self.rr(self.c["bg"], pygame.Rect(0, 0, w, self.H), 0, alpha=200)
-        self.text(self.f_h2, "Kyty", self.c["text"], topleft=(int(40 * s), int(48 * s)))
+        self.text(self.f_h2, "BC-250", self.c["text"], topleft=(int(40 * s), int(48 * s)))
         y0, step = int(140 * s), int(74 * s)
 
         def item(i):

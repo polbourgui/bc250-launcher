@@ -1,11 +1,11 @@
-# Lancé par labwc au démarrage de la session « Kyty minimal ».
+# Lancé par labwc au démarrage de la session « BC-250 Launcher ».
 # transmet la session au portail de capture (OBS, NDI)
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
-mkdir -p "$HOME/.cache"
+mkdir -p "$HOME/.cache/bc250-launcher"
 (
-  # Relance le menu s'il plante ; un arrêt normal (code 0) ne le relance pas.
+  # Relance le launcher s'il plante ; un arrêt normal (code 0) ne le relance pas.
   while :; do
-    /usr/local/bin/kyty-menu && break
+    /usr/local/bin/bc250-launcher && break
     sleep 2
   done
-) >>"$HOME/.cache/kyty-menu.log" 2>&1 &
+) >>"$HOME/.cache/bc250-launcher/launcher.log" 2>&1 &

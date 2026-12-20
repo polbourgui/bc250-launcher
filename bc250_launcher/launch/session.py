@@ -21,7 +21,7 @@ class LaunchMixin:
             self.launch(self.steam_ui)
 
     def fix_shortcuts(self):
-        tool = shutil.which("kyty-steam-shortcuts")
+        tool = shutil.which("bc250-steam-shortcuts")
         if tool and not steam_running():
             try:
                 subprocess.run([tool], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
@@ -29,7 +29,7 @@ class LaunchMixin:
                 pass
 
     def check_request(self):
-        """Un raccourci PS5 de Steam (kyty-handoff) demande un jeu : Steam se ferme, puis on le lance."""
+        """Un raccourci PS5 de Steam (bc250-handoff) demande un jeu : Steam se ferme, puis on le lance."""
         try:
             with open(REQUEST) as f:
                 path = f.read().strip()

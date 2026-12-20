@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=Kyty minimal (manette)
-Comment=Menu PS5 plein écran piloté à la manette (labwc + kyty-menu)
-Exec=/usr/local/bin/kyty-minimal-session
-Type=Application
-DesktopNames=labwc;wlroots

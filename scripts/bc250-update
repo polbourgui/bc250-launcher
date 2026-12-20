@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Mise à jour complète du système, lancée par kyty-menu (Réglages > Mises à jour) via sudo.
+# Mise à jour complète du système, lancée par bc250-launcher (Réglages > Mises à jour) via sudo.
 # Met à jour KytyPS5 Native (dépôt bc250-emulators), le noyau / Mesa / Proton de MastaG
 # (dépôt bc250-cachyos) et le reste : sous Arch, une mise à jour partielle est déconseillée.
 # Aucun argument : la règle sudo n'autorise que cette commande exacte.
 set -uo pipefail
 export LC_ALL=C
-if [[ $# -ne 0 ]]; then echo "usage : kyty-update (sans argument)"; exit 2; fi
+if [[ $# -ne 0 ]]; then echo "usage : bc250-update (sans argument)"; exit 2; fi
 if pgrep -x kyty_emulator >/dev/null; then echo "Un jeu tourne : mise à jour annulée."; exit 3; fi
 # snap-pac fait déjà un instantané avant/après chaque opération pacman ; sinon on en fait un.
 if command -v snapper >/dev/null && ! pacman -Q snap-pac >/dev/null 2>&1; then
-    snapper -c root create -d "kyty-menu : avant mise à jour" --cleanup-algorithm number \
+    snapper -c root create -d "bc250-launcher : avant mise à jour" --cleanup-algorithm number \
         && echo "Instantané Snapper créé."
 fi
 echo "== pacman -Syu"

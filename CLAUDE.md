@@ -1,4 +1,4 @@
-# Kyty minimal — instructions pour Claude Code
+# BC-250 Launcher (ex-« Kyty minimal ») — instructions pour Claude Code
 
 Session « manette seule » pour une **AMD BC-250** (APU Cyan Skillfish, gfx1013) sous **CachyOS**, qui émule des jeux
 PS5 avec **KytyPS5 Native** (paquet `kytyps5-native-git` du dépôt de MastaG) et lance aussi Steam Big Picture.
@@ -12,23 +12,31 @@ changement qui touche le système, Steam, Kyty ou la session.
 
 | Fichier | Rôle | Installé dans |
 | --- | --- | --- |
-| `bc250_launcher/` | Le menu plein écran (pygame/SDL2, Wayland), paquet Python (voir « Structure du paquet ») | `/usr/local/lib/bc250-launcher/` |
-| `kyty-menu.py` | Petit lanceur : trouve le paquet (à côté, sinon `/usr/local/lib/bc250-launcher`) et lance `main()` | `/usr/local/bin/kyty-menu` |
-| `kyty-minimal-session`, `kyty-minimal.desktop` | Session de connexion labwc | `/usr/local/bin`, `/usr/share/wayland-sessions` |
-| `labwc/` | rc.xml, environment, autostart (boucle qui relance le menu) | `~/.config/kyty-labwc/` |
+| `bc250_launcher/` | Le launcher plein écran (pygame/SDL2, Wayland), paquet Python (voir « Structure du paquet ») | `/usr/local/lib/bc250-launcher/` |
+| `scripts/bc250-launcher` | Petit lanceur : trouve le paquet (dépôt, sinon `/usr/local/lib/bc250-launcher`) et lance `main()` ; `--save-info`, `--migrate` | `/usr/local/bin` |
+| `scripts/bc250-launcher-session`, `bc250-launcher.desktop` | Session de connexion labwc | `/usr/local/bin`, `/usr/share/wayland-sessions` |
+| `labwc/` | rc.xml, environment, autostart (boucle qui relance le launcher) | `~/.config/bc250-launcher/labwc/` |
 | `portal/labwc-portals.conf` | ScreenCast/Screenshot via xdg-desktop-portal-wlr (OBS) | `~/.config/xdg-desktop-portal/` |
-| `kyty-handoff` | Remplace `kytyps5-run` dans les raccourcis Steam : ferme Steam, le menu lance le jeu, puis rouvre Big Picture | `/usr/local/bin` |
-| `kyty-steam-shortcuts` | Réécrit `shortcuts.vdf` (kytyps5-run ↔ kyty-handoff), `--undo` | `/usr/local/bin` |
-| `kyty-add-shortcut` | Ajoute un raccourci non-Steam (VDF binaire) | `/usr/local/bin` |
-| `kyty-convert`, `kyty-convert-hook` | Dossier de jeu → .zar → .lz4.zar (hook Transmission) | `/usr/local/bin` |
-| `kyty-update` | `pacman -Syu` lancé depuis le menu (règle sudo NOPASSWD dédiée) | `/usr/local/bin`, `/etc/sudoers.d/kyty-update` |
-| `themes/` | Thèmes JSON d'exemple | `~/.config/kyty-menu/themes/` |
+| `scripts/bc250-handoff` | Remplace `kytyps5-run` dans les raccourcis Steam : ferme Steam, le launcher lance le jeu, puis rouvre Big Picture | `/usr/local/bin` |
+| `scripts/bc250-steam-shortcuts` | Réécrit `shortcuts.vdf` (kytyps5-run → bc250-handoff), `--undo` | `/usr/local/bin` |
+| `scripts/bc250-add-shortcut` | Ajoute un raccourci non-Steam (VDF binaire) | `/usr/local/bin` |
+| `scripts/bc250-convert`, `bc250-convert-hook` | Dossier de jeu → .zar → .lz4.zar (hook Transmission) | `/usr/local/bin` |
+| `scripts/bc250-update` | `pacman -Syu` lancé depuis le launcher (règle sudo NOPASSWD dédiée) | `/usr/local/bin`, `/etc/sudoers.d/bc250-update` |
+| `themes/` | Thèmes JSON d'exemple | `~/.config/bc250-launcher/themes/` |
 | `install.sh` / `uninstall.sh` | Déploiement / retrait | — |
 | `tests/` | Tests hors matériel (faux HOME, faux Steam/Kyty, SDL « dummy ») | — |
 
 Le dépôt est la **source** ; le système n'utilise que les copies installées. Après une modification :
-`bash install.sh` puis relancer le menu (`pkill -f /usr/local/bin/kyty-menu` : l'autostart le relance)
-ou la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la session de Paul).
+`bash install.sh` puis relancer le launcher avec `pkill -HUP -f /usr/local/bin/bc250-launcher` (code de sortie 75 :
+l'autostart le relance). **Pas `pkill` seul** : sur SIGTERM le launcher sort avec le code 0 et la boucle d'autostart
+s'arrête (plus de menu). Ou relancer la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la
+session de Paul).
+
+**Anciens noms** (« Kyty minimal », étape 2 du plan) : `install.sh` laisse `/usr/local/bin/kyty-*` comme liens vers
+les `bc250-*` (raccourcis Steam sur `kyty-handoff`, Transmission sur `kyty-convert-hook`, autologin éventuel sur
+`kyty-minimal.desktop`). Ne les supprime pas et ne réécris pas les raccourcis Steam existants sans accord de Paul.
+Les réglages de `~/.config/kyty-menu`, `~/.local/share/kyty-menu` et `~/.cache/kyty-menu` sont copiés par
+`bc250_launcher/migrate.py` au premier démarrage (jamais déplacés ni écrasés).
 
 ## Où tu tournes : session cloud ou BC-250
 
@@ -38,7 +46,7 @@ ou la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la
   dépend du vrai matériel (chemins sysfs, `amdgpu_top`, `journalctl -k`, sorties de Kyty) doit avoir une fixture ou
   un faux binaire dans `tests/`, et ce qui reste à vérifier sur la machine est listé dans la description de la PR.
 - **Sur la BC-250** (Remote Control ou SSH) : tu peux tester pour de vrai, en respectant les règles de sécurité.
-- Déploiement par Paul sur la BC-250 : `cd ~/kyty-minimal; and git pull; and bash install.sh`.
+- Déploiement par Paul sur la BC-250 : `cd ~/kyty-minimal; and git pull; and bash install.sh` (le dossier du clone garde son ancien nom).
 
 ## Tester
 
@@ -59,7 +67,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 
 | Où | Quoi |
 | --- | --- |
-| `paths.py`, `config.py` | chemins XDG, config du menu, `atomic_write` |
+| `paths.py`, `config.py`, `migrate.py` | chemins XDG, config du launcher, `atomic_write`, migration depuis kyty-menu |
 | `model.py`, `sources/kyty.py`, `sources/steam.py` | jeux, découverte PS5 (.zar) et Steam, réglages Kyty par jeu |
 | `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures` |
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
@@ -81,7 +89,7 @@ dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée
   la boucle d'affichage ne doit jamais bloquer (30 i/s au repos, 60 pendant une animation, 4 en jeu).
 - Animations : `self.ease(clé, cible)` / `self.ease_rect(...)` en pixels ; une clé non utilisée à l'image précédente
   repart de la cible. Fondu entre écrans via `view_key()`. Respecte `self.anim_on()`.
-- Écritures de fichiers de config : `atomic_write` + copie `.bak-kytymenu` ; les valeurs utilisateur dans
+- Écritures de fichiers de config : `atomic_write` + copie `.bak-bc250-launcher` (une seule : un `.bak-kytymenu` existant compte) ; les valeurs utilisateur dans
   `~/.config/KytyPS5-Native/{menu,env,vblank,patches}/<TITLEID>` priment sur `/usr/share/kytyps5-native/title-defaults`.
 - Textes de l'interface en français, ton court, façon Steam Deck / Decky.
 - Garde `LISEZMOI.md` à jour (commandes manette, fichiers installés) à chaque changement visible.
@@ -98,8 +106,8 @@ dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée
 - Ne supprime jamais de sauvegardes de jeu (`~/.local/share/KytyPS5-Native/data/_SaveData`) ni de captures sans
   confirmation.
 - **Hors périmètre** : déchiffrement ou extraction de paquets PS5 (.pkg). Paul fait cette étape lui-même sur Windows ;
-  ne l'écris pas et ne l'automatise pas. `kyty-convert` part d'un dossier de jeu déjà extrait.
-- Les règles sudo NOPASSWD restent limitées à une commande exacte sans argument (modèle : `kyty-update`).
+  ne l'écris pas et ne l'automatise pas. `bc250-convert` part d'un dossier de jeu déjà extrait.
+- Les règles sudo NOPASSWD restent limitées à une commande exacte sans argument (modèle : `bc250-update`).
 
 ## Pistes ouvertes
 

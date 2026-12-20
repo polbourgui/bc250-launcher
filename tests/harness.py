@@ -1,4 +1,4 @@
-"""Environnement factice pour tester kyty-menu sans la BC-250.
+"""Environnement factice pour tester bc250-launcher sans la BC-250.
 
 Copie tests/fixtures/home dans un HOME temporaire, met de faux steam / kytyps5-run / grim / kyty_emulator
 en tête du PATH, utilise le pilote vidéo SDL « dummy » (aucun écran nécessaire) et charge le paquet
@@ -61,7 +61,7 @@ def import_package():
 
 
 def load_menu(fake_sizes=True):
-    home = tempfile.mkdtemp(prefix="kyty-test-home-")
+    home = tempfile.mkdtemp(prefix="bc250-test-home-")
     shutil.copytree(os.path.join(TESTS, "fixtures", "home"), home, dirs_exist_ok=True)
     # dates fixes (3 h avant le test) : « il y a 3 h » quel que soit le moment du clone du dépôt
     t = time.time() - 3 * 3600
@@ -84,8 +84,8 @@ def load_menu(fake_sizes=True):
     os.environ.update({
         "HOME": home, "XDG_RUNTIME_DIR": os.path.join(home, "run"),
         "PATH": bindir + os.pathsep + os.environ["PATH"],
-        "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "KYTY_MENU_WINDOWED": "1",
-        "KYTY_TEST_BIN": bindir, "KYTY_TEST_CALLS": os.path.join(home, "calls.log"),
+        "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "BC250_LAUNCHER_WINDOWED": "1",
+        "BC250_TEST_BIN": bindir, "BC250_TEST_CALLS": os.path.join(home, "calls.log"),
     })
     os.environ.pop("WAYLAND_DISPLAY", None)      # pas de wlopm en test
     km = import_package()
