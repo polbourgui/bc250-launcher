@@ -1,0 +1,18 @@
+{
+  "Fortress": {
+    "app_name": "Fortress",
+    "title": "Fortress Siege",
+    "install_path": "@HOME@/Games/Heroic/FortressSiege",
+    "install_size": 34359738368,
+    "is_dlc": false,
+    "executable": "Siege.exe",
+    "version": "1.0"
+  },
+  "FortressDLC": {
+    "app_name": "FortressDLC",
+    "title": "Fortress Siege — Extension",
+    "install_path": "@HOME@/Games/Heroic/FortressSiege",
+    "install_size": 1,
+    "is_dlc": true
+  }
+}

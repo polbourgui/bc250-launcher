@@ -1,6 +1,7 @@
 """Environnement factice pour tester bc250-launcher sans la BC-250.
 
-Copie tests/fixtures/home dans un HOME temporaire, met de faux steam / kytyps5-run / grim / kyty_emulator
+Copie tests/fixtures/home dans un HOME temporaire (« @HOME@ » des .json de .config remplacé par ce HOME),
+met de faux steam / kytyps5-run / grim / kyty_emulator / heroic
 en tête du PATH, utilise le pilote vidéo SDL « dummy » (aucun écran nécessaire) et charge le paquet
 bc250_launcher. À importer AVANT pygame : les chemins du menu sont calculés à l'import depuis $HOME.
 
@@ -70,6 +71,16 @@ def load_menu(fake_sizes=True):
             p = os.path.join(d, f)
             if not os.path.islink(p):
                 os.utime(p, (t, t))
+    # chemins absolus des fixtures (config Heroic…) : @HOME@ -> HOME temporaire
+    for d, _, files in os.walk(os.path.join(home, ".config")):
+        for f in files:
+            p = os.path.join(d, f)
+            if f.endswith(".json") and not os.path.islink(p):
+                with open(p, encoding="utf-8") as fh:
+                    txt = fh.read()
+                if "@HOME@" in txt:
+                    with open(p, "w", encoding="utf-8") as fh:
+                        fh.write(txt.replace("@HOME@", home))
     bindir = os.path.join(home, ".test-bin")
     shutil.copytree(os.path.join(TESTS, "fixtures", "fakebin"), bindir)
     sleep = shutil.which("sleep")

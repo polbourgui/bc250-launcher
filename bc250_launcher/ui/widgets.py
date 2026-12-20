@@ -2,6 +2,7 @@
 import pygame
 
 from .glyphs import SHAPES, label as glyph_label
+from ..sources import source_of
 
 
 class WidgetsMixin:
@@ -105,7 +106,8 @@ class WidgetsMixin:
 
     def badge(self, game, x, cy, label=None):
         s = self.s
-        label = label or ("STEAM" if game.kind in ("steam", "steamui") else "PS5")
+        src = source_of(game)
+        label = label or (src.badge(game) if src else "")
         img = self.f_tiny.render(label, True, self.c["text"])
         r = pygame.Rect(0, 0, img.get_width() + int(20 * s), img.get_height() + int(8 * s))
         r.midleft = (x, cy)

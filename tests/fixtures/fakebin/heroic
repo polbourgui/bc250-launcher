@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Faux Heroic : note l'appel, retrouve le dossier du jeu dans la config et y lance un faux processus de jeu
+(dossier courant = dossier du jeu, comme un vrai jeu lancé par Heroic ou Wine). Durée : BC250_FAKE_GAME_S (3 s)."""
+import json
+import os
+import subprocess
+import sys
+from urllib.parse import parse_qs, urlparse
+
+with open(os.environ.get("BC250_TEST_CALLS", "/tmp/bc250-test-calls"), "a") as f:
+    f.write("heroic " + " ".join(sys.argv[1:]) + "\n")
+url = next((a for a in sys.argv[1:] if a.startswith("heroic://")), "")
+q = parse_qs(urlparse(url).query)
+app, runner = q.get("appName", [""])[0], q.get("runner", [""])[0]
+root = os.path.expanduser("~/.config/heroic")
+
+
+def load(p):
+    try:
+        return json.load(open(os.path.join(root, p)))
+    except (OSError, ValueError):
+        return {}
+
+
+path = None
+if runner == "legendary":
+    path = (load("legendaryConfig/legendary/installed.json").get(app) or {}).get("install_path")
+elif runner == "gog":
+    path = next((g["install_path"] for g in load("gog_store/installed.json").get("installed", [])
+                 if g.get("appName") == app), None)
+elif runner == "sideload":
+    path = next((g.get("folder_name") for g in load("sideload_apps/library.json").get("games", [])
+                 if g.get("app_name") == app), None)
+if path and os.path.isdir(path):
+    subprocess.Popen(["sleep", os.environ.get("BC250_FAKE_GAME_S", "3")], cwd=path, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

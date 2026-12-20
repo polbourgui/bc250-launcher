@@ -43,7 +43,8 @@ try:
     shot("home")
     k("down"); shot("home_row")
     k("up", "left", "down"); shot("library")
-    k("right", "r1"); shot("library_ps5"); k("l1")
+    k("right", "r1"); shot("library_ps5")
+    k("r1", "r1"); shot("library_heroic"); k("l1", "l1", "l1")
     k("left", "down"); shot("captures")
     k("right", "a"); shot("viewer"); k("b")
     k("left", "down"); shot("settings")
@@ -59,6 +60,7 @@ try:
     k("r1", "down", *["down"] * 2); shot("game_gamescope")
     m.conf.pop("gamescope")
     k("b")
+    m.open_game(next(g for g in m.games if g.appid == "Fortress")); shot("game_heroic"); k("b")
     m.ask("poweroff"); shot("confirm"); k("b")
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
              "mastag": [("kytyps5-native-git", "20261218.r5691.g25e839f-173", "20261219.r5702.g8a1c3d0-174")]}

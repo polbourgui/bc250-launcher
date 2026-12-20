@@ -120,6 +120,8 @@ class GameMixin:
         if g.kind == "steam":
             cards.append(("Steam", t('Raccourci non-Steam') if g.shortcut else t('AppID {}', g.appid),
                           [t('Lancé via Big Picture')]))
+        elif g.source == "heroic":
+            cards.append(("Heroic", source_of(g).label(g), [t("Lancé via Heroic"), g.path.replace(HOME, "~")]))
         else:
             active = [p.name for p in self.patches if p.on]
             lines = [t('{} patch(s) actif(s)', len(active)), g.path.replace(HOME, "~")]

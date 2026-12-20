@@ -1,0 +1,19 @@
+{
+  "library": [
+    {
+      "app_name": "Fortress",
+      "title": "Fortress Siege",
+      "runner": "legendary",
+      "art_square": "https://example.invalid/art/fortress_sq.jpg",
+      "art_cover": "https://example.invalid/art/fortress_cover.jpg",
+      "art_background": "https://example.invalid/art/fortress_bg.jpg",
+      "is_installed": true
+    },
+    {
+      "app_name": "NotInstalled",
+      "title": "Jeu non installé",
+      "runner": "legendary",
+      "is_installed": false
+    }
+  ]
+}

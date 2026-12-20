@@ -8,6 +8,7 @@ from ...ui.fmt import fmt_size, short_ver
 from ...modules.captures import CAPTURES
 from ...system.storage import size_total
 from ...i18n import t
+from ...sources import source_of
 
 
 class SettingsMixin:
@@ -89,7 +90,7 @@ class SettingsMixin:
         for label, value in ((t('Adresse SSH'), self.ip), (t('Disque'), self.disk_free),
                              ("KytyPS5-Native", short_ver(self.kyty_ver)), (t('Noyau'), self.kernel),
                              (t("Captures"), CAPTURES.replace(HOME, "~")),
-                             (t('Jeux'), t('{} PS5, {} Steam', sum(g.source == 'kyty' for g in self.games), sum(g.source == 'steam' for g in self.games)))):
+                             (t('Jeux'), ", ".join(f"{n} {name}" for name, n in self.games_by_source()) or "0")):
             self.section(label, x, y)
             self.text(self.f_small, self.fit(self.f_small, value, info.width - int(56 * s)), self.c["text"],
                       topleft=(x, y + int(26 * s)))
@@ -180,7 +181,8 @@ class SettingsMixin:
                     parts.append(t('sauvegardes {}', fmt_size(g.sizes['sauvegardes'])))
                 if g.sizes.get("captures"):
                     parts.append(t('captures {}', fmt_size(g.sizes['captures'])))
-                sub = ("PS5" if g.kind == "ps5" else "Steam") + "  ·  " + "  ·  ".join(parts)
+                sub = source_of(g).label(g)
+                sub += "  ·  " + "  ·  ".join(parts)
                 tot = size_total(g)
                 bw = int(r.width * 0.28)
                 track = pygame.Rect(r.right - int(200 * s) - bw, r.centery - int(5 * s), bw, int(10 * s))
