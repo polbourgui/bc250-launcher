@@ -26,7 +26,7 @@ class HomeMixin:
             self.rr(self.c["bg"], pygame.Rect(0, 0, self.W, self.H), 0, alpha=170)
         st = self.stats.get(game_key(g))
         hero = pygame.Rect(area.left, int(70 * s), area.width, int(560 * s))
-        img = self.art(g, hero.w, hero.h, int(18 * s), wide=True)
+        img = self.art(g, hero.w, hero.h, self.R(18), wide=True)
         if img:
             self.screen.blit(img, hero)
         else:
@@ -40,7 +40,7 @@ class HomeMixin:
                 a = int(225 * max(0.0, 1 - x / (hero.w * 0.62)))
                 pygame.draw.rect(veil, (*self.c["bg"], a), (x, 0, 4, hero.h))
             mask = pygame.Surface(hero.size, pygame.SRCALPHA)
-            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=int(18 * s))
+            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.R(18))
             veil.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
             self.img_cache[vkey] = veil
         self.screen.blit(veil, hero)
@@ -67,10 +67,10 @@ class HomeMixin:
         by = hero.bottom - int(110 * s)
         play = pygame.Rect(x, by, int(260 * s), int(72 * s))
         det = pygame.Rect(play.right + int(18 * s), by, int(220 * s), int(72 * s))
-        for k, (r, label) in enumerate(((play, t('▶  Jouer')), (det, t('Détails')))):
-            base = self.c["accent"] if k == 0 else self.c["row"]
-            self.rr(base, r, 12, alpha=255 if k == 0 else 220)
-            self.text(self.f_h2, label, self.label_color(base) if k == 0 else self.c["text"], center=r.center)
+        self.rr(self.c["accent"], play, 12)
+        self.play_label(play, self.label_color(self.c["accent"]))
+        self.rr(self.c["row"], det, 12, alpha=220)
+        self.text(self.f_h2, t('Détails'), self.c["text"], center=det.center)
         if self.focus == "content" and self.home_row == 0 and not self.any_overlay():
             ring = self.ease_rect("home.btn", (play, det)[self.home_btn].inflate(int(8 * s), int(8 * s)))
             self.rr(self.c["text"], ring, 15, width=max(2, int(3 * s)))
@@ -87,14 +87,16 @@ class HomeMixin:
             def cell(i):
                 return pygame.Rect(area.left + i * (size + gap), ry + int(40 * s), size, size)
             self.screen.set_clip(pygame.Rect(area.left - int(10 * s), 0, self.W, self.H))
+            zoom = foc_row and self.look["focus"] == "zoom"
             if foc_row:
-                self.rr(self.c["accent"], self.ease_rect("home.halo", cell(self.home_col)).move(-off, 0)
-                        .inflate(int(10 * s), int(10 * s)), 16)
+                self.focus_mark("home.halo", cell(self.home_col).move(-off, 0))
             for i in range(len(row)):
                 r = cell(i).move(-off, 0)
-                if r.right < area.left - size or r.left > self.W:
+                if r.right < area.left - size or r.left > self.W or (zoom and i == self.home_col):
                     continue
                 self.tile(row[i], r, foc_row and i == self.home_col, caption=False, halo=False)
+            if zoom:
+                self.tile_zoom("home.zoom", row[self.home_col], cell(self.home_col).move(-off, 0), caption=False)
             self.screen.set_clip(None)
             if self.home_row == 1 and self.focus == "content":
                 g2 = row[self.home_col]

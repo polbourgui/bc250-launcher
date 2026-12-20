@@ -12,6 +12,7 @@ from ..system.storage import size_total
 from ..i18n import lang
 from ..ui.constants import A, B, DOWN, L1, LANG_NAMES, LEFT, PAGES, R1, RIGHT, UP, X, Y
 from ..ui.glyphs import FAMILY_NAMES
+from ..ui.look import active_choice, step_snippet
 from ..i18n import N, t
 
 
@@ -76,8 +77,7 @@ class NavMixin:
 
     def on_library(self, b):
         games = self.library_games()
-        s = self.s
-        cols = self.grid_cols(int(230 * s), int(28 * s), self.content_rect().width)
+        cols = self.lib_grid()[3]
         if b in (L1, R1):
             self.lib_filter = (self.lib_filter + (1 if b == R1 else -1)) % len(self.lib_filters())
             self.lib_i = self.lib_scroll = 0
@@ -137,6 +137,8 @@ class NavMixin:
             ("value", t('Accueil au démarrage'), t('Steam Big Picture ou ce launcher'),
              "Steam" if self.home() == "steam" else t("Launcher"), "home"),
             ("value", t('Thème'), t("Couleurs de l'interface"), self.theme_name, "theme"),
+            ("action", t('Personnalisation'), t('Retouches : coins, jaquettes, texte, fond…'),
+             t('{} active(s)', self.looks_on()) if self.looks_on() else "", "look"),
             ("value", t('Langue'), t("Auto : langue du système"), self.lang_value(), "lang"),
             ("value", t('Boutons'), t("Glyphes de la manette"), self.buttons_value(), "buttons"),
             ("value", t('Marge TV'), t("Si les bords de l'image sont coupés"),
@@ -251,6 +253,62 @@ class NavMixin:
             self.conf["apps"] = [x for x in ids if x != i] if i in ids else ids + [i]
             save_menu_conf(self.conf)
 
+    # ------------------------------------------------------------ personnalisation (retouches façon CSS Loader)
+    def looks_on(self):
+        return sum(active_choice(sn, self.conf.get("look")) is not None for sn in self.snippets)
+
+    def look_rows(self):
+        conf_look = self.conf.get("look")
+        rows = [("value", t('Thème'), t("Couleurs de l'interface"), self.theme_name, "theme")]
+        for sn in self.snippets:
+            c = active_choice(sn, conf_look)
+            name, desc = t(sn["name"]), t(sn["description"]) if sn["description"] else ""
+            if sn["choices"]:
+                rows.append(("value", name, desc, t(sn["choices"][c]["name"]) if c is not None else t("Par défaut"),
+                             "look:" + sn["id"]))
+            else:
+                rows.append(("toggle", name, desc, c is not None, "look:" + sn["id"]))
+        rows.append(("action", t('Tout réinitialiser'), t('Thème Steam Deck, aucune retouche'), "", "look:reset"))
+        return rows
+
+    def open_look(self):
+        self.qam_open = False
+        self.look_open, self.look_i = True, 0
+
+    def set_look(self, action, step=1):
+        """Change le thème, une retouche (look:<id>) ou remet tout à zéro (look:reset), puis redessine."""
+        if action == "theme":
+            return self.do_system("theme", step=step)
+        sid = action.split(":", 1)[1]
+        if sid == "reset":
+            self.conf["look"] = {}
+            self.conf["theme"] = self.theme_name = "Steam Deck"
+        else:
+            sn = next(x for x in self.snippets if x["id"] == sid)
+            conf_look = self.conf.setdefault("look", {})
+            v = step_snippet(sn, conf_look, step)
+            if v is None:
+                conf_look.pop(sid, None)
+            else:
+                conf_look[sid] = v
+        save_menu_conf(self.conf)
+        self.apply_theme()
+
+    def on_look(self, b):
+        rows = self.look_rows()
+        self.look_i = min(self.look_i, len(rows) - 1)
+        kind, action = rows[self.look_i][0], rows[self.look_i][4]
+        if b == B:
+            self.look_open = False
+        elif b == UP:
+            self.look_i = max(0, self.look_i - 1)
+        elif b == DOWN:
+            self.look_i = min(len(rows) - 1, self.look_i + 1)
+        elif b in (LEFT, RIGHT) and kind == "value":
+            self.set_look(action, -1 if b == LEFT else 1)
+        elif b == A:
+            self.set_look(action)
+
     # ------------------------------------------------------------ stockage
     def storage_games(self):
         games = [g for g in self.games if g.kind not in ("steamui", "app")]
@@ -271,7 +329,8 @@ class NavMixin:
 
     def view_key(self):
         return (self.state == "menu", self.page, self.game_open, id(self.game) if self.game_open else 0,
-                self.gtab if self.game_open else 0, self.viewer_open, self.storage_open, self.apps_open, bool(self.confirm),
+                self.gtab if self.game_open else 0, self.viewer_open, self.storage_open, self.apps_open, self.look_open,
+                bool(self.confirm),
                 self.lib_filter if self.page == "library" else 0)
 
     # ------------------------------------------------------------ page jeu

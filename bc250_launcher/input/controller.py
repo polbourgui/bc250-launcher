@@ -145,6 +145,8 @@ class InputMixin:
             return self.on_storage(b)
         if self.apps_open:
             return self.on_apps(b)
+        if self.look_open:
+            return self.on_look(b)
         if self.focus == "side":
             return self.on_side(b)
         {"home": self.on_home, "library": self.on_library,

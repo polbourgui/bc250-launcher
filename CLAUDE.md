@@ -23,11 +23,13 @@ changement qui touche le système, Steam, Kyty ou la session.
 | `scripts/bc250-convert`, `bc250-convert-hook` | Dossier de jeu → .zar → .lz4.zar (hook Transmission) | `/usr/local/bin` |
 | `scripts/bc250-update` | `pacman -Syu` lancé depuis le launcher (règle sudo NOPASSWD dédiée) | `/usr/local/bin`, `/etc/sudoers.d/bc250-update` |
 | `themes/` | Thèmes JSON d'exemple | `~/.config/bc250-launcher/themes/` |
+| `snippets/` | Retouches de personnalisation d'exemple (façon CSS Loader) | `~/.config/bc250-launcher/snippets/` |
 | `install.sh` / `uninstall.sh` | Déploiement / retrait | — |
 | `tests/` | Tests hors matériel (faux HOME, faux Steam/Kyty, SDL « dummy ») | — |
 
 Le dépôt est la **source** ; le système n'utilise que les copies installées. Après une modification :
-`bash install.sh` puis relancer le launcher avec `pkill -HUP -f /usr/local/bin/bc250-launcher` (code de sortie 75 :
+`bash install.sh` puis relancer le launcher avec `pkill -HUP -f 'bin/bc250-launcher$'` (le `$` exclut le processus de connexion
+de la session, dont la ligne contient `bc250-launcher-session` ; jamais avec sudo) (code de sortie 75 :
 l'autostart le relance). **Pas `pkill` seul** : sur SIGTERM le launcher sort avec le code 0 et la boucle d'autostart
 s'arrête (plus de menu). Ou relancer la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la
 session de Paul).
@@ -76,7 +78,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam), `gamescope` (options par jeu / source, `wrap()`) |
 | `input/controller.py` | manette / clavier, combos |
-| `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |
+| `ui/` | `theme`, `look` (retouches empilables : `self.look`, `self.R(px)` pour les rayons), `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |
 | `i18n/` | `t()`, `N()`, `set_lang()`, `en.json` ; `keys.py` liste les textes marqués |
 | `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs` |
 
@@ -93,6 +95,8 @@ dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée
 - Dessin sur une surface hors écran 32 bits (`self.screen`) puis blit sur l'écran : contourne un bug alpha Wayland
   qui transformait le texte en blocs. Ne dessine jamais directement sur `self.display`.
 - Tailles toujours multipliées par `self.s` (échelle 1080p) ; teste en 720p (tests) et pense au 1080p/4K de la TV.
+- Personnalisation (`ui/look.py`) : rayons d'arrondi par `self.R(px)` (ou `rr`), jamais `int(N * s)` en dur ;
+  grille de la bibliothèque par `lib_grid()` ; une nouvelle variable de mise en page va dans `LOOK_SPEC`.
 - Tout ce qui est lent (disque, réseau, `pacman`, lecture d'archives .zar) va dans un fil `threading` en arrière-plan ;
   la boucle d'affichage ne doit jamais bloquer (30 i/s au repos, 60 pendant une animation, 4 en jeu).
 - Animations : `self.ease(clé, cible)` / `self.ease_rect(...)` en pixels ; une clé non utilisée à l'image précédente

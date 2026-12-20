@@ -143,6 +143,62 @@ class SettingsMixin:
         if not (self.qam_open or self.confirm):
             self.hints([("A", t('Afficher / masquer')), ("B", t('Retour'))])
 
+    # -- personnalisation (Réglages > Personnalisation) : retouches à gauche, aperçu à droite
+    def draw_look(self):
+        s = self.s
+        area = self.content_rect(full=True)
+        self.text(self.f_h1, t('Personnalisation'), self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_small, t('Retouches empilables, comme CSS Loader : les tiennes dans {}',
+                                  "~/.config/bc250-launcher/snippets/"), self.c["dim"], topleft=(area.left, int(110 * s)))
+        rows = self.look_rows()
+        self.look_i = min(self.look_i, len(rows) - 1)
+        top = int(160 * s)
+        lst = pygame.Rect(area.left, top, int(area.width * 0.58), self.H - top - int(90 * s))
+        self.draw_rows(rows, lst, self.look_i, not (self.qam_open or self.confirm), key="look")
+        prev = pygame.Rect(lst.right + int(40 * s), top, area.right - lst.right - int(40 * s), lst.height)
+        self.draw_look_preview(prev)
+        if not (self.qam_open or self.confirm):
+            kind = rows[self.look_i][0]
+            self.hints(([("+", t('Changer'))] if kind == "value" else [])
+                       + [("A", t('Activer') if kind == "toggle" else t('Choisir')), ("B", t('Retour'))])
+
+    def draw_look_preview(self, panel):
+        """Aperçu en direct : deux jaquettes avec le style choisi, une ligne de réglage et un bouton."""
+        s = self.s
+        self.rr(self.c["panel"], panel, 14, alpha=220)
+        pad = int(28 * s)
+        self.section(t('Aperçu'), panel.left + pad, panel.top + int(22 * s))
+        games = [g for g in self.library_games() if g.kind != "steamui"][:2] or self.games[:2]
+        tw, th, gap, _, _ = self.lib_grid()
+        gap = int(36 * s)
+        k = min(1.0, (panel.w - 2 * pad - gap) / max(1, 2 * tw), (panel.h * 0.5) / max(1, th))
+        tw, th = int(tw * k), int(th * k)
+        x = panel.centerx - (2 * tw + gap) // 2
+        y = panel.top + int(76 * s)
+        caps = self.look["captions"]
+        cells = [pygame.Rect(x + i * (tw + gap), y, tw, th) for i in range(len(games))]
+        if cells:
+            if self.look["focus"] == "zoom":
+                for g, r in zip(games[1:], cells[1:]):
+                    self.tile(g, r, False, caption=caps, halo=False)
+                self.tile_zoom("look.zoom", games[0], cells[0], caption=caps)
+            else:
+                self.focus_mark("look.halo", cells[0])
+                for i, (g, r) in enumerate(zip(games, cells)):
+                    self.tile(g, r, i == 0, caption=caps, halo=False)
+        y += th + (self.f_small.get_height() + int(44 * s) if caps else int(36 * s))
+        row = pygame.Rect(panel.left + pad, y, panel.w - 2 * pad, int(72 * s))
+        self.rr(self.c["focus"], row, 10)
+        pygame.draw.rect(self.screen, self.c["accent"],
+                         (row.left, row.top + int(12 * s), int(5 * s), row.height - int(24 * s)), border_radius=int(3 * s))
+        self.text(self.f_row, self.fit(self.f_row, t('Animations'), row.w - int(130 * s)), self.c["text"],
+                  midleft=(row.left + int(24 * s), row.centery))
+        self.toggle(True, row.right - int(20 * s), row.centery)
+        btn = pygame.Rect(panel.left + pad, row.bottom + int(24 * s), int(220 * s), int(64 * s))
+        if btn.bottom < panel.bottom - int(10 * s):
+            self.rr(self.c["accent"], btn, 12)
+            self.play_label(btn, self.label_color(self.c["accent"]))
+
     # -- stockage (façon Steam Deck : disque, puis jeux du plus gros au plus petit)
     def draw_storage(self):
         s = self.s
@@ -195,7 +251,7 @@ class SettingsMixin:
             if not (clip.top - rh < r.top < clip.bottom):
                 continue
             ic = int(64 * s)
-            img = self.art(g, ic, ic, int(8 * s))
+            img = self.art(g, ic, ic, self.R(8))
             icr = pygame.Rect(r.left + int(18 * s), r.centery - ic // 2, ic, ic)
             if img:
                 self.screen.blit(img, icr)

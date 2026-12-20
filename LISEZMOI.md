@@ -15,7 +15,7 @@ Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
 - `/usr/local/bin/bc250-launcher` (lanceur), le code dans `/usr/local/lib/bc250-launcher/`, `/usr/local/bin/bc250-launcher-session`
   et les outils `bc250-handoff`, `bc250-steam-shortcuts`, `bc250-add-shortcut`, `bc250-convert`, `bc250-convert-hook`, `bc250-update`
 - `/usr/share/wayland-sessions/bc250-launcher.desktop`
-- `~/.config/bc250-launcher/` : `config.json`, `themes/`, `labwc/` (configuration labwc séparée de tout autre usage)
+- `~/.config/bc250-launcher/` : `config.json`, `themes/`, `snippets/` (retouches), `labwc/` (configuration labwc séparée de tout autre usage)
 
 Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexion.
 
@@ -213,15 +213,46 @@ réglage par défaut ; un jeu réglé à part garde le sien. Commande lancée :
 performances et de latence). Kyty a déjà ses propres réglages d'image (onglet Émulateur). Paquet : `gamescope`
 (et `mangohud` pour l'overlay). Si gamescope n'est pas installé, le jeu est lancé sans, avec un message.
 
-## Thèmes
+## Thèmes et personnalisation
 
-Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens). Pour en créer un, copie `~/.config/bc250-launcher/themes/exemple-orange.json`, change le nom et les couleurs, puis relance la session.
+Comme CSS Loader sur le Steam Deck : un **thème** de couleurs plus des **retouches** empilables, dans
+**Réglages > Personnalisation** (aperçu en direct à droite ; ‹ › change une variante, A active ou désactive) :
 
-## Vue épurée
+| Retouche | Variantes |
+| --- | --- |
+| Coins | Carrés, Très arrondis |
+| Jaquettes en boîte | format 2:3 dans la bibliothèque |
+| Taille des jaquettes | Petites, Grandes |
+| Masquer les titres | seul le jeu choisi garde son nom, en bandeau |
+| Texte agrandi | Grand, Très grand (TV vue de loin) |
+| Fond | Uni, Image du jeu (dernier jeu joué, flouté) |
+| Barre latérale épurée | Sans adresse SSH, Sans heure ni adresse |
+| Style de sélection | Contour, Agrandie |
+| Couleur d'accent | Orange, Vert, Rose, Violet, Rouge, Jaune |
 
-« Vue » dans la barre du bas bascule entre **Épurée** (par défaut) et **Classique**. La vue épurée reprend l'esprit de deux thèmes CSS Loader de SuchMeme :
-- **Switch Like Home** pour l'accueil : jeux alignés en bas, nom du jeu au-dessus de celui sélectionné, pas de titre de section ;
-- **Clean Gameview** pour la page du jeu : illustration en plein écran, titre en grand, bouton Jouer et une ligne de résumé, onglets en pastilles. Elle se combine avec n'importe quel thème de couleurs. L'illustration est `sce_sys/pic0.png`, extraite de l'archive du jeu au premier affichage.
+Thèmes : Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens (`~/.config/bc250-launcher/themes/*.json`, voir
+`exemple-orange.json`). Un thème peut aussi porter une mise en page (`"look": {"radius": 0, ...}`).
+
+Tes propres retouches : un fichier JSON par retouche dans `~/.config/bc250-launcher/snippets/` (exemple installé :
+`exemple-neon.json`), pris en compte au prochain démarrage du launcher. Elles s'appliquent après les retouches
+intégrées, dans l'ordre alphabétique des fichiers.
+
+```json
+{
+  "name": "Néon",
+  "description": "Contours fins, coins discrets, accent lumineux",
+  "look": {"focus": "ring", "radius": 0.4},
+  "choices": [
+    {"name": "Cyan", "colors": {"accent": "#00e5ff"}},
+    {"name": "Magenta", "colors": {"accent": "#ff2bd6"}}
+  ]
+}
+```
+
+Variables de `look` : `radius` (0 à 2.5), `tile_shape` (`square`, `portrait`), `tile_size` (0.7 à 1.4), `captions`
+(true/false), `font_scale` (0.85 à 1.35), `background` (`gradient`, `flat`, `game`), `sidebar_clock`, `sidebar_ip`
+(true/false), `focus` (`halo`, `ring`, `zoom`). `colors` : les clés d'un thème (`bg`, `bg2`, `panel`, `row`, `focus`,
+`accent`, `text`, `dim`, `off`, `warn`). Une valeur inconnue ou hors limites est ignorée.
 
 ## Démarrage direct
 

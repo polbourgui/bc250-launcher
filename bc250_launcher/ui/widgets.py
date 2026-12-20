@@ -27,8 +27,12 @@ class WidgetsMixin:
             s = s[:-1]
         return s + "…"
 
+    def R(self, px):
+        """Rayon d'arrondi en pixels : échelle de l'écran × retouche « Coins »."""
+        return int(px * self.s * self.look["radius"])
+
     def rr(self, color, rect, radius=12, width=0, alpha=255):
-        radius = int(radius * self.s)
+        radius = self.R(radius)
         if alpha >= 255:
             pygame.draw.rect(self.screen, color, rect, width, border_radius=radius)
             return
@@ -46,7 +50,20 @@ class WidgetsMixin:
         r.midright = (right, cy)
         pygame.draw.rect(self.screen, self.c["accent"] if on else self.c["off"], r, border_radius=h // 2)
         knob = h // 2 - int(4 * s)
-        pygame.draw.circle(self.screen, (255, 255, 255), (r.right - h // 2 if on else r.left + h // 2, r.centery), knob)
+        knob_col = self.c["bg"] if on and sum(self.c["accent"]) > 600 else (255, 255, 255)   # accent clair (PS5)
+        pygame.draw.circle(self.screen, knob_col, (r.right - h // 2 if on else r.left + h // 2, r.centery), knob)
+
+    def play_label(self, rect, color, font=None):
+        """« ▶ Jouer » centré dans un bouton : triangle dessiné (pas de glyphe ▶, absent ou en emoji selon les polices)."""
+        font = font or self.f_h2
+        s = self.s
+        label = t("Jouer")
+        h = int(font.get_height() * 0.62)
+        tri_w, gap = int(h * 0.9), int(14 * s)
+        x = rect.centerx - (tri_w + gap + font.size(label)[0]) // 2
+        cy = rect.centery
+        pygame.draw.polygon(self.screen, color, [(x, cy - h // 2), (x, cy + h // 2), (x + tri_w, cy)])
+        self.text(font, label, color, midleft=(x + tri_w + gap, cy))
 
     def bname(self, btn):
         """Nom d'un bouton en toutes lettres pour les phrases (PS, Create, Guide…)."""
@@ -122,7 +139,7 @@ class WidgetsMixin:
         s = self.s
         if focused and halo:
             self.rr(self.c["accent"], rect.inflate(int(10 * s), int(10 * s)), 16)
-        img = self.art(g, rect.w, rect.h, int(12 * s))
+        img = self.art(g, rect.w, rect.h, self.R(12))
         if img:
             self.screen.blit(img, rect)
         else:
@@ -132,13 +149,48 @@ class WidgetsMixin:
             self.text(self.f_small, self.fit(self.f_small, g.title, rect.w), col,
                       midtop=(rect.centerx, rect.bottom + int(12 * s)))
 
+    # ------------------------------------------------------------ sélection (retouche « Style de sélection »)
+    def focus_mark(self, key, rect):
+        """Marque derrière la jaquette choisie : fond coloré (halo) ou contour ; rien pour « agrandie »."""
+        s = self.s
+        style = self.look["focus"]
+        if style == "zoom":
+            return
+        r = self.ease_rect(key, rect)
+        if style == "ring":
+            self.rr(self.c["accent"], r.inflate(int(20 * s), int(20 * s)), 18, width=max(2, int(4 * s)))
+        else:
+            self.rr(self.c["accent"], r.inflate(int(10 * s), int(10 * s)), 16)
+
+    def tile_zoom(self, key, g, rect, caption=True):
+        """Jaquette choisie en style « agrandie » : grossit doucement, ombre portée, dessinée par-dessus les autres."""
+        s = self.s
+        ids = self.__dict__.setdefault("zoom_ids", {})
+        if ids.get(key) != g.uid:                # autre jaquette : l'agrandissement repart de zéro
+            ids[key] = g.uid
+            self.anim[key] = (0, self.frame)
+        grow = round(self.ease(key, max(4, rect.w * 0.07), 16))
+        big = rect.inflate(2 * grow, round(2 * grow * rect.h / max(1, rect.w)))
+        self.rr((0, 0, 0), big.move(0, int(10 * s)), 14, alpha=110)
+        surf = pygame.Surface(rect.size, pygame.SRCALPHA)
+        screen, self.screen = self.screen, surf     # dessin de la tuile hors écran, puis mise à l'échelle
+        try:
+            self.tile(g, surf.get_rect(), True, caption=False, halo=False)
+        finally:
+            self.screen = screen
+        self.screen.blit(pygame.transform.smoothscale(surf, big.size) if grow else surf, big)
+        self.rr(self.c["text"], big.inflate(int(6 * s), int(6 * s)), 14, width=max(2, int(3 * s)))
+        if caption:
+            self.text(self.f_small, self.fit(self.f_small, g.title, big.w), self.c["text"],
+                      midtop=(big.centerx, big.bottom + int(12 * s)))
+
     def generated_tile(self, g, rect):
         """Tuile d'un jeu sans image : couleur de sa plateforme, titre, nom de la plateforme."""
         s = self.s
         src = source_of(g) if g.kind not in ("steamui",) else None
         badge = src.badge(g) if src else ""
         col = PLATFORM_COLORS.get(badge) or PLATFORM_COLORS.get(src.platform if src else "") or self.c["row"]
-        key = ("gen", tuple(col), rect.w, rect.h)
+        key = ("gen", tuple(col), rect.w, rect.h, self.R(12))
         img = self.img_cache.get(key)
         if img is None:                  # dégradé vertical (clair en haut), coins arrondis, mis en cache
             img = pygame.Surface(rect.size, pygame.SRCALPHA)
@@ -146,7 +198,7 @@ class WidgetsMixin:
                 k = 1.15 - 0.55 * y / max(1, rect.h - 1)
                 img.fill([max(0, min(255, int(c * k))) for c in col[:3]] + [255], (0, y, rect.w, 1))
             mask = pygame.Surface(rect.size, pygame.SRCALPHA)
-            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=int(12 * s))
+            pygame.draw.rect(mask, (255, 255, 255, 255), mask.get_rect(), border_radius=self.R(12))
             img.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
             self.img_cache[key] = img
         self.screen.blit(img, rect)

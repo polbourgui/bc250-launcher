@@ -57,6 +57,8 @@ install -Dm755 "$here/labwc/autostart"   "$conf/labwc/autostart"
 install -Dm644 "$here/portal/labwc-portals.conf" "$HOME/.config/xdg-desktop-portal/labwc-portals.conf"
 mkdir -p "$conf/themes"
 cp -n "$here"/themes/*.json "$conf/themes/" 2>/dev/null || true
+mkdir -p "$conf/snippets"            # retouches de personnalisation (Réglages > Personnalisation)
+cp -n "$here"/snippets/*.json "$conf/snippets/" 2>/dev/null || true
 
 # copie des réglages, thèmes et temps de jeu de kyty-menu (aussi fait au premier démarrage)
 "$bin/bc250-launcher" --migrate || echo "Migration incomplète : voir ~/.cache/bc250-launcher/migration.log"

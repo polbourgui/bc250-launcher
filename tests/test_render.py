@@ -50,7 +50,7 @@ try:
     k("left", "down"); shot("captures")
     k("right", "a"); shot("viewer"); k("b")
     k("left", "down"); shot("settings")
-    k("right", *["down"] * 8); shot("settings_updates")
+    k("right", *["down"] * 9); shot("settings_updates")
     k("down", "a"); shot("storage"); k("b")
     k(*["down"] * 4); shot("settings_sources")
     k("start"); shot("qam"); k("b")
@@ -67,6 +67,7 @@ try:
     m.open_game(next(g for g in m.games if g.title == "Kart Party")); shot("game_emu_missing"); k("b")
     m.open_game(next(g for g in m.games if g.appid == "kodi.desktop")); shot("game_app"); k("b")
     m.do_system("apps"); k("down"); shot("apps"); m.apps_open = False
+    m.do_system("look"); k("down", "down", "a"); shot("look"); k("a", "b")
     m.ask("poweroff"); shot("confirm"); k("b")
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
              "mastag": [("kytyps5-native-git", "20261218.r5691.g25e839f-173", "20261219.r5702.g8a1c3d0-174")]}

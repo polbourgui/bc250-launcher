@@ -11,7 +11,8 @@ import pygame
 from pygame._sdl2 import controller as sdlctl
 
 from .paths import CONF, HOME, QUIT_HOLD_S, REQUEST, RUNTIME
-from .ui.theme import THEME_KEYS, hex_rgb, load_themes
+from .ui.theme import hex_rgb, load_themes
+from .ui.look import compose, load_snippets
 from .config import load_menu_conf, save_menu_conf
 from .sources import SOURCES, scan_all, source_of
 from .sources.kyty import kyty_version
@@ -62,11 +63,13 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             save_menu_conf(self.conf)
         set_lang(self.conf.get("lang", "auto"))
         self.img_cache, self.thumb_cache, self.thumb_queue = {}, {}, []
-        self.setup_geometry()
         self.themes = load_themes()
+        self.snippets = load_snippets()
         self.theme_name = self.conf.get("theme", "Steam Deck")
         if self.theme_name not in self.themes:
             self.theme_name = "Steam Deck"
+        self.compose_look()
+        self.setup_geometry()
         self.apply_theme()
         self.stats = Stats()
         self.kyty_ver = kyty_version()
@@ -77,6 +80,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         # stockage, mises à jour, veille
         self.storage_open, self.sto_i = False, 0
         self.apps_open, self.apps_i = False, 0
+        self.look_open, self.look_i = False, 0
         self.upd = {"status": "idle"}
         self.upd_next = time.time() + 45          # première vérification peu après le démarrage
         self.upd_proc = None
@@ -132,14 +136,16 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.screen = pygame.Surface((self.W, self.H), 0, 32)
         self.s = s = self.H / 1080
         fam = "notosans,dejavusans,sans"
-        self.f_hero = pygame.font.SysFont(fam, int(68 * s), bold=True)
-        self.f_h1 = pygame.font.SysFont(fam, int(46 * s), bold=True)
-        self.f_h2 = pygame.font.SysFont(fam, int(32 * s), bold=True)
-        self.f_row = pygame.font.SysFont(fam, int(28 * s))
-        self.f_rowb = pygame.font.SysFont(fam, int(28 * s), bold=True)
-        self.f_small = pygame.font.SysFont(fam, int(23 * s))
-        self.f_tiny = pygame.font.SysFont(fam, int(19 * s), bold=True)
-        self.f_icon = pygame.font.SysFont("dejavusans,notosanssymbols2,notosanssymbols,sans", int(30 * s))
+        fs = s * self.look["font_scale"]          # retouche « Texte agrandi »
+        self.font_scale = self.look["font_scale"]
+        self.f_hero = pygame.font.SysFont(fam, int(68 * fs), bold=True)
+        self.f_h1 = pygame.font.SysFont(fam, int(46 * fs), bold=True)
+        self.f_h2 = pygame.font.SysFont(fam, int(32 * fs), bold=True)
+        self.f_row = pygame.font.SysFont(fam, int(28 * fs))
+        self.f_rowb = pygame.font.SysFont(fam, int(28 * fs), bold=True)
+        self.f_small = pygame.font.SysFont(fam, int(23 * fs))
+        self.f_tiny = pygame.font.SysFont(fam, int(19 * fs), bold=True)
+        self.f_icon = pygame.font.SysFont("dejavusans,notosanssymbols2,notosanssymbols,sans", int(30 * fs))
         self.img_cache.clear()
         self.thumb_cache.clear()
         self.anim = {}
@@ -147,17 +153,28 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         if hasattr(self, "c"):
             self.apply_theme()
 
-    # ------------------------------------------------------------ thème
+    # ------------------------------------------------------------ thème et retouches
+    def compose_look(self):
+        """Mise en page et couleurs : thème choisi + retouches actives (ui/look.py)."""
+        self.look, self.colors_hex = compose(self.themes[self.theme_name], self.snippets, self.conf.get("look"))
+
     def apply_theme(self):
-        th = self.themes[self.theme_name]
-        self.c = {k: hex_rgb(th[k]) for k in THEME_KEYS}
+        """Recalcule le look ; recrée les polices si la taille du texte a changé, puis couleurs et fond."""
+        self.compose_look()
+        if getattr(self, "font_scale", None) not in (None, self.look["font_scale"]):
+            return self.setup_geometry()          # rappelle apply_theme une fois les polices refaites
+        self.c = {k: hex_rgb(v) for k, v in self.colors_hex.items()}
         self.bg = pygame.Surface((self.W, self.H), 0, 32)
         top, bot = self.c["bg2"], self.c["bg"]
-        for y in range(self.H):
-            k = min(1.0, y / (self.H * 0.7))
-            pygame.draw.line(self.bg, [int(top[i] + (bot[i] - top[i]) * k) for i in range(3)],
-                             (0, y), (self.W, y))
+        if self.look["background"] == "flat":
+            self.bg.fill(bot)
+        else:
+            for y in range(self.H):
+                k = min(1.0, y / (self.H * 0.7))
+                pygame.draw.line(self.bg, [int(top[i] + (bot[i] - top[i]) * k) for i in range(3)],
+                                 (0, y), (self.W, y))
         self.img_cache.clear()
+        self.thumb_cache.clear()
 
     # ------------------------------------------------------------ données
     def refresh(self):
@@ -219,7 +236,8 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         return games
 
     def any_overlay(self):
-        return self.game_open or self.viewer_open or self.qam_open or self.storage_open or self.apps_open or bool(self.confirm)
+        return (self.game_open or self.viewer_open or self.qam_open or self.storage_open or self.apps_open
+                or self.look_open or bool(self.confirm))
 
     def game_active(self):
         return self.game_open and not (self.viewer_open or self.qam_open or self.confirm)

@@ -97,6 +97,8 @@ class SystemMixin:
             return
         if action == "apps":
             return self.open_apps()
+        if action == "look":
+            return self.open_look()
         if action == "storage":
             self.qam_open = False
             self.storage_open, self.sto_i = True, 0

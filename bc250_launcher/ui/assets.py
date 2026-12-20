@@ -77,9 +77,9 @@ class AssetsMixin:
         """Quelques miniatures par image, pour ne pas figer l'interface."""
         while self.thumb_queue and budget:
             path, w, h = self.thumb_queue.pop(0)
-            img = self.cover(path, w, h, int(10 * self.s))
+            img = self.cover(path, w, h, self.R(10))
             self.thumb_cache[(path, w, h)] = img
-            self.img_cache.pop(("cover", path, w, h, int(10 * self.s), False), None)
+            self.img_cache.pop(("cover", path, w, h, self.R(10), False), None)
             budget -= 1
             if len(self.thumb_cache) > 200:
                 self.thumb_cache.clear()

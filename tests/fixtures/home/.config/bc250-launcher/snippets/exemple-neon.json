@@ -1,0 +1,9 @@
+{
+  "name": "Néon",
+  "description": "Exemple de retouche : contours fins, coins discrets, accent lumineux",
+  "look": {"focus": "ring", "radius": 0.4},
+  "choices": [
+    {"name": "Cyan", "colors": {"accent": "#00e5ff", "focus": "#123a44"}},
+    {"name": "Magenta", "colors": {"accent": "#ff2bd6", "focus": "#3d1238"}}
+  ]
+}
