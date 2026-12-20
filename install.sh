@@ -5,6 +5,12 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 bin=/usr/local/bin
+# le paquet pacman (packaging/PKGBUILD) installe la même chose dans /usr : ne pas mélanger les deux
+if pacman -Qq bc250-launcher-git >/dev/null 2>&1; then
+    echo "Le paquet bc250-launcher-git est installé : mets-le à jour (cd packaging; makepkg -si)"
+    echo "ou retire-le (sudo pacman -R bc250-launcher-git) avant d'utiliser install.sh."
+    exit 1
+fi
 
 sudo pacman -S --needed labwc xorg-xwayland python-pygame zarchive xdg-desktop-portal-wlr grim \
     pacman-contrib wlopm

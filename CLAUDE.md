@@ -13,8 +13,8 @@ changement qui touche le système, Steam, Kyty ou la session.
 | Fichier | Rôle | Installé dans |
 | --- | --- | --- |
 | `bc250_launcher/` | Le launcher plein écran (pygame/SDL2, Wayland), paquet Python (voir « Structure du paquet ») | `/usr/local/lib/bc250-launcher/` |
-| `scripts/bc250-launcher` | Petit lanceur : trouve le paquet (dépôt, sinon `/usr/local/lib/bc250-launcher`) et lance `main()` ; `--save-info`, `--migrate` | `/usr/local/bin` |
-| `scripts/bc250-launcher-session`, `bc250-launcher.desktop` | Session de connexion labwc | `/usr/local/bin`, `/usr/share/wayland-sessions` |
+| `scripts/bc250-launcher` | Petit lanceur : trouve le paquet (dépôt, sinon `/usr/local/lib/bc250-launcher` ou `/usr/lib/bc250-launcher`) et lance `main()` ; `--save-info`, `--migrate` | `/usr/local/bin` |
+| `scripts/bc250-launcher-session`, `bc250-launcher.desktop` | Session de connexion labwc (avec le paquet : copie la config par défaut au premier lancement) | `/usr/local/bin`, `/usr/share/wayland-sessions` |
 | `labwc/` | rc.xml, environment, autostart (boucle qui relance le launcher) | `~/.config/bc250-launcher/labwc/` |
 | `portal/labwc-portals.conf` | ScreenCast/Screenshot via xdg-desktop-portal-wlr (OBS) | `~/.config/xdg-desktop-portal/` |
 | `scripts/bc250-handoff` | Remplace `kytyps5-run` dans les raccourcis Steam : ferme Steam, le launcher lance le jeu, puis rouvre Big Picture | `/usr/local/bin` |
@@ -24,7 +24,8 @@ changement qui touche le système, Steam, Kyty ou la session.
 | `scripts/bc250-update` | `pacman -Syu` lancé depuis le launcher (règle sudo NOPASSWD dédiée) | `/usr/local/bin`, `/etc/sudoers.d/bc250-update` |
 | `themes/` | Thèmes JSON d'exemple | `~/.config/bc250-launcher/themes/` |
 | `snippets/` | Retouches de personnalisation d'exemple (façon CSS Loader) | `~/.config/bc250-launcher/snippets/` |
-| `install.sh` / `uninstall.sh` | Déploiement / retrait | — |
+| `install.sh` / `uninstall.sh` | Déploiement / retrait (`--keep-config` : garde les réglages) | — |
+| `packaging/` | `PKGBUILD` (`bc250-launcher-git`), `.install`, `sudoers.example` : le même contenu dans `/usr` (`/usr/bin`, `/usr/lib/bc250-launcher`, `/usr/share/bc250-launcher`) | paquet pacman |
 | `tests/` | Tests hors matériel (faux HOME, faux Steam/Kyty, SDL « dummy ») | — |
 
 Le dépôt est la **source** ; le système n'utilise que les copies installées. Après une modification :
@@ -48,7 +49,10 @@ Les réglages de `~/.config/kyty-menu`, `~/.local/share/kyty-menu` et `~/.cache/
   dépend du vrai matériel (chemins sysfs, `amdgpu_top`, `journalctl -k`, sorties de Kyty) doit avoir une fixture ou
   un faux binaire dans `tests/`, et ce qui reste à vérifier sur la machine est listé dans la description de la PR.
 - **Sur la BC-250** (Remote Control ou SSH) : tu peux tester pour de vrai, en respectant les règles de sécurité.
-- Déploiement par Paul sur la BC-250 : `cd ~/kyty-minimal; and git pull; and bash install.sh` (le dossier du clone garde son ancien nom).
+- Déploiement par Paul sur la BC-250 : `cd ~/bc250-launcher; and git pull; and bash install.sh` (Paul reste sur `install.sh` :
+  ses raccourcis Steam passent par `/usr/local/bin`). Le paquet (`packaging/PKGBUILD`) est pour les nouvelles installations ;
+  aucun chemin `/usr/local` codé en dur dans le code ni la config : `tests/test_package.sh` le vérifie.
+- Documentation : `LISEZMOI.md` (français, complet) et `README.md` (anglais) ; un changement visible va dans les deux.
 
 ## Tester
 
@@ -111,7 +115,7 @@ dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée
   liste celles qui manquent, et `tests/test_i18n.py` échoue tant qu'il en manque. Regarde aussi les PNG `*_en`.
 - Boutons : dans les aides, les noms logiques (`A`, `B`, `X`, `Y`, `OPT`, `L1R1`, `+` = croix) ; dans une phrase,
   `self.bname("GUIDE")` / `self.bname("BACK")` (PS / Create, Xbox / View…), jamais « PS » ou « Create » en dur.
-- Garde `LISEZMOI.md` à jour (commandes manette, fichiers installés) à chaque changement visible.
+- Garde `LISEZMOI.md` et `README.md` (anglais) à jour (commandes manette, fichiers installés) à chaque changement visible.
 
 ## Sécurité et précautions (obligatoire)
 

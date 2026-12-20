@@ -1,15 +1,21 @@
 # BC-250 Launcher : session manette pour la BC-250
 
-(Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
+(Anciennement « Kyty minimal ». English version: [README.md](README.md). Feuille de route : `docs/PLAN-bc250-launcher.md`.)
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam, les jeux Epic / GOG installés avec Heroic les jeux des émulateurs (PS4, PS3, PS2, PS1, PSP, GameCube, Wii, Wii U, Switch, Switch 2) et des applis (Firefox, Kodi, OBS…). Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam, les jeux Epic / GOG installés avec Heroic, les jeux des émulateurs (PS4, PS3, PS2, PS1, PSP, GameCube, Wii, Wii U, Switch, Switch 2) et des applis (Firefox, Kodi, OBS…). Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
+Deux façons, au choix (pas les deux à la fois : `install.sh` refuse de tourner si le paquet est installé).
+
+### Avec install.sh (depuis le dépôt cloné)
+
 ```
-cd ~/kyty-minimal        # dossier où le dépôt est cloné
-bash install.sh
+git clone https://github.com/polbourgui/bc250-launcher ~/bc250-launcher
+cd ~/bc250-launcher; and bash install.sh
 ```
+
+Mise à jour : `cd ~/bc250-launcher; and git pull; and bash install.sh`.
 
 Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
 - `/usr/local/bin/bc250-launcher` (lanceur), le code dans `/usr/local/lib/bc250-launcher/`, `/usr/local/bin/bc250-launcher-session`
@@ -18,6 +24,28 @@ Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
 - `~/.config/bc250-launcher/` : `config.json`, `themes/`, `snippets/` (retouches), `labwc/` (configuration labwc séparée de tout autre usage)
 
 Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexion.
+
+### Avec le paquet pacman (`packaging/PKGBUILD`)
+
+```
+cd ~/bc250-launcher/packaging; and makepkg -si
+```
+
+(`makepkg` récupère le dépôt sur GitHub ; pour construire le clone local, avec ses commits seulement :
+`env BC250_REPO=git+file://(realpath ..) makepkg -si`.) Le paquet `bc250-launcher-git` installe tout dans `/usr` :
+
+- `/usr/bin/bc250-*`, le code dans `/usr/lib/bc250-launcher/`, la session dans `/usr/share/wayland-sessions/` ;
+- la configuration par défaut dans `/usr/share/bc250-launcher/` (labwc, portail, thèmes, retouches), copiée dans
+  `~/.config/bc250-launcher/` à la première connexion par `bc250-launcher-session`, jamais par-dessus tes fichiers ;
+- **pas** de règle sudo : pour les mises à jour depuis la manette, ajoute-la toi-même (commande affichée à
+  l'installation, modèle dans `/usr/share/bc250-launcher/sudoers.example`) ;
+- **pas** les anciens noms `kyty-*` (reste sur `install.sh` si tes raccourcis Steam ou Transmission les utilisent).
+
+Passer d'`install.sh` au paquet : Steam fermé, `bash uninstall.sh --keep-config` (remet les raccourcis PS5 sur
+`kytyps5-run`, garde tes réglages), puis
+`makepkg -si`, puis `bc250-steam-shortcuts`. Les raccourcis changent alors de chemin (`/usr/bin/bc250-handoff`), donc
+d'identifiant pour Steam : leurs images personnalisées et le temps de jeu compté par Steam repartent de zéro (celui du
+launcher est gardé). Retirer le paquet : `sudo pacman -R bc250-launcher-git`.
 
 ### Mise à jour depuis « Kyty minimal »
 
@@ -31,7 +59,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 
 ## Utilisation (interface façon Steam Deck)
 
-**Barre latérale** : Accueil, Bibliothèque, Captures, Réglages (gauche depuis le bord du contenu).
+**Barre latérale** : Accueil, Bibliothèque, Captures, Réglages, BC-250 (gauche depuis le bord du contenu).
 
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
 - **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam, puis Epic / GOG et chaque plateforme émulée qui a des jeux (L1 / R1 ; la rangée défile s'il y en a beaucoup), tuile Steam (Big Picture).
@@ -59,7 +87,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 
 **Captures** : `~/Images/Captures Kyty/<jeu>/`. Appui court sur Create pendant un jeu PS5 ; PS + Create sert à quitter, et dans les jeux Steam Create reste au jeu (capture Steam : Steam + R1).
 
-**Mises à jour** : le menu vérifie toutes les 6 h (`checkupdates`) et signale celles de KytyPS5 Native (dépôt `bc250-emulators`) et des paquets de MastaG (`bc250-cachyos`) par une pastille sur Réglages. L'installation fait un `pacman -Syu` complet via `/usr/local/bin/bc250-update`, seule commande autorisée sans mot de passe (`/etc/sudoers.d/bc250-update`). Journal : `~/.cache/bc250-launcher/update.log`. Après un nouveau noyau, la ligne propose de redémarrer.
+**Mises à jour** : le menu vérifie toutes les 6 h (`checkupdates`) et signale celles de KytyPS5 Native (dépôt `bc250-emulators`) et des paquets de MastaG (`bc250-cachyos`) par une pastille sur Réglages. L'installation fait un `pacman -Syu` complet via `bc250-update` (`/usr/local/bin` avec `install.sh`, `/usr/bin` avec le paquet), seule commande autorisée sans mot de passe (`/etc/sudoers.d/bc250-update`). Journal : `~/.cache/bc250-launcher/update.log`. Après un nouveau noyau, la ligne propose de redémarrer.
 
 **Veille de l'écran** : après 5 min sans toucher la manette dans ce menu (réglable, ou Jamais), l'écran est éteint avec `wlopm` ; n'importe quel bouton le rallume (cet appui n'agit pas). Jamais pendant un jeu ni quand Steam est ouvert (Steam a son propre réglage).
 
@@ -143,7 +171,7 @@ depuis le Bureau KDE.
   Switch 2. Les jeux Switch 2 reçoivent les mêmes variables que les raccourcis de `lichii-steam-sync`
   (`DISABLE_BGFX=1`…, repli mesh pour `lichii`, 30 i/s pour Ocarina of Time).
 - Titres : lus dans `param.sfo` / `PARAM.SFO` (PS4, PS3, avec leurs images), sinon nom du fichier sans `(Europe)`,
-  `[identifiant]`… Les jaquettes des autres plateformes viendront de SteamGridDB (étape 9).
+  `[identifiant]`… Les jaquettes des autres plateformes viennent de SteamGridDB (voir « Jaquettes »).
 - Suivi : le jeu est « en cours » tant qu'un processus a le fichier du jeu dans sa ligne de commande ; PS + Select
   2 s ferme l'émulateur. Pense à régler l'émulateur pour qu'il quitte à la fin du jeu.
 - Dossiers modifiables dans `~/.config/bc250-launcher/config.json` : `"dirs": {"emu.ps2": ["~/Games/PS2", "/mnt/jeux/ps2"]}`.
@@ -285,5 +313,5 @@ Une fois testé : Paramètres système > Écran de connexion > connexion automat
 - Journal du launcher : `~/.cache/bc250-launcher/launcher.log`
 - Journal du jeu : `~/.local/share/KytyPS5-Native/logs/`
 - Quitter le jeu à distance : `pkill -x kyty_emulator` en SSH
-- Revenir au bureau : `loginctl terminate-user paulb` en SSH, puis choisir Plasma
-- Désinstaller : `bash uninstall.sh`
+- Revenir au bureau : `loginctl terminate-user $USER` en SSH, puis choisir Plasma
+- Désinstaller : `bash uninstall.sh` (installation par `install.sh`) ou `sudo pacman -R bc250-launcher-git`

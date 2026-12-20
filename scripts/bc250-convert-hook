@@ -1,8 +1,10 @@
 #!/bin/sh
 # Appelé par Transmission à la fin d'un téléchargement (script-torrent-done-filename ;
 # /usr/local/bin/kyty-convert-hook, l'ancien nom, est un lien vers ce script).
+# bc250-convert est cherché à côté de ce script (/usr/local/bin avec install.sh, /usr/bin avec le paquet).
 # Lance bc250-convert dans une unité systemd à part, en priorité basse, pour ne pas bloquer Transmission.
+dir="$(dirname "$(readlink -f "$0")")"
 p="$TR_TORRENT_DIR/$TR_TORRENT_NAME"
 exec systemd-run --user --collect --unit="bc250-convert-$(date +%s)-$$" \
     --nice=19 -p IOSchedulingClass=idle \
-    /usr/local/bin/bc250-convert "$p"
+    "$dir/bc250-convert" "$p"

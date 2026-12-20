@@ -1,0 +1,82 @@
+# Maintainer: Paul (polbourgui) — https://github.com/polbourgui/bc250-launcher
+#
+# Controller-only gaming session for the AMD BC-250 (labwc + bc250-launcher).
+# Build from GitHub:            makepkg -si
+# Build from a local clone:     BC250_REPO="git+file://$(realpath ..)" makepkg -si
+#   (fish: env BC250_REPO=git+file://(realpath ..) makepkg -si)  — committed changes only.
+pkgname=bc250-launcher-git
+pkgver=r0
+pkgrel=1
+pkgdesc="Controller-driven fullscreen launcher and Wayland session for the AMD BC-250 (PS5 via KytyPS5, Steam, Heroic, emulators)"
+arch=('any')
+url="https://github.com/polbourgui/bc250-launcher"
+license=('MIT')
+depends=('python' 'python-pygame' 'labwc' 'xorg-xwayland' 'xdg-desktop-portal-wlr' 'grim' 'wlopm'
+         'pacman-contrib' 'sudo' 'systemd')
+makedepends=('git')
+optdepends=('kytyps5-native-git: PS5 games (KytyPS5 Native)'
+            'zarchive: bc250-convert (game folder to .zar)'
+            'steam: Steam library and Big Picture'
+            'heroic-games-launcher-bin: Epic, GOG and Amazon games'
+            'gamescope: per-game gamescope option'
+            'mangohud: performance overlay'
+            'wireplumber: audio output and volume in the BC-250 page (wpctl)'
+            'bc250-control-center-git: BC-250 tuning tool, opened from the BC-250 page'
+            'polkit-kde-agent: password prompts inside the session (or polkit-gnome)'
+            'obs-studio: recording toggle'
+            'snapper: snapshot before updates started from the launcher')
+provides=('bc250-launcher')
+conflicts=('bc250-launcher')
+backup=()
+install=bc250-launcher.install
+source=("bc250-launcher::${BC250_REPO:-git+https://github.com/polbourgui/bc250-launcher.git}")
+sha256sums=('SKIP')
+
+pkgver() {
+    cd bc250-launcher
+    printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+check() {
+    cd bc250-launcher
+    python -m compileall -q bc250_launcher
+    for s in scripts/* labwc/autostart; do
+        case "$(head -1 "$s")" in
+            *python3*) python -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' "$s" ;;
+            *) bash -n "$s" ;;
+        esac
+    done
+}
+
+package() {
+    cd bc250-launcher
+    # Python package (no bytecode: written at first run would need root; Python compiles in memory)
+    install -dm755 "$pkgdir/usr/lib/bc250-launcher"
+    tar --exclude=__pycache__ -cf - bc250_launcher | tar -C "$pkgdir/usr/lib/bc250-launcher" --no-same-owner -xf -
+    chmod -R u=rwX,go=rX "$pkgdir/usr/lib/bc250-launcher"
+    python -m compileall -q -d /usr/lib/bc250-launcher/bc250_launcher \
+        "$pkgdir/usr/lib/bc250-launcher/bc250_launcher"
+
+    local s
+    for s in bc250-launcher bc250-launcher-session bc250-handoff bc250-steam-shortcuts bc250-convert \
+             bc250-convert-hook bc250-add-shortcut bc250-update; do
+        install -Dm755 "scripts/$s" "$pkgdir/usr/bin/$s"
+    done
+
+    # login session (display manager), pointing at /usr/bin
+    sed -e 's|/usr/local/bin/|/usr/bin/|' bc250-launcher.desktop \
+        | install -Dm644 /dev/stdin "$pkgdir/usr/share/wayland-sessions/bc250-launcher.desktop"
+
+    # default configuration, copied to ~/.config by bc250-launcher-session at first login
+    local share="$pkgdir/usr/share/bc250-launcher"
+    install -Dm644 labwc/rc.xml       "$share/labwc/rc.xml"
+    install -Dm644 labwc/environment  "$share/labwc/environment"
+    install -Dm755 labwc/autostart    "$share/labwc/autostart"
+    install -Dm644 portal/labwc-portals.conf "$share/portal/labwc-portals.conf"
+    install -Dm644 -t "$share/themes"   themes/*.json
+    install -Dm644 -t "$share/snippets" snippets/*.json
+    install -Dm644 packaging/sudoers.example "$share/sudoers.example"
+
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 -t "$pkgdir/usr/share/doc/$pkgname" README.md LISEZMOI.md
+}

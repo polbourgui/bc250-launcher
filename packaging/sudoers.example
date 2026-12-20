@@ -1,0 +1,4 @@
+# Lets the launcher run a full system update (Settings > Updates) without a password.
+# Only this exact command, without arguments, is allowed. Replace USERNAME, then install with:
+#   sudo install -m440 sudoers.example /etc/sudoers.d/bc250-update   (after: sudo visudo -cf sudoers.example)
+USERNAME ALL=(root) NOPASSWD: /usr/bin/bc250-update

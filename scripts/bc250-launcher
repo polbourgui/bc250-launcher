@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """bc250-launcher : lanceur du menu manette (le code est dans le paquet bc250_launcher).
 
-Cherche le paquet dans le dépôt (dossier parent de scripts/) puis dans /usr/local/lib/bc250-launcher
-(installé par install.sh). Options : --save-info <TITLEID>, --migrate.
+Cherche le paquet dans le dépôt (dossier parent de scripts/), puis dans /usr/local/lib/bc250-launcher
+(install.sh) et /usr/lib/bc250-launcher (paquet pacman). Options : --save-info <TITLEID>, --migrate.
 """
 import os
 import sys
 
 here = os.path.dirname(os.path.realpath(__file__))
-for d in (os.path.dirname(here), here, "/usr/local/lib/bc250-launcher"):
+for d in (os.path.dirname(here), here, "/usr/local/lib/bc250-launcher",
+          "/usr/lib/bc250-launcher"):
     if os.path.isfile(os.path.join(d, "bc250_launcher", "__init__.py")):
         sys.path.insert(0, d)
         break
