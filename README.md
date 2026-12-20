@@ -110,7 +110,7 @@ Play time is counted for games started from the launcher or from Big Picture, sa
   emulator settings and patches are written to `~/.config/KytyPS5-Native/`, the same files the Kyty tools use (a
   single backup `*.bak-bc250-launcher` is kept).
 - **Steam**: installed games with their Steam artwork, started through Big Picture; a Steam tile opens Big Picture.
-  The session can open on Big Picture directly ("Start screen: Steam"): PS5 shortcuts in Steam then go through
+  The session opens on the launcher by default; it can open on Big Picture instead (Settings > Start screen: Steam): PS5 shortcuts in Steam then go through
   `bc250-handoff`, which closes Steam, lets the launcher start the game and reopens Big Picture afterwards
   (`bc250-steam-shortcuts` converts the shortcuts, Steam closed; `--undo` reverts).
 - **Heroic** (Epic, GOG, Amazon, sideloaded): installed games, native or Flatpak, started with `heroic --no-gui`.

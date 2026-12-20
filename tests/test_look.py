@@ -71,7 +71,13 @@ try:
     # --- dans le menu
     m = new_menu(km)
     m.conf["anim"] = False
+    m.conf.pop("home", None)
+    tile, m.steam_ui = m.steam_ui, m.steam_ui or True
+    ok(m.home() == "menu", "accueil au démarrage : le launcher par défaut, même avec Steam installé")
+    m.conf["home"] = "steam"
+    ok(m.home() == "steam", "accueil au démarrage : Steam si choisi")
     m.conf["home"] = "menu"
+    m.steam_ui = tile
     m.snippets = lk.load_snippets()
     row = next(r for r in m.settings_rows() if r[4] == "look")
     ok(row[1] == "Personnalisation" and row[3] == "", "réglage « Personnalisation », rien d'actif")

@@ -70,7 +70,7 @@ class SystemMixin:
             self.flash(t('OBS introuvable.'), 4)
 
     def home(self):
-        h = self.conf.get("home", "steam")
+        h = self.conf.get("home", "menu")
         return h if (h == "menu" or self.steam_ui) else "menu"
 
     def do_system(self, action, confirmed=False, step=1):

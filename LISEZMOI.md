@@ -101,11 +101,12 @@ launcher est gardé). Retirer le paquet : `sudo pacman -R bc250-launcher-git`.
 
 ## Steam Big Picture comme accueil
 
-Par défaut (« Accueil : Steam » dans la barre système), la session s'ouvre directement sur **Steam Big Picture**. Le launcher reste en arrière-plan :
+Par défaut, la session s'ouvre sur le launcher. Avec **Réglages > Accueil au démarrage : Steam**, elle s'ouvre
+directement sur **Steam Big Picture** et le launcher reste en arrière-plan :
 
 - Un jeu PS5 lancé depuis Steam passe par `bc250-handoff` : Steam se ferme (mémoire libérée), le menu lance le jeu, puis rouvre Big Picture quand tu le quittes.
 - Quitter Steam (Alimentation > Quitter Steam) affiche le launcher : réglages des jeux PS5, thèmes, Bureau KDE, Éteindre. La tuile Steam y rouvre Big Picture.
-- « Accueil : Menu » revient au fonctionnement précédent (le launcher d'abord).
+- « Accueil au démarrage : Launcher » (le défaut) remet le launcher en premier.
 
 Ce relais est le réglage **Jeux PS5 depuis Big Picture** : activé d'office si tes raccourcis Steam passent déjà par `kyty-handoff`/`bc250-handoff` (installation Kyty minimal), désactivé sinon. Activé, le launcher fait passer les nouveaux raccourcis PS5 par `bc250-handoff` à chaque ouverture de Big Picture ; désactivé, il ne touche plus à `shortcuts.vdf` (les raccourcis déjà convertis restent tels quels).
 
