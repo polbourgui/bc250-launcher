@@ -248,10 +248,11 @@ avant toute modification système, et rien de tout ça n'est fait sans accord ex
 - **Manettes** : passage à l'API *GameController* de SDL (`pygame._sdl2.controller`) pour une disposition
   uniforme ; famille détectée par nom/GUID → glyphes PlayStation (Croix/Rond…), Xbox (A/B/X/Y), Nintendo
   (inversion A/B en option), générique. Combos configurables (quitter : PS/Guide + Create/Back maintenus 2 s ;
-  capture : Create/Share/Capture). Les touches clavier restent.
+  capture : Create/Share/Capture) *(reportés : les combos restent fixes à l'étape 4 ; l'inversion A/B Nintendo
+  n'est pas nécessaire tant que SDL 2 suit les lettres imprimées, à vérifier avec une vraie manette)*. Les touches clavier restent.
 - **Écrans** : échelle `self.s` calculée sur la résolution réelle ; tests de rendu en 720p, 1080p et 4K ;
   marges « TV » (overscan) réglables.
-- **Langues** : `i18n/fr.json` et `en.json`, `t("clé", **valeurs)`, langue = `LANG`/`LC_MESSAGES` (fr → français,
+- **Langues** *(fait à l'étape 4, avec le texte français comme clé : pas de `fr.json`)* : `i18n/fr.json` et `en.json`, `t("clé", **valeurs)`, langue = `LANG`/`LC_MESSAGES` (fr → français,
   sinon anglais), réglage manuel possible. Un test vérifie que chaque clé existe dans les deux langues et que les
   textes tiennent dans leur zone (rendu PNG dans les deux langues). Le LISEZMOI aura une version anglaise
   (`README.md` devient la doc anglaise, `LISEZMOI.md` la française).
@@ -312,7 +313,7 @@ Chaque étape = une PR testée hors matériel, avec la liste de ce que Paul doit
 | 1 ✅ | Découpage de `kyty-menu.py` en paquet `bc250_launcher/` **sans changement de comportement** (PNG identiques) | aucun | le menu se lance et tout marche comme avant |
 | 2 ✅ | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
 | 3 ✅ | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel (réglage) ; raccourcis non-Steam (réglage) ; temps de jeu par `uid` ; dossiers PS5 configurables (`config.json`, sélecteur à la manette plus tard) ; Steam en arrière-plan reporté (voir §5) | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
-| 4 | i18n FR/EN, glyphes et API GameController, détection d'écran | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |
+| 4 ✅ | i18n FR/EN (clé = texte français, `en.json`), glyphes par famille de manette (API GameController déjà en place), échelle sur la définition réelle + marge TV, rendus 720p/1080p/4K et anglais | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |
 | 5 | Option gamescope par jeu | réglage dans la page jeu | un jeu avec / sans gamescope, perfs et VRAM |
 | 6 | Source Heroic | jeux Epic/GOG | lancement via Heroic |
 | 7 | Sources émulateurs (PS4/PS3, PS2/PS1/PSP, Nintendo dont Lichii) | nouvelles plateformes | un jeu par émulateur installé |

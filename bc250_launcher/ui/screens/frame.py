@@ -5,6 +5,7 @@ import pygame
 
 from ...ui.constants import FADE_S, PAGES
 from ...ui.anim import smooth
+from ...i18n import t
 
 
 class FrameMixin:
@@ -56,7 +57,9 @@ class FrameMixin:
             self.rr(self.c["panel"], r, 14, alpha=240)
             self.rr(self.c["accent"], r, 14, width=max(1, int(2 * s)))
             self.screen.blit(img, img.get_rect(center=r.center))
-        self.display.blit(self.screen, (0, 0))
+        if self.ox or self.oy:                # marge TV : bord noir autour de l'image
+            self.display.fill((0, 0, 0))
+        self.display.blit(self.screen, (self.ox, self.oy))
         pygame.display.flip()
 
     def draw_sidebar(self):
@@ -81,7 +84,7 @@ class FrameMixin:
             focused = self.focus == "side" and not self.any_overlay() and i == self.side_i
             col = self.c["text"] if (active or focused) else self.c["dim"]
             self.text(self.f_icon, icon, col, center=(r.left + int(44 * s), r.centery))
-            self.text(self.f_rowb if active else self.f_row, label, col, midleft=(r.left + int(80 * s), r.centery))
+            self.text(self.f_rowb if active else self.f_row, t(label), col, midleft=(r.left + int(80 * s), r.centery))
             if pid == "settings" and self.upd["status"] == "available" and self.upd.get("mastag"):
                 pygame.draw.circle(self.screen, self.c["accent"], (r.right - int(26 * s), r.centery), int(7 * s))
         # bas de la barre : heure, IP, OBS
@@ -98,11 +101,11 @@ class FrameMixin:
         self.draw_sidebar()
         if not self.any_overlay():
             if self.focus == "side":
-                self.hints([("A", "Ouvrir"), ("OPT", "Accès rapide")])
+                self.hints([("A", t('Ouvrir')), ("OPT", t('Accès rapide'))])
             else:
                 self.hints({
-                    "home": [("A", "Choisir"), ("Y", "Jouer"), ("OPT", "Accès rapide")],
-                    "library": [("L1R1", "Filtre"), ("A", "Détails"), ("Y", "Jouer"), ("OPT", "Accès rapide")],
-                    "captures": [("A", "Voir"), ("X", "Supprimer"), ("OPT", "Accès rapide")],
-                    "settings": [("A", "Changer"), ("OPT", "Accès rapide")],
+                    "home": [("A", t('Choisir')), ("Y", t('Jouer')), ("OPT", t('Accès rapide'))],
+                    "library": [("L1R1", t('Filtre')), ("A", t('Détails')), ("Y", t('Jouer')), ("OPT", t('Accès rapide'))],
+                    "captures": [("A", t('Voir')), ("X", t('Supprimer')), ("OPT", t('Accès rapide'))],
+                    "settings": [("A", t('Changer')), ("OPT", t('Accès rapide'))],
                 }[self.page])

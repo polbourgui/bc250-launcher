@@ -5,7 +5,10 @@ from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
 from ..modules.captures import list_captures
 from ..system.storage import size_total
-from ..ui.constants import A, B, DOWN, L1, LEFT, LIB_FILTERS, PAGES, R1, RIGHT, UP, X, Y
+from ..i18n import lang
+from ..ui.constants import A, B, DOWN, L1, LANG_NAMES, LEFT, LIB_FILTERS, PAGES, R1, RIGHT, UP, X, Y
+from ..ui.glyphs import FAMILY_NAMES
+from ..i18n import N, t
 
 
 class NavMixin:
@@ -126,28 +129,41 @@ class NavMixin:
     def settings_rows(self):
         sl = self.conf.get("sleep_min", 5)
         return [
-            ("toggle", "OBS (sortie NDI)", "Capture et diffusion vers ton PC", self.obs_on, "obs"),
-            ("value", "Accueil au démarrage", "Steam Big Picture ou ce launcher",
-             "Steam" if self.home() == "steam" else "Launcher", "home"),
-            ("value", "Thème", "Couleurs de l'interface", self.theme_name, "theme"),
-            ("toggle", "Animations", "Défilements, sélection et transitions fluides", self.anim_on(), "anim"),
-            ("value", "Veille de l'écran", "Écran éteint après inactivité dans ce menu (jamais en jeu)",
-             f"{sl} min" if sl else "Jamais", "sleep"),
-            ("action", "Mises à jour", self.upd_sub(), self.upd_value(), "update"),
-            ("action", "Stockage", "Espace occupé par chaque jeu", self.disk_short, "storage"),
-            ("action", "Actualiser la bibliothèque", "Après l'ajout ou la conversion d'un jeu", "", "refresh"),
-            ("action", "Dossiers des jeux PS5", "Modifiables dans config.json", self.dirs_label("kyty"),
+            ("toggle", t('OBS (sortie NDI)'), t('Capture et diffusion vers ton PC'), self.obs_on, "obs"),
+            ("value", t('Accueil au démarrage'), t('Steam Big Picture ou ce launcher'),
+             "Steam" if self.home() == "steam" else t("Launcher"), "home"),
+            ("value", t('Thème'), t("Couleurs de l'interface"), self.theme_name, "theme"),
+            ("value", t('Langue'), t("Auto : langue du système"), self.lang_value(), "lang"),
+            ("value", t('Boutons'), t("Glyphes de la manette"), self.buttons_value(), "buttons"),
+            ("value", t('Marge TV'), t("Si les bords de l'image sont coupés"),
+             t('{} %', self.conf.get("overscan", 0)) if self.conf.get("overscan") else t('Aucune'), "overscan"),
+            ("toggle", t('Animations'), t('Défilements, sélection et transitions fluides'), self.anim_on(), "anim"),
+            ("value", t("Veille de l'écran"), t('Écran éteint après inactivité dans ce menu (jamais en jeu)'),
+             t('{} min', sl) if sl else t('Jamais'), "sleep"),
+            ("action", t('Mises à jour'), self.upd_sub(), self.upd_value(), "update"),
+            ("action", t('Stockage'), t('Espace occupé par chaque jeu'), self.disk_short, "storage"),
+            ("action", t('Actualiser la bibliothèque'), t("Après l'ajout ou la conversion d'un jeu"), "", "refresh"),
+            ("action", t('Dossiers des jeux PS5'), t('Modifiables dans config.json'), self.dirs_label("kyty"),
              "dirs"),
         ] + ([
-            ("toggle", "Raccourcis non-Steam", "Applis et jeux ajoutés à Steam, dans la bibliothèque",
+            ("toggle", t('Raccourcis non-Steam'), t('Applis et jeux ajoutés à Steam, dans la bibliothèque'),
              bool(self.conf.get("steam_shortcuts")), "steam_shortcuts"),
-            ("toggle", "Jeux PS5 depuis Big Picture", "Raccourcis PS5 de Steam lancés par ce launcher",
+            ("toggle", t('Jeux PS5 depuis Big Picture'), t('Raccourcis PS5 de Steam lancés par ce launcher'),
              self.handoff_on(), "steam_handoff"),
         ] if BY_ID["steam"].available() else []) + [
-            ("action", "Bureau KDE", "Fermer la session et revenir à l'écran de connexion", "", "desktop"),
-            ("action", "Redémarrer", "", "", "reboot"),
-            ("action", "Éteindre", "", "", "poweroff"),
+            ("action", t('Bureau KDE'), t("Fermer la session et revenir à l'écran de connexion"), "", "desktop"),
+            ("action", t('Redémarrer'), "", "", "reboot"),
+            ("action", t('Éteindre'), "", "", "poweroff"),
         ]
+
+    def lang_value(self):
+        c = self.conf.get("lang", "auto")
+        return LANG_NAMES.get(c) or t("Auto ({})", LANG_NAMES[lang()])
+
+    def buttons_value(self):
+        c = self.conf.get("buttons", "auto")
+        name = t(FAMILY_NAMES[self.pad_family()])
+        return name if c in FAMILY_NAMES else t("Auto ({})", name)
 
     def dirs_label(self, source_id):
         return ", ".join(shorten(d) for d in BY_ID[source_id].dirs(self.conf))
@@ -206,7 +222,7 @@ class NavMixin:
     # ------------------------------------------------------------ page jeu
     def game_tabs(self):
         if self.game and self.game.kind == "ps5":
-            return ["Aperçu", "Captures", "Émulateur", "Patchs"]
+            return [N("Aperçu"), N("Captures"), N("Émulateur"), N("Patchs")]
         return ["Aperçu", "Captures"]
 
     def open_game(self, game):
@@ -286,10 +302,10 @@ class NavMixin:
         try:
             set_setting(tid, st, new)
         except OSError as e:
-            self.flash(f"Écriture impossible : {e}")
+            self.flash(t('Écriture impossible : {}', e))
 
     def setting_label(self, st, value):
-        return next((label for v, label in st["choices"] if v == value), value)
+        return next((t(label) for v, label in st["choices"] if v == value), value)
 
     # ------------------------------------------------------------ visionneuse / confirmation
     def open_viewer(self, lst, i):

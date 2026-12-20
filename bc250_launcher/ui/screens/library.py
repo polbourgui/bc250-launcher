@@ -2,6 +2,7 @@
 import pygame
 
 from ...ui.constants import LIB_FILTERS
+from ...i18n import t
 
 
 class LibraryMixin:
@@ -9,19 +10,19 @@ class LibraryMixin:
     def draw_library(self):
         s = self.s
         area = self.content_rect()
-        self.text(self.f_h1, "Bibliothèque", self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_h1, t('Bibliothèque'), self.c["text"], topleft=(area.left, int(48 * s)))
         x = area.left + int(330 * s)
         for i, (_, label) in enumerate(LIB_FILTERS):
             sel = i == self.lib_filter
-            img = self.f_rowb.render(label, True, self.label_color(self.c["accent"]) if sel else self.c["dim"])
+            img = self.f_rowb.render(t(label), True, self.label_color(self.c["accent"]) if sel else self.c["dim"])
             r = pygame.Rect(x, int(54 * s), img.get_width() + int(40 * s), int(50 * s))
             self.rr(self.c["accent"] if sel else self.c["row"], r, 25, alpha=255 if sel else 180)
             self.screen.blit(img, img.get_rect(center=r.center))
             x = r.right + int(12 * s)
-        self.text(self.f_tiny, "L1 / R1", self.c["dim"], midleft=(x + int(8 * s), int(79 * s)))
+        self.text(self.f_tiny, self.bname("L1/R1"), self.c["dim"], midleft=(x + int(8 * s), int(79 * s)))
         games = self.library_games()
         if not games:
-            self.text(self.f_row, "Aucun jeu dans cette catégorie", self.c["dim"], center=area.center)
+            self.text(self.f_row, t('Aucun jeu dans cette catégorie'), self.c["dim"], center=area.center)
             return
         size, gap = int(230 * s), int(28 * s)
         cols = self.grid_cols(size, gap, area.width)

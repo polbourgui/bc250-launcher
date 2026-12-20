@@ -7,6 +7,7 @@ from ...system.stats import game_key
 from ...ui.fmt import fmt_ago, fmt_playtime, fmt_size
 from ...modules.save_info import save_info
 from ...system.storage import size_total
+from ...i18n import t
 
 
 class GameMixin:
@@ -43,12 +44,12 @@ class GameMixin:
         self.rr(self.c["accent"], play, 12)
         if self.gfocus == "play" and self.game_active():
             self.rr(self.c["text"], play.inflate(int(8 * s), int(8 * s)), 15, width=max(2, int(3 * s)))
-        self.text(self.f_h2, "▶  Jouer", self.label_color(self.c["accent"]), center=play.center)
+        self.text(self.f_h2, t('▶  Jouer'), self.label_color(self.c["accent"]), center=play.center)
         st = self.stats.get(game_key(g))
-        chips = [("TEMPS DE JEU", fmt_playtime(st["total"]) if st["total"] else "—"),
-                 ("DERNIÈRE SESSION", fmt_ago(st["last"]) if st["last"] else "—"),
-                 ("CAPTURES", str(len(self.game_caps))),
-                 ("TAILLE", fmt_size(size_total(g)) if g.sizes else "…")]
+        chips = [(t('TEMPS DE JEU'), fmt_playtime(st["total"]) if st["total"] else "—"),
+                 (t('DERNIÈRE SESSION'), fmt_ago(st["last"]) if st["last"] else "—"),
+                 (t("CAPTURES"), str(len(self.game_caps))),
+                 (t("TAILLE"), fmt_size(size_total(g)) if g.sizes else "…")]
         x = play.right + int(48 * s)
         for label, value in chips:
             self.section(label, x, ay + int(6 * s))
@@ -59,7 +60,7 @@ class GameMixin:
         x = m
         for i, name in enumerate(tabs):
             sel = i == self.gtab
-            img2 = self.f_rowb.render(name, True, self.c["text"] if sel else self.c["dim"])
+            img2 = self.f_rowb.render(t(name), True, self.c["text"] if sel else self.c["dim"])
             self.screen.blit(img2, (x, ty))
             if sel:
                 ul = self.ease_rect("gtab.ul", pygame.Rect(x, ty + img2.get_height() + int(6 * s),
@@ -67,14 +68,14 @@ class GameMixin:
             x += img2.get_width() + int(44 * s)
         pygame.draw.rect(self.screen, self.c["accent"], ul)
         if len(tabs) > 1:
-            self.text(self.f_tiny, "L1 / R1", self.c["dim"], topleft=(x, ty + int(8 * s)))
+            self.text(self.f_tiny, self.bname("L1/R1"), self.c["dim"], topleft=(x, ty + int(8 * s)))
         area = pygame.Rect(m, ty + int(64 * s), self.W - 2 * m, self.H - (ty + int(64 * s)) - int(84 * s))
         focused = self.gfocus == "rows" and self.game_active()
         if tab == "Aperçu":
             self.draw_overview(area)
         elif tab == "Captures":
             if not self.game_caps:
-                self.text(self.f_row, "Aucune capture pour ce jeu. En jeu : bouton Create.", self.c["dim"],
+                self.text(self.f_row, t('Aucune capture pour ce jeu. En jeu : bouton {}.', self.bname("BACK")), self.c["dim"],
                           topleft=(area.left, area.top + int(10 * s)))
             else:
                 self.gsel = min(self.gsel, len(self.game_caps) - 1)
@@ -84,13 +85,13 @@ class GameMixin:
             self.draw_game_list(area, focused)
         if self.game_active():
             if self.gfocus == "play":
-                self.hints([("A", "Jouer"), ("L1R1", "Onglets"), ("B", "Retour")])
+                self.hints([("A", t('Jouer')), ("L1R1", t('Onglets')), ("B", t('Retour'))])
             elif tab == "Captures":
-                self.hints([("A", "Voir"), ("X", "Supprimer"), ("Y", "Jouer"), ("B", "Retour")])
+                self.hints([("A", t('Voir')), ("X", t('Supprimer')), ("Y", t('Jouer')), ("B", t('Retour'))])
             elif tab == "Émulateur":
-                self.hints([("+", "Changer"), ("Y", "Jouer"), ("B", "Retour")])
+                self.hints([("+", t('Changer')), ("Y", t('Jouer')), ("B", t('Retour'))])
             else:
-                self.hints([("A", "Activer"), ("Y", "Jouer"), ("B", "Retour")])
+                self.hints([("A", t('Activer')), ("Y", t('Jouer')), ("B", t('Retour'))])
 
     def draw_overview(self, area):
         s = self.s
@@ -99,28 +100,28 @@ class GameMixin:
         cards = []
         info = save_info(g)
         if info:
-            body = [info["quest"] or "(le jeu n'a pas donné d'intitulé)"]
+            body = [info["quest"] or t("(le jeu n'a pas donné d'intitulé)")]
             if info["extra"]:
                 body.append(info["extra"])
-            cards.append(("Dernière sauvegarde", fmt_ago(info["date"]), body))
+            cards.append((t('Dernière sauvegarde'), fmt_ago(info["date"]), body))
         avg = st["total"] / st["sessions"] if st["sessions"] else 0
-        cards.append(("Temps de jeu", fmt_playtime(st["total"]) if st["total"] else "—",
-                      [f"{st['sessions']} session(s)" + (f", {fmt_playtime(avg)} en moyenne" if avg else ""),
-                       f"Dernière : {fmt_ago(st['last'])}" if st["last"] else "Compté depuis ce menu"]))
+        cards.append((t('Temps de jeu'), fmt_playtime(st["total"]) if st["total"] else "—",
+                      [t('{} session(s)', st['sessions']) + (t(', {} en moyenne', fmt_playtime(avg)) if avg else ""),
+                       t('Dernière : {}', fmt_ago(st['last'])) if st["last"] else t('Compté depuis ce menu')]))
         if g.sizes:
-            parts = [f"Jeu : {fmt_size(g.sizes['jeu'])}"]
+            parts = [t('Jeu : {}', fmt_size(g.sizes['jeu']))]
             if g.sizes.get("sauvegardes"):
-                parts.append(f"Sauvegardes : {fmt_size(g.sizes['sauvegardes'])}")
+                parts.append(t('Sauvegardes : {}', fmt_size(g.sizes['sauvegardes'])))
             if g.sizes.get("captures"):
-                parts.append(f"Captures : {fmt_size(g.sizes['captures'])}")
-            cards.append(("Espace disque", fmt_size(size_total(g)), [" · ".join(parts[:2])] + parts[2:]))
+                parts.append(t('Captures : {}', fmt_size(g.sizes['captures'])))
+            cards.append((t('Espace disque'), fmt_size(size_total(g)), [" · ".join(parts[:2])] + parts[2:]))
         if g.kind == "steam":
-            cards.append(("Steam", "Raccourci non-Steam" if g.shortcut else f"AppID {g.appid}",
-                          ["Lancé via Big Picture"]))
+            cards.append(("Steam", t('Raccourci non-Steam') if g.shortcut else t('AppID {}', g.appid),
+                          [t('Lancé via Big Picture')]))
         else:
             active = [p.name for p in self.patches if p.on]
             cards.append(("Kyty", g.title_id or "?",
-                          [f"{len(active)} patch(s) actif(s)", g.path.replace(HOME, "~")]))
+                          [t('{} patch(s) actif(s)', len(active)), g.path.replace(HOME, "~")]))
         n = len(cards)
         gap = int(24 * s)
         cw = (area.width - gap * (n - 1)) // n
@@ -141,8 +142,8 @@ class GameMixin:
         g = self.game
         rows = self.game_rows()
         if not rows:
-            self.text(self.f_row, "Identifiant du jeu inconnu : réglages indisponibles." if not g.title_id
-                      else "Aucun patch pour ce jeu (fichier .xml absent).", self.c["dim"],
+            self.text(self.f_row, t('Identifiant du jeu inconnu : réglages indisponibles.') if not g.title_id
+                      else t('Aucun patch pour ce jeu (fichier .xml absent).'), self.c["dim"],
                       topleft=(area.left, area.top + int(10 * s)))
             return
         rh = int(84 * s)
@@ -174,8 +175,8 @@ class GameMixin:
             lx = r.left + int(28 * s)
             if kind == "setting":
                 val = get_setting(g.title_id, data)
-                self.text(self.f_row, data["label"], self.c["text"], topleft=(lx, r.top + int(8 * s)))
-                self.text(self.f_small, data["help"], self.c["dim"], topleft=(lx, r.top + int(42 * s)))
+                self.text(self.f_row, t(data["label"]), self.c["text"], topleft=(lx, r.top + int(8 * s)))
+                self.text(self.f_small, t(data["help"]), self.c["dim"], topleft=(lx, r.top + int(42 * s)))
                 vr = self.text(self.f_rowb, self.setting_label(data, val), self.c["accent"] if val else self.c["dim"],
                                midright=(r.right - int(70 * s), r.centery))
                 if foc:

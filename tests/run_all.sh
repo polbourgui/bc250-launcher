@@ -15,4 +15,17 @@ done
 echo "== logique";   python3 test_logic.py     2>&1 | grep -v ALSA
 echo "== migration"; python3 test_migration.py 2>&1 | grep -v ALSA
 echo "== sources";   python3 test_sources.py   2>&1 | grep -v ALSA
+echo "== langues";   python3 test_i18n.py      2>&1 | grep -v ALSA
 echo "== rendu";     python3 test_render.py    2>&1 | grep -v ALSA
+echo "== rendu en anglais"
+BC250_TEST_LANG=en BC250_RENDER_SUFFIX=_en python3 test_render.py 2>&1 | grep -v ALSA | tail -1
+echo "== rendu glyphes PlayStation / Xbox"
+BC250_RENDER_PAD=playstation BC250_RENDER_SUFFIX=_ps BC250_RENDER_ONLY=home,captures,viewer,game_overview,running \
+    python3 test_render.py 2>&1 | grep -v ALSA | tail -1
+BC250_RENDER_PAD=xbox BC250_RENDER_SUFFIX=_xbox BC250_RENDER_ONLY=library,game_overview,running \
+    python3 test_render.py 2>&1 | grep -v ALSA | tail -1
+echo "== rendu 1080p et 4K"
+BC250_LAUNCHER_SIZE=1920x1080 BC250_RENDER_SUFFIX=_1080p BC250_RENDER_ONLY=home,settings,game_overview \
+    python3 test_render.py 2>&1 | grep -v ALSA | tail -1
+BC250_LAUNCHER_SIZE=3840x2160 BC250_RENDER_SUFFIX=_4k BC250_RENDER_ONLY=home,game_overview \
+    python3 test_render.py 2>&1 | grep -v ALSA | tail -1

@@ -5,6 +5,7 @@ import shutil
 import subprocess
 
 from ..paths import CACHE
+from ..i18n import t
 
 
 # --------------------------------------------------------------- mises à jour (KytyPS5 et MastaG)
@@ -18,7 +19,7 @@ UPDATE_EVERY_S = 6 * 3600
 def check_updates():
     """{'mastag': [(paquet, ancien, nouveau)], 'others': n, 'reboot': bool} ou {'error': texte}."""
     if not shutil.which("checkupdates"):
-        return {"error": "checkupdates absent (paquet pacman-contrib)"}
+        return {"error": t('checkupdates absent (paquet pacman-contrib)')}
     db = os.path.join(CACHE, "checkup-db")
     os.makedirs(CACHE, exist_ok=True)
     env = dict(os.environ, CHECKUPDATES_DB=db, LC_ALL="C")
@@ -27,7 +28,7 @@ def check_updates():
     except (OSError, subprocess.TimeoutExpired) as e:
         return {"error": str(e)}
     if r.returncode not in (0, 2):          # 2 = rien à mettre à jour
-        return {"error": (r.stderr.strip().splitlines() or ["échec de checkupdates"])[-1]}
+        return {"error": (r.stderr.strip().splitlines() or [t('échec de checkupdates')])[-1]}
     ours = set()
     for repo in UPDATE_REPOS:
         try:

@@ -1,5 +1,6 @@
 """Réseau local."""
 import socket
+from ..i18n import t
 
 
 def local_ip():
@@ -10,4 +11,4 @@ def local_ip():
         s.close()
         return ip
     except OSError:
-        return "hors ligne"
+        return t('hors ligne')

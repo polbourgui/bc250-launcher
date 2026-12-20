@@ -85,9 +85,14 @@ def load_menu(fake_sizes=True):
         "HOME": home, "XDG_RUNTIME_DIR": os.path.join(home, "run"),
         "PATH": bindir + os.pathsep + os.environ["PATH"],
         "SDL_VIDEODRIVER": "dummy", "SDL_AUDIODRIVER": "dummy", "BC250_LAUNCHER_WINDOWED": "1",
+        # langue fixe (le conteneur de test est souvent en C.UTF-8 = anglais) ; BC250_TEST_LANG=en pour l'anglais
+        "LANG": os.environ.get("BC250_TEST_LANG", "fr") + ("_FR.UTF-8" if os.environ.get("BC250_TEST_LANG", "fr") == "fr"
+                                                           else "_US.UTF-8"),
         "BC250_TEST_BIN": bindir, "BC250_TEST_CALLS": os.path.join(home, "calls.log"),
     })
     os.environ.pop("WAYLAND_DISPLAY", None)      # pas de wlopm en test
+    os.environ.pop("LC_ALL", None)
+    os.environ.pop("LC_MESSAGES", None)
     km = import_package()
     # pas de vrai Steam ni de vraies captures
     km.steam_running = lambda: subprocess.run(["pgrep", "-f", "fake-steam-client"],

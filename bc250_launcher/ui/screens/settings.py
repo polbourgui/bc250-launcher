@@ -7,6 +7,7 @@ from ...paths import HOME
 from ...ui.fmt import fmt_size, short_ver
 from ...modules.captures import CAPTURES
 from ...system.storage import size_total
+from ...i18n import t
 
 
 class SettingsMixin:
@@ -75,7 +76,7 @@ class SettingsMixin:
     def draw_settings(self):
         s = self.s
         area = self.content_rect()
-        self.text(self.f_h1, "Réglages", self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_h1, t('Réglages'), self.c["text"], topleft=(area.left, int(48 * s)))
         rows = self.settings_rows()
         list_area = pygame.Rect(area.left, area.top, int(area.width * 0.62), area.height)
         self.draw_rows(rows, list_area, self.set_i, self.focus == "content" and not self.any_overlay(),
@@ -85,11 +86,10 @@ class SettingsMixin:
                            int(490 * s))
         self.rr(self.c["panel"], info, 14, alpha=220)
         x, y = info.left + int(28 * s), info.top + int(26 * s)
-        for label, value in (("Adresse SSH", self.ip), ("Disque", self.disk_free),
-                             ("KytyPS5-Native", short_ver(self.kyty_ver)), ("Noyau", self.kernel),
-                             ("Captures", CAPTURES.replace(HOME, "~")),
-                             ("Jeux", f"{sum(g.source == 'kyty' for g in self.games)} PS5, "
-                                      f"{sum(g.source == 'steam' for g in self.games)} Steam")):
+        for label, value in ((t('Adresse SSH'), self.ip), (t('Disque'), self.disk_free),
+                             ("KytyPS5-Native", short_ver(self.kyty_ver)), (t('Noyau'), self.kernel),
+                             (t("Captures"), CAPTURES.replace(HOME, "~")),
+                             (t('Jeux'), t('{} PS5, {} Steam', sum(g.source == 'kyty' for g in self.games), sum(g.source == 'steam' for g in self.games)))):
             self.section(label, x, y)
             self.text(self.f_small, self.fit(self.f_small, value, info.width - int(56 * s)), self.c["text"],
                       topleft=(x, y + int(26 * s)))
@@ -105,19 +105,19 @@ class SettingsMixin:
         self.rr((0, 0, 0), pygame.Rect(0, 0, self.W, self.H), 0, alpha=int(120 * k))
         panel = pygame.Rect(self.W - round(shown), 0, w, self.H)
         self.rr(self.c["panel"], panel, 0, alpha=250)
-        self.text(self.f_h2, "Accès rapide", self.c["text"], topleft=(panel.left + int(32 * s), int(42 * s)))
+        self.text(self.f_h2, t('Accès rapide'), self.c["text"], topleft=(panel.left + int(32 * s), int(42 * s)))
         self.text(self.f_h2, time.strftime("%H:%M"), self.c["dim"], topright=(panel.right - int(32 * s), int(42 * s)))
         area = pygame.Rect(panel.left + int(20 * s), int(120 * s), w - int(44 * s), self.H - int(220 * s))
         self.draw_rows(self.settings_rows(), area, self.qam_i, self.qam_open and not self.confirm,
                        row_h=int(80 * s), compact=True, key="qam")
         if self.qam_open and not self.confirm:
-            self.hints([("A", "Choisir"), ("+", "Changer"), ("B", "Fermer")])
+            self.hints([("A", t('Choisir')), ("+", t('Changer')), ("B", t('Fermer'))])
 
     # -- stockage (façon Steam Deck : disque, puis jeux du plus gros au plus petit)
     def draw_storage(self):
         s = self.s
         area = self.content_rect(full=True)
-        self.text(self.f_h1, "Stockage", self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_h1, t('Stockage'), self.c["text"], topleft=(area.left, int(48 * s)))
         games = self.storage_games()
         self.sto_i = min(self.sto_i, max(0, len(games) - 1))
         # barre du disque : jeux / autres / libre
@@ -131,8 +131,7 @@ class SettingsMixin:
             self.rr(self.c["off"], pygame.Rect(bar.left, bar.top, max(used_w, 1), bar.height), 13)
             if games_w > 4:
                 self.rr(self.c["accent"], pygame.Rect(bar.left, bar.top, games_w, bar.height), 13)
-            legend = (f"Jeux {fmt_size(known)}   ·   Autres {fmt_size(max(0, du.used - known))}   ·   "
-                      f"Libre {fmt_size(du.free)} sur {fmt_size(du.total)}")
+            legend = (t('Jeux {}   ·   Autres {}   ·   Libre {} sur {}', fmt_size(known), fmt_size(max(0, du.used - known)), fmt_size(du.free), fmt_size(du.total)))
             self.text(self.f_small, legend, self.c["dim"], topleft=(bar.left, bar.bottom + int(12 * s)))
         top = bar.bottom + int(70 * s)
         lst = pygame.Rect(area.left, top, area.width - int(20 * s), self.H - top - int(90 * s))
@@ -176,11 +175,11 @@ class SettingsMixin:
             self.text(self.f_row, self.fit(self.f_row, g.title, int(r.width * 0.42)), self.c["text"],
                       topleft=(lx, r.top + int(12 * s)))
             if g.sizes:
-                parts = [f"jeu {fmt_size(g.sizes['jeu'])}"]
+                parts = [t('jeu {}', fmt_size(g.sizes['jeu']))]
                 if g.sizes.get("sauvegardes"):
-                    parts.append(f"sauvegardes {fmt_size(g.sizes['sauvegardes'])}")
+                    parts.append(t('sauvegardes {}', fmt_size(g.sizes['sauvegardes'])))
                 if g.sizes.get("captures"):
-                    parts.append(f"captures {fmt_size(g.sizes['captures'])}")
+                    parts.append(t('captures {}', fmt_size(g.sizes['captures'])))
                 sub = ("PS5" if g.kind == "ps5" else "Steam") + "  ·  " + "  ·  ".join(parts)
                 tot = size_total(g)
                 bw = int(r.width * 0.28)
@@ -190,10 +189,10 @@ class SettingsMixin:
                         int(bw * tot / biggest)), track.height), 5)
                 self.text(self.f_rowb, fmt_size(tot), self.c["text"], midright=(r.right - int(28 * s), r.centery))
             else:
-                sub = "Calcul de la taille…"
+                sub = t('Calcul de la taille…')
             self.text(self.f_small, sub, self.c["dim"], topleft=(lx, r.top + int(50 * s)))
         self.screen.set_clip(None)
         if not games:
-            self.text(self.f_row, "Aucun jeu", self.c["dim"], topleft=(lst.left, lst.top))
+            self.text(self.f_row, t('Aucun jeu'), self.c["dim"], topleft=(lst.left, lst.top))
         if not (self.viewer_open or self.qam_open or self.confirm):
-            self.hints([("A", "Détails"), ("Y", "Jouer"), ("B", "Retour")])
+            self.hints([("A", t('Détails')), ("Y", t('Jouer')), ("B", t('Retour'))])

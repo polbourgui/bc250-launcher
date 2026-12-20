@@ -39,8 +39,11 @@ try:
     ok(not os.path.exists(H(".local/share/bc250-launcher")), "rien au nouvel emplacement avant le démarrage")
 
     m = new_menu(km)
-    ok(read(H(".config/bc250-launcher/config.json")) == read(H(".config/kyty-menu/config.json")), "config copiée")
+    new_conf = json.loads(read(H(".config/bc250-launcher/config.json")))
+    new_conf.pop("lang", None)
+    ok(new_conf == json.loads(read(H(".config/kyty-menu/config.json"))), "config copiée")
     ok(m.conf.get("sleep_min") == 10, "le menu utilise la config migrée")
+    ok(m.conf.get("lang") == "fr", "ancienne installation : langue fixée en français")
     ok("Test migré" in m.themes, "thème personnel migré")
     ok(os.path.exists(H(".cache/bc250-launcher/update.log")), "cache copié (journal des mises à jour)")
     ok(not os.path.exists(H(".cache/bc250-launcher/sizes.json.tmp")), "fichiers temporaires ignorés")

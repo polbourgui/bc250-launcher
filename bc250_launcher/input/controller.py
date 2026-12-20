@@ -5,6 +5,7 @@ import pygame
 from pygame._sdl2 import controller as sdlctl
 
 from ..modules.captures import take_capture
+from ..ui.glyphs import FAMILIES, detect_family
 from ..ui.constants import A, B, CREATE_MAX_S, DOWN, L1, LEFT, R1, RIGHT, START, UP, X, Y
 
 
@@ -13,9 +14,21 @@ class InputMixin:
     def add_controller(self, index):
         try:
             c = sdlctl.Controller(index)
-            self.controllers[c.as_joystick().get_instance_id()] = c
+            joy = c.as_joystick()
+            iid = joy.get_instance_id()
+            self.controllers[iid] = c
+            self.pad_families[iid] = detect_family(getattr(c, "name", "") or joy.get_name())
         except pygame.error:
             pass
+
+    def pad_family(self):
+        """Famille des glyphes : réglage « buttons », sinon la manette utilisée en dernier."""
+        f = self.conf.get("buttons", "auto")
+        if f in FAMILIES:
+            return f
+        if self.last_pad in self.pad_families:
+            return self.pad_families[self.last_pad]
+        return next(iter(self.pad_families.values()), "generic")
 
     PAD = {
         pygame.CONTROLLER_BUTTON_DPAD_LEFT: LEFT, pygame.CONTROLLER_BUTTON_DPAD_RIGHT: RIGHT,
@@ -57,8 +70,10 @@ class InputMixin:
             self.add_controller(ev.device_index)
         elif ev.type == pygame.CONTROLLERDEVICEREMOVED:
             self.controllers.pop(ev.instance_id, None)
+            self.pad_families.pop(ev.instance_id, None)
         elif ev.type == pygame.CONTROLLERBUTTONDOWN:
             self.note_input()
+            self.last_pad = getattr(ev, "instance_id", self.last_pad)
             self.held.add(ev.button)
             if ev.button == BACK:
                 self.create_at, self.create_combo = time.time(), GUIDE in self.held
