@@ -183,6 +183,7 @@ class KytySource(Source):
     default_dirs = DEFAULT_DIRS
     close_steam_first = True     # 16 Go partagés CPU/GPU : Steam fermé pendant un jeu PS5
     has_meta = True
+    gamescope_ok = True          # proposé, mais désactivé par défaut (Kyty sous gamescope : non testé)
 
     def scan(self, conf):
         return find_games(self.dirs(conf))

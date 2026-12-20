@@ -15,6 +15,7 @@ done
 echo "== logique";   python3 test_logic.py     2>&1 | grep -v ALSA
 echo "== migration"; python3 test_migration.py 2>&1 | grep -v ALSA
 echo "== sources";   python3 test_sources.py   2>&1 | grep -v ALSA
+echo "== gamescope"; python3 test_gamescope.py  2>&1 | grep -v ALSA
 echo "== langues";   python3 test_i18n.py      2>&1 | grep -v ALSA
 echo "== rendu";     python3 test_render.py    2>&1 | grep -v ALSA
 echo "== rendu en anglais"

@@ -8,6 +8,8 @@ from ...ui.fmt import fmt_ago, fmt_playtime, fmt_size
 from ...modules.save_info import save_info
 from ...system.storage import size_total
 from ...i18n import t
+from ...launch import gamescope
+from ...sources import source_of
 
 
 class GameMixin:
@@ -88,7 +90,7 @@ class GameMixin:
                 self.hints([("A", t('Jouer')), ("L1R1", t('Onglets')), ("B", t('Retour'))])
             elif tab == "Captures":
                 self.hints([("A", t('Voir')), ("X", t('Supprimer')), ("Y", t('Jouer')), ("B", t('Retour'))])
-            elif tab == "Émulateur":
+            elif tab in ("Émulateur", "Gamescope"):
                 self.hints([("+", t('Changer')), ("Y", t('Jouer')), ("B", t('Retour'))])
             else:
                 self.hints([("A", t('Activer')), ("Y", t('Jouer')), ("B", t('Retour'))])
@@ -120,8 +122,11 @@ class GameMixin:
                           [t('Lancé via Big Picture')]))
         else:
             active = [p.name for p in self.patches if p.on]
-            cards.append(("Kyty", g.title_id or "?",
-                          [t('{} patch(s) actif(s)', len(active)), g.path.replace(HOME, "~")]))
+            lines = [t('{} patch(s) actif(s)', len(active)), g.path.replace(HOME, "~")]
+            gs = gamescope.effective(self.conf, g)
+            if gs["enabled"]:
+                lines.insert(1, t("gamescope : {}", " · ".join(gamescope.summary(gs))))
+            cards.append(("Kyty", g.title_id or "?", lines))
         n = len(cards)
         gap = int(24 * s)
         cw = (area.width - gap * (n - 1)) // n
@@ -142,9 +147,14 @@ class GameMixin:
         g = self.game
         rows = self.game_rows()
         if not rows:
-            self.text(self.f_row, t('Identifiant du jeu inconnu : réglages indisponibles.') if not g.title_id
-                      else t('Aucun patch pour ce jeu (fichier .xml absent).'), self.c["dim"],
-                      topleft=(area.left, area.top + int(10 * s)))
+            tab = self.game_tabs()[self.gtab]
+            if tab == "Gamescope":
+                msg = t("gamescope n'est pas installé (paquet gamescope).")
+            elif not g.title_id:
+                msg = t('Identifiant du jeu inconnu : réglages indisponibles.')
+            else:
+                msg = t('Aucun patch pour ce jeu (fichier .xml absent).')
+            self.text(self.f_row, msg, self.c["dim"], topleft=(area.left, area.top + int(10 * s)))
             return
         rh = int(84 * s)
         visible = max(1, area.height // rh)
@@ -173,15 +183,26 @@ class GameMixin:
             r = cell(idx).move(0, -off)
             foc = focused and idx == self.gsel
             lx = r.left + int(28 * s)
-            if kind == "setting":
-                val = get_setting(g.title_id, data)
+            if kind in ("setting", "gs"):
+                if kind == "setting":
+                    val = get_setting(g.title_id, data)
+                    lit = bool(val)
+                else:
+                    val = gamescope.effective(self.conf, g)[data["key"]]
+                    lit = val != gamescope.DEFAULTS[data["key"]]
                 self.text(self.f_row, t(data["label"]), self.c["text"], topleft=(lx, r.top + int(8 * s)))
                 self.text(self.f_small, t(data["help"]), self.c["dim"], topleft=(lx, r.top + int(42 * s)))
-                vr = self.text(self.f_rowb, self.setting_label(data, val), self.c["accent"] if val else self.c["dim"],
+                vr = self.text(self.f_rowb, self.setting_label(data, val), self.c["accent"] if lit else self.c["dim"],
                                midright=(r.right - int(70 * s), r.centery))
                 if foc:
                     self.text(self.f_row, "‹", self.c["text"], midright=(vr.left - int(14 * s), r.centery))
                     self.text(self.f_row, "›", self.c["text"], midleft=(vr.right + int(14 * s), r.centery))
+            elif kind == "gs_all":
+                self.text(self.f_row, t("Appliquer à tous les jeux {}", source_of(g).platform), self.c["text"],
+                          topleft=(lx, r.top + int(8 * s)))
+                self.text(self.f_small, t("Un jeu réglé à part garde ses propres réglages"), self.c["dim"],
+                          topleft=(lx, r.top + int(42 * s)))
+                self.text(self.f_row, "›", self.c["dim"], midright=(r.right - int(28 * s), r.centery))
             else:
                 p = self.patches[data]
                 self.text(self.f_row, self.fit(self.f_row, p.name, r.width - int(200 * s)), self.c["text"],

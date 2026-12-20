@@ -1,0 +1,6 @@
+#!/bin/bash
+# faux gamescope : note ses options puis lance la commande après « -- »
+echo "gamescope $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
+while [ $# -gt 0 ] && [ "$1" != "--" ]; do shift; done
+shift
+exec "$@"

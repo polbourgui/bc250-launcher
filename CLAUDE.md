@@ -71,7 +71,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `model.py`, `sources/` | `Game` (`source`, `uid = "<source>:<id>"`) ; `sources/base.py` : interface `Source` (scan, lancement, suivi, arrêt) ; `sources/__init__.py` : liste `SOURCES`, `source_of(jeu)` ; `kyty.py` (PS5 .zar, réglages Kyty par jeu), `steam.py` (bibliothèque, raccourcis non-Steam) |
 | `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures` |
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
-| `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam) |
+| `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam), `gamescope` (options par jeu / source, `wrap()`) |
 | `input/controller.py` | manette / clavier, combos |
 | `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |
 | `i18n/` | `t()`, `N()`, `set_lang()`, `en.json` ; `keys.py` liste les textes marqués |

@@ -11,6 +11,7 @@ from ..sources import source_of
 from ..sources.kyty import emu_running, load_meta
 from ..sources.steam import handoff_in_use, steam_running, steam_running_appids
 from ..launch.runner import run_detached
+from . import gamescope
 from ..system.stats import game_key
 from ..i18n import t
 
@@ -83,7 +84,15 @@ class LaunchMixin:
         self.start_game(game)
 
     def start_game(self, game):
-        cmd = source_of(game).launch_cmd(game)
+        src = source_of(game)
+        cmd = src.launch_cmd(game)
+        if src.gamescope_ok:
+            opts = gamescope.effective(self.conf, game)
+            if opts["enabled"]:
+                if gamescope.available():
+                    cmd = gamescope.wrap(cmd, opts, *self.display.get_size())
+                else:
+                    self.flash(t("gamescope introuvable (paquet gamescope) : jeu lancé sans."), 6)
         if not run_detached(cmd):
             self.flash(t('Impossible de lancer {}.', cmd[0]))
             self.set_state("menu")

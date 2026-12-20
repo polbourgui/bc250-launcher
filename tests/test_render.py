@@ -55,6 +55,9 @@ try:
     k("r1"); shot("game_captures")
     k("r1"); shot("game_emulator")
     k("r1"); shot("game_patches")
+    m.conf["gamescope"] = {gta.uid: {"enabled": True, "res": "720", "filter": "fsr"}}
+    k("r1", "down", *["down"] * 2); shot("game_gamescope")
+    m.conf.pop("gamescope")
     k("b")
     m.ask("poweroff"); shot("confirm"); k("b")
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
