@@ -42,13 +42,18 @@ from .ui.screens.captures import CapturesMixin
 from .ui.screens.settings import SettingsMixin
 from .ui.screens.game import GameMixin
 from .ui.screens.dialogs import DialogsMixin
+from .ui.screens.bc250 import Bc250Mixin
+from .system.bc250 import Monitor as Bc250Monitor
 from .i18n import set_lang, t
 
 
-class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMixin, LaunchMixin, WidgetsMixin, FrameMixin, HomeMixin, LibraryMixin, CapturesMixin, SettingsMixin, GameMixin, DialogsMixin):
+class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMixin, LaunchMixin, WidgetsMixin, FrameMixin, HomeMixin, LibraryMixin, CapturesMixin, SettingsMixin, GameMixin, DialogsMixin, Bc250Mixin):
     def __init__(self):
         migrate.run()               # une fois : réglages et temps de jeu de kyty-menu (ancien nom)
         self.artwork = Artwork()
+        self.bc = Bc250Monitor()        # Centre BC-250 : capteurs, noyau, audio (lecture en arrière-plan)
+        self.bc.start()
+        self.bc_i, self.bc_warned = 0, False
         pygame.display.init()
         pygame.font.init()
         sdlctl.init()
@@ -253,6 +258,10 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             self.ip, self.ip_at = local_ip(), now
         self.stats.tick()
         self.poll_update()
+        self.bc.active = self.state == "menu" and self.page == "bc250" and not self.blanked
+        if not self.bc_warned and self.bc.data.get("warning"):   # une fois : mauvais noyau, paramètres ignorés
+            self.bc_warned = True
+            self.flash(t(self.bc.data["warning"]), 12)
         if self.state == "menu" and now >= self.upd_next and self.upd["status"] not in ("installing", "checking"):
             self.start_check(quiet=True)
         lim = 60 * self.conf.get("sleep_min", 5)

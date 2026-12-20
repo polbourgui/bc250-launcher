@@ -1,0 +1,3 @@
+{"default": 51, "sinks": [
+  {"id": 51, "name": "HD-Audio Generic Stéréo numérique (HDMI) [Philips FHDTV]", "volume": 0.71, "muted": false},
+  {"id": 63, "name": "DualSense Wireless Controller Stéréo analogique", "volume": 0.5, "muted": false}]}

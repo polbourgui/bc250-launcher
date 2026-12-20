@@ -30,6 +30,8 @@ class NavMixin:
         self.page = PAGES[self.side_i][0]
         if self.page == "captures":
             self.captures_all = list_captures()
+        elif self.page == "bc250":
+            self.bc.poke(slow=True)          # page ouverte : capteurs, journal, audio relus tout de suite
 
     def to_side(self):
         self.focus = "side"

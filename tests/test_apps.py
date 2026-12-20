@@ -37,15 +37,15 @@ try:
        ["app", "--x", "--name=Mon appli", "%done", "--icon", "ic"], "codes %f %U %c %% %i de la ligne Exec")
 
     # --- catalogue
-    ok(sorted(src.all) == ["com.obsproject.Studio.desktop", "firefox.desktop", "kodi.desktop",
+    ok(sorted(src.all) == ["com.obsproject.Studio.desktop", "firefox.desktop", "io.github.movacx.bc250-control-center.desktop", "kodi.desktop",
                            "org.gnome.Calculator.desktop", "org.kde.konsole.desktop"],
        "catalogue : terminal, NoDisplay, TryExec absent et Steam exclus ; exports Flatpak lus")
     ok(src.all["org.gnome.Calculator.desktop"][1]["Name"] == "Calculatrice", ".desktop de l'utilisateur prioritaire")
 
     # --- défauts
     apps = {g.appid: g for g in m.games if g.kind == "app"}
-    ok(sorted(apps) == ["com.obsproject.Studio.desktop", "firefox.desktop", "kodi.desktop"],
-       "rien de choisi : Firefox, Kodi, OBS installés proposés d'office")
+    ok(sorted(apps) == ["com.obsproject.Studio.desktop", "firefox.desktop", "io.github.movacx.bc250-control-center.desktop", "kodi.desktop"],
+       "rien de choisi : Firefox, Kodi, OBS, BC250 Control Center installés proposés d'office")
     fx, kodi, obs = apps["firefox.desktop"], apps["kodi.desktop"], apps["com.obsproject.Studio.desktop"]
     ok(fx.title == "Navigateur Firefox" and fx.uid == "apps:firefox.desktop", "nom localisé, uid apps:<id>")
     ok(fx.icon_path.endswith("256x256/apps/firefox.png"), "icône : la plus grande du thème hicolor")
@@ -62,21 +62,21 @@ try:
 
     # --- choix dans les Réglages
     row = next(r for r in m.settings_rows() if r[4] == "apps")
-    ok(row[3] == "3 choisie(s)", "réglage « Applis » : 3 choisies")
+    ok(row[3] == "4 choisie(s)", "réglage « Applis » : 4 choisies")
     m.do_system("apps")
     ok(m.apps_open and m.view_key()[7], "écran de choix des applis ouvert")
     names = [r[1] for r in m.apps_rows()]
-    ok(names == ["Calculatrice", "Kodi", "Konsole", "Navigateur Firefox", "OBS Studio"], "liste triée par nom")
+    ok(names == ["BC250 Control Center", "Calculatrice", "Kodi", "Konsole", "Navigateur Firefox", "OBS Studio"], "liste triée par nom")
     m.apps_i = names.index("Konsole")
     m.on_apps("a")
     m.apps_i = names.index("OBS Studio")
     m.on_apps("a")
     conf = json.load(open(os.path.join(home, ".config/bc250-launcher/config.json")))
-    ok(sorted(conf["apps"]) == ["firefox.desktop", "kodi.desktop", "org.kde.konsole.desktop"],
+    ok(sorted(conf["apps"]) == ["firefox.desktop", "io.github.movacx.bc250-control-center.desktop", "kodi.desktop", "org.kde.konsole.desktop"],
        "Konsole ajoutée, OBS retirée (config.json)")
     m.on_apps("b")
     ok(not m.apps_open and sorted(g.appid for g in m.games if g.kind == "app") ==
-       ["firefox.desktop", "kodi.desktop", "org.kde.konsole.desktop"], "retour : bibliothèque mise à jour")
+       ["firefox.desktop", "io.github.movacx.bc250-control-center.desktop", "kodi.desktop", "org.kde.konsole.desktop"], "retour : bibliothèque mise à jour")
 
     # --- lancement et suivi (Firefox rend la main tout de suite, son enfant garde la fenêtre)
     m.launch(fx)

@@ -1,0 +1,12 @@
+Linux version 7.3.9-2.523-cachyos-bc250 (linux-cachyos-bc250@cachyos) (clang version 23.1.7, LLD 23.1.7) #1 SMP PREEMPT_DYNAMIC Sat, 19 Dec 2026 14:12:59 +0000
+x86/amd: Previous system reset reason [0x40080400]: software wrote 0x6 to reset control register 0xCF9
+nct6687: active fan config=default (unlisted board), 8 fan channels, MSI fan brute force disabled, fan mask=0x1ff, temp mask=0x7f, board "AMD BC-250"
+Setting dangerous option sched_policy - tainting kernel
+amdgpu 0000:01:00.0: GFX1013/BC-250: PASID-only CPU type-0 invalidation
+WARNING: drivers/gpu/drm/amd/amdgpu/../display/dc/irq/irq_service.c:197 at dal_irq_service_ack+0xeb/0x100 [amdgpu], CPU#10: (udev-worker)/501
+amdgpu 0000:01:00.0: [drm] *ERROR* dal_irq_service_dummy_ack: called for non-implemented irq source, src_id=0, ext_id=0
+amdgpu 0000:01:00.0: [drm] *ERROR* Failed to clear hpd(rx) source=3 on init
+amdgpu 0000:01:00.0: Unsupported clock type
+[drm] Failed to add display topology, DTM TA is not initialized.
+amdgpu: Failed to create signal event notification slot
+amdgpu 0000:01:00.0: Unsupported clock type

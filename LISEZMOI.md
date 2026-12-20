@@ -213,6 +213,28 @@ réglage par défaut ; un jeu réglé à part garde le sien. Commande lancée :
 performances et de latence). Kyty a déjà ses propres réglages d'image (onglet Émulateur). Paquet : `gamescope`
 (et `mangohud` pour l'overlay). Si gamescope n'est pas installé, le jeu est lancé sans, avec un message.
 
+## Centre BC-250
+
+Entrée **BC-250** de la barre latérale. Le launcher **ne fait que lire** l'état de la carte : les réglages matériels
+(gouverneur GPU, ventilateurs, CU, VRAM…) se font dans **BC250 Control Center** (movacx, paquet AUR
+`bc250-control-center-git`), qu'on ouvre d'ici (et qui est aussi une tuile de la bibliothèque).
+
+- **Températures** : CPU (`k10temp`), VRM GPU et CPU (`bc250_vrm`), SSD, ventilateur (`nct6686`). Les capteurs `amdgpu`
+  de la BC-250 renvoient des valeurs fausses (0 °C, 1200 W) : ils sont ignorés.
+- **Consommation** : puissance GPU et CPU, entrée 12 V (`bc250_vrm`), charge GPU, VRAM utilisée.
+- **Système** : noyau, gouverneur GPU, `kyty-lodhw`, `bc250-ksoftirqd-rt`, télémétrie du control center, versions de
+  Kyty, Mesa, du control center et du gouverneur.
+- **Stabilité** : défauts de page GPU, délais dépassés et réinitialisations GPU depuis le démarrage (journal du noyau).
+- **Audio** : sortie (TV, DualSense…) et volume avec ‹ ›, valider coupe le son (`wpctl`, PipeWire).
+- **Éteindre l'écran** (`wlopm`) ; une touche de la manette le rallume.
+
+**Alerte noyau** : si le noyau `linux-cachyos-bc250` est installé mais n'a pas démarré, ou si le noyau refuse les
+paramètres `amdgpu.bc250_*`, un message s'affiche au démarrage et une pastille orange marque l'entrée BC-250. Après
+une mise à jour des noyaux, GRUB peut repartir sur le noyau générique : voir `docs/CONTEXTE.md`.
+
+La session lance un agent polkit (`polkit-kde-agent`) : le control center peut demander le mot de passe pour ses
+réglages.
+
 ## Thèmes et personnalisation
 
 Comme CSS Loader sur le Steam Deck : un **thème** de couleurs plus des **retouches** empilables, dans
