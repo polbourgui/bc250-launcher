@@ -373,5 +373,8 @@
  "Kyty {}": "Kyty {}",
  "Journal": "Log",
  "Dernière partie : {}": "Last session: {}",
- "Aucune partie notée : chaque fin de partie lancée d'ici s'inscrit ici.": "No session logged yet: every game started from here is logged when it ends."
+ "Aucune partie notée : chaque fin de partie lancée d'ici s'inscrit ici.": "No session logged yet: every game started from here is logged when it ends.",
+ "wtype manquant : installe le paquet wtype pour taper.": "wtype missing: install the wtype package to type.",
+ "{} taper · {} effacer · {} espace · {} majuscule · {} symboles · {} Entrée · {} fermer": "{} type · {} delete · {} space · {} shift · {} symbols · {} Enter · {} close",
+ "espace": "space"
 }

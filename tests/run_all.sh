@@ -20,6 +20,7 @@ echo "== heroic";    python3 test_heroic.py    2>&1 | grep -v ALSA
 echo "== émulateurs"; python3 test_emulators.py 2>&1 | grep -v ALSA
 echo "== applis";    python3 test_apps.py      2>&1 | grep -v ALSA
 echo "== jaquettes"; python3 test_artwork.py   2>&1 | grep -v "ALSA\|pygame \|pygame.org"
+echo "== clavier virtuel"; python3 test_osk.py 2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== stabilité"; python3 test_stability.py 2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== centre BC-250"; python3 test_bc250.py 2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== personnalisation"; python3 test_look.py 2>&1 | grep -v ALSA

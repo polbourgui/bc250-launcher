@@ -80,6 +80,7 @@ launcher est gardé). Retirer le paquet : `sudo pacman -R bc250-launcher-git`.
 | Accès rapide | Options | Tab |
 | Capture d'écran en jeu PS5 | Create (appui court) | — |
 | Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
+| Clavier virtuel (dans une appli) | PS + Triangle | — |
 
 **Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`, `heroic:<appName>`, `emu.<plateforme>:<identifiant ou nom du fichier>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
 
@@ -189,6 +190,11 @@ liste toutes les applis installées (paquets et Flatpak) : A affiche ou masque c
 - Plein écran : règles de fenêtre de labwc (`rc.xml`) : VacuumTube en plein écran, Firefox et OBS agrandis. Kodi se
   met lui-même en plein écran.
 - Une appli déjà ouverte ailleurs qui rend la main aussitôt : retour au menu après 3 s, avec un message.
+- **Clavier virtuel** : **PS + Triangle** (Guide + Y) pendant une appli l'ouvre en bas de l'écran, par-dessus l'appli ;
+  le même raccourci le ferme, et il se ferme avec l'appli. Croix / stick pour choisir une touche, Croix (A) tape,
+  Carré (X) efface, Triangle (Y) espace, L1 majuscule (une lettre), R1 symboles et accents, Options Entrée, Rond (B)
+  ferme. AZERTY en français, QWERTY en anglais. Les touches sont envoyées à l'appli par `wtype` (paquet `wtype`,
+  installé par `install.sh`) ; le clavier ne prend pas le focus (fenêtre XWayland override-redirect).
 
 ## Jaquettes (SteamGridDB)
 
