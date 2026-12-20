@@ -7,9 +7,9 @@ for agent in /usr/lib/polkit-kde-authentication-agent-1 /usr/lib/polkit-gnome/po
   if [ -x "$agent" ]; then "$agent" >/dev/null 2>&1 & break; fi
 done
 (
-  # Relance le launcher s'il plante ; un arrêt normal (code 0) ne le relance pas.
+  # Relance le launcher s'il plante (trouvé dans le PATH : install.sh ou paquet) ; un arrêt normal (code 0) ne le relance pas.
   while :; do
-    /usr/local/bin/bc250-launcher && break
+    bc250-launcher && break
     sleep 2
   done
 ) >>"$HOME/.cache/bc250-launcher/launcher.log" 2>&1 &

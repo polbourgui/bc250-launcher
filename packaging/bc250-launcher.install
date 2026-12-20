@@ -1,0 +1,22 @@
+post_install() {
+    cat <<'MSG'
+==> BC-250 Launcher is installed.
+    Log out and pick the "BC-250 Launcher" session in your display manager.
+    Its default configuration is copied to ~/.config/bc250-launcher at first login.
+
+    Optional: updates from the controller (Settings > Updates) need one sudo rule,
+    for your user and this exact command only:
+      echo "$USER ALL=(root) NOPASSWD: /usr/bin/bc250-update" | sudo tee /etc/sudoers.d/bc250-update
+      sudo chmod 440 /etc/sudoers.d/bc250-update; sudo visudo -c
+    (example: /usr/share/bc250-launcher/sudoers.example)
+MSG
+}
+
+post_upgrade() {
+    cat <<'MSG'
+==> BC-250 Launcher updated. It picks up the new version at its next start
+    (or now, from a terminal of the session: pkill -HUP -f 'bin/bc250-launcher$').
+    Default labwc files in /usr/share/bc250-launcher may have changed; your copies in
+    ~/.config/bc250-launcher/labwc are never overwritten.
+MSG
+}

@@ -27,11 +27,13 @@ def backup(path):
 
 
 RUN = b"/usr/bin/kytyps5-run"
-HANDOFF = b"/usr/local/bin/bc250-handoff"
+# bc250-handoff : /usr/local/bin (install.sh) ou /usr/bin (paquet pacman)
+HANDOFFS = [b"/usr/local/bin/bc250-handoff", b"/usr/bin/bc250-handoff"]
+HANDOFF = next((h for h in HANDOFFS if os.path.exists(h)), HANDOFFS[0])
 OLD_HANDOFF = b"/usr/local/bin/kyty-handoff"
 undo = "--undo" in sys.argv
 # (ancien, nouveau) dans l'ordre où les remplacer
-pairs = [(HANDOFF, RUN), (OLD_HANDOFF, RUN)] if undo else [(RUN, HANDOFF)]
+pairs = [(h, RUN) for h in HANDOFFS + [OLD_HANDOFF]] if undo else [(RUN, HANDOFF)]
 
 if subprocess.run(["pgrep", "-x", "steam"], stdout=subprocess.DEVNULL).returncode == 0:
     sys.exit("Steam est ouvert : ferme-le d'abord (steam -shutdown), puis relance cette commande.")

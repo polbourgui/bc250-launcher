@@ -11,7 +11,9 @@ from ..i18n import t
 # --------------------------------------------------------------- mises à jour (KytyPS5 et MastaG)
 # KytyPS5 Native vient du dépôt pacman bc250-emulators, le noyau/Mesa/Proton de bc250-cachyos (MastaG).
 UPDATE_REPOS = ("bc250-emulators", "bc250-cachyos")
-UPDATE_CMD = "/usr/local/bin/bc250-update"       # pacman -Syu, autorisé sans mot de passe par install.sh
+# pacman -Syu, autorisé sans mot de passe par une règle sudo (install.sh : /usr/local/bin, paquet : /usr/bin)
+UPDATE_CMD = next((p for p in ("/usr/local/bin/bc250-update", "/usr/bin/bc250-update") if os.path.exists(p)),
+                  "/usr/local/bin/bc250-update")
 UPDATE_LOG = os.path.join(CACHE, "update.log")
 UPDATE_EVERY_S = 6 * 3600
 

@@ -4,7 +4,7 @@ set -eo pipefail
 cd "$(dirname "$0")"
 python3 -m compileall -q ../bc250_launcher
 # syntaxe des scripts (sans écrire de __pycache__ dans scripts/)
-for s in ../scripts/* ../install.sh ../uninstall.sh ../labwc/autostart; do
+for s in ../scripts/* ../install.sh ../uninstall.sh ../labwc/autostart ../packaging/PKGBUILD; do
     [ -f "$s" ] || continue
     first=$(head -1 "$s")
     case "$first" in
@@ -22,6 +22,7 @@ echo "== applis";    python3 test_apps.py      2>&1 | grep -v ALSA
 echo "== jaquettes"; python3 test_artwork.py   2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== centre BC-250"; python3 test_bc250.py 2>&1 | grep -v "ALSA\|pygame \|pygame.org"
 echo "== personnalisation"; python3 test_look.py 2>&1 | grep -v ALSA
+echo "== paquet";     bash test_package.sh
 echo "== langues";   python3 test_i18n.py      2>&1 | grep -v ALSA
 echo "== rendu";     python3 test_render.py    2>&1 | grep -v ALSA
 echo "== rendu en anglais"

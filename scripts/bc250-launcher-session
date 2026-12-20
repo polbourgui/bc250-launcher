@@ -1,3 +1,19 @@
 #!/bin/sh
 # Session « BC-250 Launcher » : labwc avec sa propre configuration, qui lance bc250-launcher.
-exec labwc -C "$HOME/.config/bc250-launcher/labwc"
+# Installé par le paquet pacman, ce script met en place la configuration par défaut au premier lancement
+# (copiée depuis /usr/share/bc250-launcher, jamais par-dessus des fichiers existants). Avec install.sh,
+# la configuration est déjà copiée et le dossier share n'existe pas : rien à faire.
+conf="$HOME/.config/bc250-launcher"
+share="$(dirname "$(readlink -f "$0")")/../share/bc250-launcher"
+if [ -d "$share/labwc" ]; then
+    mkdir -p "$conf/labwc" "$conf/themes" "$conf/snippets" "$HOME/.config/xdg-desktop-portal"
+    for f in rc.xml environment autostart; do
+        [ -e "$conf/labwc/$f" ] || cp "$share/labwc/$f" "$conf/labwc/$f"
+    done
+    chmod +x "$conf/labwc/autostart"
+    [ -e "$HOME/.config/xdg-desktop-portal/labwc-portals.conf" ] \
+        || cp "$share/portal/labwc-portals.conf" "$HOME/.config/xdg-desktop-portal/"
+    cp -n "$share"/themes/*.json "$conf/themes/" 2>/dev/null
+    cp -n "$share"/snippets/*.json "$conf/snippets/" 2>/dev/null
+fi
+exec labwc -C "$conf/labwc"
