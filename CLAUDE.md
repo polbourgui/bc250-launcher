@@ -57,7 +57,7 @@ python3 tests/record_demo.py  # vidéo des animations dans tests/out/ (ffmpeg)
 
 - Après tout changement visuel : **regarde** les PNG de `tests/out/` (lis les images), pas seulement le code.
 - Les tests ne touchent ni au vrai HOME ni à Steam : `tests/harness.py` copie `tests/fixtures/home` dans un dossier
-  temporaire et met de faux `steam`, `kytyps5-run`, `grim`, `kyty_emulator`, `gamescope`, `heroic` en tête du PATH
+  temporaire et met de faux `steam`, `kytyps5-run`, `grim`, `kyty_emulator`, `gamescope`, `heroic` et des émulateurs (copies de `fakebin/fake-emu`) en tête du PATH
   (`@HOME@` dans les `.json` de `fixtures/home/.config` est remplacé par le HOME temporaire).
 - Sur la BC-250, valide ensuite pour de vrai (menu relancé, manette) et dis à Paul ce qui reste à vérifier à l'écran.
 
@@ -69,7 +69,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | Où | Quoi |
 | --- | --- |
 | `paths.py`, `config.py`, `migrate.py` | chemins XDG, config du launcher, `atomic_write`, migration depuis kyty-menu |
-| `model.py`, `sources/` | `Game` (`source`, `uid = "<source>:<id>"`) ; `sources/base.py` : interface `Source` (scan, lancement, suivi, arrêt) ; `sources/__init__.py` : liste `SOURCES`, `source_of(jeu)` ; `kyty.py` (PS5 .zar, réglages Kyty par jeu), `steam.py` (bibliothèque, raccourcis non-Steam), `heroic.py` (Epic/GOG/Amazon via Heroic, natif ou Flatpak) |
+| `model.py`, `sources/` | `Game` (`source`, `uid = "<source>:<id>"`) ; `sources/base.py` : interface `Source` (scan, lancement, suivi, arrêt) ; `sources/__init__.py` : liste `SOURCES`, `source_of(jeu)` ; `kyty.py` (PS5 .zar, réglages Kyty par jeu), `steam.py` (bibliothèque, raccourcis non-Steam), `heroic.py` (Epic/GOG/Amazon via Heroic, natif ou Flatpak), `emulators/` (une source par plateforme : `catalog.py` = émulateurs et plateformes, `emulator.py`, `sfo.py`) |
 | `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures` |
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam), `gamescope` (options par jeu / source, `wrap()`) |
@@ -78,7 +78,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `i18n/` | `t()`, `N()`, `set_lang()`, `en.json` ; `keys.py` liste les textes marqués |
 | `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs` |
 
-Une nouvelle source (Heroic, émulateur…) = une sous-classe de `Source` ajoutée à `SOURCES` ; le lancement, le suivi, le
+Une nouvelle source = une sous-classe de `Source` ajoutée à `SOURCES` (un nouvel émulateur ou une nouvelle plateforme : une entrée dans `sources/emulators/catalog.py`) ; le lancement, le suivi, le
 temps de jeu et les filtres de la bibliothèque passent par elle (`launch/session.py`, `app.py`). Le temps de jeu est
 indexé par `game.uid`.
 

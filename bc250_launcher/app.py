@@ -13,7 +13,7 @@ from pygame._sdl2 import controller as sdlctl
 from .paths import CONF, HOME, QUIT_HOLD_S, REQUEST, RUNTIME
 from .ui.theme import THEME_KEYS, hex_rgb, load_themes
 from .config import load_menu_conf, save_menu_conf
-from .sources import scan_all, source_of
+from .sources import SOURCES, scan_all, source_of
 from .sources.kyty import kyty_version
 from .sources.steam import steam_running, steam_tile
 from .system.net import local_ip
@@ -22,7 +22,7 @@ from .modules.save_info import SAVE_ROOT, save_strings
 from .modules.captures import list_captures
 from .system.storage import measure_sizes
 from .system.display import has_wlopm
-from .ui.constants import LIB_FILTERS
+from .ui.constants import LIB_ALL, LIB_CORE
 from . import migrate
 
 from .ui.anim import AnimMixin
@@ -181,21 +181,31 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             self.disk_free = self.disk_short = "?"
             self.du = None
 
+    def lib_filters(self):
+        """Filtres de la bibliothèque : Tous, PS5, Steam, puis chaque autre source qui a des jeux (ordre de SOURCES)."""
+        present = {g.source for g in self.games}
+        return [LIB_ALL] + [(s.id, s.filter_label or s.platform) for s in SOURCES
+                            if s.id in LIB_CORE or s.id in present]
+
+    def lib_filter_id(self):
+        fl = self.lib_filters()
+        self.lib_filter = min(self.lib_filter, len(fl) - 1)
+        return fl[self.lib_filter][0]
+
     def games_by_source(self):
         """[(libellé du filtre, nombre de jeux)] pour le panneau d'informations."""
-        names = dict(LIB_FILTERS)
         out = []
-        for sid, label in LIB_FILTERS[1:]:
+        for sid, label in self.lib_filters()[1:]:
             n = sum(g.source == sid for g in self.games)
             if n:
-                out.append((names[sid], n))
+                out.append((label, n))
         return out
 
     def recent_games(self):
         return sorted(self.games, key=lambda g: (-self.stats.get(game_key(g))["last"], g.title.lower()))
 
     def library_games(self):
-        f = LIB_FILTERS[self.lib_filter][0]
+        f = self.lib_filter_id()
         games = [g for g in self.games if f == "all" or g.source == f]
         games.sort(key=lambda g: g.title.lower())
         if f in ("all", "steam") and self.steam_ui:

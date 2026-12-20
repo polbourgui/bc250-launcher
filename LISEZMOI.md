@@ -2,7 +2,7 @@
 
 (Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam et les jeux Epic / GOG installés avec Heroic. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam, les jeux Epic / GOG installés avec Heroic et les jeux des émulateurs (PS4, PS3, PS2, PS1, PSP, GameCube, Wii, Wii U, Switch, Switch 2). Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
@@ -34,9 +34,9 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 **Barre latérale** : Accueil, Bibliothèque, Captures, Réglages (gauche depuis le bord du contenu).
 
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
-- **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam / Epic / GOG (L1 / R1), tuile Steam (Big Picture).
+- **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam, puis Epic / GOG et chaque plateforme émulée qui a des jeux (L1 / R1 ; la rangée défile s'il y en a beaucoup), tuile Steam (Big Picture).
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
-- **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, bureau, redémarrer, éteindre, informations.
+- **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, émulateur à utiliser (plateformes qui en ont plusieurs d'installés), bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
 - **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
 - **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
@@ -53,7 +53,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 | Capture d'écran en jeu PS5 | Create (appui court) | — |
 | Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
 
-**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`, `heroic:<appName>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
+**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`, `heroic:<appName>`, `emu.<plateforme>:<identifiant ou nom du fichier>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
 
 **Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `bc250-launcher --save-info PPSA38500`.
 
@@ -119,6 +119,36 @@ ajouté à la main dans Heroic) et leurs images déjà téléchargées par Heroi
 - Un jeu installé ou désinstallé dans Heroic apparaît ou disparaît après « Actualiser ».
 - Les jeux Heroic ne passent pas par gamescope depuis ce menu (Heroic a son propre réglage gamescope par jeu).
 
+## Émulateurs
+
+Range tes jeux dans `~/Games/<Plateforme>` (sous-dossiers acceptés) : ils apparaissent dans la bibliothèque avec une
+pastille de plateforme. Les jeux sont listés même si l'émulateur manque : « Jouer » dit alors quel paquet installer.
+Le launcher n'installe aucun émulateur et ne fournit ni BIOS, ni clés, ni firmware : règle chaque émulateur une fois
+depuis le Bureau KDE.
+
+| Plateforme | Dossier | Fichiers | Émulateur (ordre de préférence) | Commande |
+| --- | --- | --- | --- | --- |
+| PS4 | `~/Games/PS4` | dossiers de jeu (`eboot.bin`, `sce_sys/param.sfo`) | shadPS4 | `shadps4 -f true -g <eboot.bin>` |
+| PS3 | `~/Games/PS3` + jeux installés dans RPCS3 (`~/.config/rpcs3/dev_hdd0/game`) | dossiers `PS3_GAME`, `.iso` | RPCS3 | `rpcs3 --no-gui --fullscreen <EBOOT.BIN>` |
+| PS2 | `~/Games/PS2` | `.iso .chd .cso .zso .gz` | PCSX2 | `pcsx2-qt -batch -nogui -fullscreen -- <jeu>` |
+| PS1 | `~/Games/PS1` | `.chd .cue .pbp .m3u .ecm` (les disques d'un `.m3u` ne sont pas listés en double) | DuckStation | `duckstation-qt -batch -nogui -fullscreen -- <jeu>` |
+| PSP | `~/Games/PSP` | `.iso .cso .chd .pbp` | PPSSPP | `PPSSPPSDL --fullscreen <jeu>` |
+| GameCube / Wii | `~/Games/GameCube`, `~/Games/Wii` | `.rvz .iso .gcz .ciso .wbfs .wad` | Dolphin | `dolphin-emu -b -C Dolphin.Display.Fullscreen=True -e <jeu>` |
+| Wii U | `~/Games/WiiU` | `.wua .wux .wud .rpx` | Cemu | `cemu -f -g <jeu>` |
+| Switch | `~/Games/Switch` | `.nsp .xci` | Eden, Ryujinx | `eden -f -g <jeu>`, `ryujinx --fullscreen <jeu>` |
+| Switch 2 | `~/Games/Switch2` (comme `lichii-steam-sync`) | `.nup .nx .xci .nsp` | Lichii BC-250, Lichii (dépôt de MastaG) | `lichii-bc250 -f -g <jeu>` |
+
+- Chaque émulateur est cherché en paquet, puis en Flatpak (`flatpak run <id>`).
+- Plusieurs émulateurs installés pour une plateforme (Switch 2 : `lichii-bc250` et `lichii`) : Réglages > Émulateur
+  Switch 2. Les jeux Switch 2 reçoivent les mêmes variables que les raccourcis de `lichii-steam-sync`
+  (`DISABLE_BGFX=1`…, repli mesh pour `lichii`, 30 i/s pour Ocarina of Time).
+- Titres : lus dans `param.sfo` / `PARAM.SFO` (PS4, PS3, avec leurs images), sinon nom du fichier sans `(Europe)`,
+  `[identifiant]`… Les jaquettes des autres plateformes viendront de SteamGridDB (étape 9).
+- Suivi : le jeu est « en cours » tant qu'un processus a le fichier du jeu dans sa ligne de commande ; PS + Select
+  2 s ferme l'émulateur. Pense à régler l'émulateur pour qu'il quitte à la fin du jeu.
+- Dossiers modifiables dans `~/.config/bc250-launcher/config.json` : `"dirs": {"emu.ps2": ["~/Games/PS2", "/mnt/jeux/ps2"]}`.
+- gamescope : proposé dans la page du jeu (désactivé par défaut), comme pour les jeux PS5.
+
 ## Dossiers des jeux PS5
 
 Par défaut `~/Games/PS5` (convention des paquets MastaG) et `~/Jeux/PS5`. Pour en choisir d'autres, dans `~/.config/bc250-launcher/config.json` :
@@ -139,7 +169,7 @@ Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les
 
 ## gamescope (option par jeu)
 
-Page du jeu > onglet **Gamescope** (jeux PS5 pour l'instant ; pas les jeux Steam, que Steam lance lui-même) :
+Page du jeu > onglet **Gamescope** (jeux PS5 et émulateurs ; pas les jeux Steam ni Heroic, qui lancent leurs jeux eux-mêmes) :
 activé ou non, résolution de rendu (native, 720p, 900p, 1080p, agrandie à la taille de l'écran), mise à l'échelle
 (FSR, NIS, entier), limite d'images (30, 40, 60), overlay MangoHud. « Appliquer à tous les jeux PS5 » en fait le
 réglage par défaut ; un jeu réglé à part garde le sien. Commande lancée :

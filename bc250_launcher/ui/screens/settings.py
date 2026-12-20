@@ -83,17 +83,29 @@ class SettingsMixin:
         self.draw_rows(rows, list_area, self.set_i, self.focus == "content" and not self.any_overlay(),
                        key="set")
         # panneau d'informations
-        info = pygame.Rect(list_area.right + int(40 * s), area.top, area.right - list_area.right - int(40 * s),
-                           int(490 * s))
+        info_w = area.right - list_area.right - int(40 * s)
+        maxw = info_w - int(56 * s)
+        games = [f"{n} {name}" for name, n in self.games_by_source()] or ["0"]
+        glines = [""]
+        for k, item in enumerate(games):          # liste des jeux par source, sur plusieurs lignes si besoin
+            cand = item if not glines[-1] else glines[-1] + ", " + item
+            if glines[-1] and self.f_small.size(cand + ",")[0] > maxw:
+                glines[-1] += ","
+                glines.append(item)
+            else:
+                glines[-1] = cand
+        glines = glines[:4]
+        lh = int(26 * s)
+        info = pygame.Rect(list_area.right + int(40 * s), area.top, info_w, int(490 * s) + lh * (len(glines) - 1))
         self.rr(self.c["panel"], info, 14, alpha=220)
         x, y = info.left + int(28 * s), info.top + int(26 * s)
         for label, value in ((t('Adresse SSH'), self.ip), (t('Disque'), self.disk_free),
                              ("KytyPS5-Native", short_ver(self.kyty_ver)), (t('Noyau'), self.kernel),
-                             (t("Captures"), CAPTURES.replace(HOME, "~")),
-                             (t('Jeux'), ", ".join(f"{n} {name}" for name, n in self.games_by_source()) or "0")):
+                             (t("Captures"), CAPTURES.replace(HOME, "~")), (t('Jeux'), glines)):
             self.section(label, x, y)
-            self.text(self.f_small, self.fit(self.f_small, value, info.width - int(56 * s)), self.c["text"],
-                      topleft=(x, y + int(26 * s)))
+            for k, line in enumerate(value if isinstance(value, list) else [value]):
+                self.text(self.f_small, self.fit(self.f_small, line, maxw), self.c["text"],
+                          topleft=(x, y + int(26 * s) + k * lh))
             y += int(76 * s)
 
     # -- panneau d'accès rapide (à droite, façon Decky)

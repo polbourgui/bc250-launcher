@@ -1,0 +1,5 @@
+#!/bin/bash
+# Faux émulateur (copié sous le nom de chaque émulateur par le harnais) : note la commande reçue, puis « joue »
+# BC250_FAKE_GAME_S secondes (3 par défaut). La ligne de commande garde le fichier du jeu, comme un vrai émulateur.
+echo "${0##*/} $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
+sleep "${BC250_FAKE_GAME_S:-3}"

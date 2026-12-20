@@ -20,7 +20,8 @@ def shorten(p):
 class Source:
     id = ""                     # "kyty", "steam"…
     name = ""                   # nom affiché
-    platform = ""               # "PS5", "PC"… (filtres, étiquettes)
+    platform = ""               # "PS5", "PC"… (étiquettes)
+    filter_label = ""           # nom du filtre de la bibliothèque (par défaut : platform)
     default_dirs = ()           # dossiers de jeux par défaut (configurables : conf["dirs"][id])
     start_timeout = START_TIMEOUT_S
     close_steam_first = False   # Steam doit être fermé avant le lancement (mémoire de la BC-250)
@@ -44,8 +45,12 @@ class Source:
     def load_meta(self, game):
         """Métadonnées lentes (nom, images) ; lancé dans un fil après `scan`."""
 
-    def launch_cmd(self, game):
+    def launch_cmd(self, game, conf=None):
+        """Commande à lancer, ou None si impossible (missing_hint() dit pourquoi)."""
         raise NotImplementedError
+
+    def missing_hint(self):
+        return ""
 
     def is_running(self, game):
         return False

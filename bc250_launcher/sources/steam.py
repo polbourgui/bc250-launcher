@@ -204,6 +204,7 @@ def rungameid(game):
 class SteamSource(Source):
     """Bibliothèque Steam (jeux installés, raccourcis non-Steam en option), lancée dans Big Picture."""
     id, name, platform = "steam", "Steam", "PC"
+    filter_label = "Steam"
     start_timeout = STEAM_START_TIMEOUT_S
 
     def available(self):
@@ -224,7 +225,7 @@ class SteamSource(Source):
     def label(self, game):
         return "Steam"
 
-    def launch_cmd(self, game):
+    def launch_cmd(self, game, conf=None):
         cmd = ["steam", "-gamepadui"]
         if game.kind == "steam":
             cmd.append(f"steam://rungameid/{rungameid(game)}")

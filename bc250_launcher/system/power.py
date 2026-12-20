@@ -10,6 +10,7 @@ from ..modules.captures import list_captures
 from ..ui.constants import SLEEP_CHOICES, LANG_CHOICES, OVERSCAN_CHOICES
 from ..i18n import set_lang, t
 from ..ui.glyphs import FAMILIES
+from ..sources import BY_ID
 
 
 
@@ -100,6 +101,14 @@ class SystemMixin:
             self.apply_theme()
             self.conf["theme"] = self.theme_name
             save_menu_conf(self.conf)
+            return
+        if action.startswith("emu."):
+            src = BY_ID[action]
+            keys = [e.key for e in src.installed()]
+            cur = src.chosen(self.conf)
+            if keys:
+                self.conf.setdefault("emulators", {})[src.plat.id] = cycle(keys, cur.key if cur else "", step)
+                save_menu_conf(self.conf)
             return
         if action == "lang":
             cur = self.conf.get("lang", "auto")

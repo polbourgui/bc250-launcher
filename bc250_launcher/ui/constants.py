@@ -9,7 +9,8 @@ A, B, X, Y, L1, R1, START = "a", "b", "x", "y", "l1", "r1", "start"
 
 PAGES = [("home", N("Accueil"), "⌂"), ("library", N("Bibliothèque"), "▦"),
          ("captures", N("Captures"), "◉"), ("settings", N("Réglages"), "⚙")]
-LIB_FILTERS = [("all", N("Tous")), ("kyty", "PS5"), ("steam", "Steam"), ("heroic", "Epic / GOG")]   # identifiants de source
+LIB_ALL = ("all", N("Tous"))       # premier filtre de la bibliothèque ; les autres : une source chacun (app.lib_filters)
+LIB_CORE = ("kyty", "steam")       # filtres toujours affichés, même sans jeu
 CONFIRM_LABELS = {"desktop": N("Passer au bureau KDE"), "reboot": N("Redémarrer"), "poweroff": N("Éteindre"),
                   "delete": N("Supprimer cette capture"), "update": N("Installer les mises à jour")}
 SLEEP_CHOICES = [0, 2, 5, 10, 15, 30]   # minutes, 0 = jamais

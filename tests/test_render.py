@@ -45,6 +45,7 @@ try:
     k("up", "left", "down"); shot("library")
     k("right", "r1"); shot("library_ps5")
     k("r1", "r1"); shot("library_heroic"); k("l1", "l1", "l1")
+    k("l1"); shot("library_switch2"); k("l1", "l1", "l1"); shot("library_ps2"); k("r1", "r1", "r1", "r1")
     k("left", "down"); shot("captures")
     k("right", "a"); shot("viewer"); k("b")
     k("left", "down"); shot("settings")
@@ -61,6 +62,8 @@ try:
     m.conf.pop("gamescope")
     k("b")
     m.open_game(next(g for g in m.games if g.appid == "Fortress")); shot("game_heroic"); k("b")
+    m.open_game(next(g for g in m.games if g.title == "Sky Ruins")); shot("game_emu"); k("b")
+    m.open_game(next(g for g in m.games if g.title == "Kart Party")); shot("game_emu_missing"); k("b")
     m.ask("poweroff"); shot("confirm"); k("b")
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
              "mastag": [("kytyps5-native-git", "20261218.r5691.g25e839f-173", "20261219.r5702.g8a1c3d0-174")]}

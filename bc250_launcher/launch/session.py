@@ -85,7 +85,11 @@ class LaunchMixin:
 
     def start_game(self, game):
         src = source_of(game)
-        cmd = src.launch_cmd(game)
+        cmd = src.launch_cmd(game, self.conf)
+        if cmd is None:
+            self.flash(src.missing_hint() or t('Source de ce jeu indisponible.'), 10)
+            self.set_state("menu")
+            return
         if src.gamescope_ok:
             opts = gamescope.effective(self.conf, game)
             if opts["enabled"]:

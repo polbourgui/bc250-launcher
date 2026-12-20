@@ -15,12 +15,13 @@ class Game:
         self.title_id = ""
         self.icon_path = None
         self.hero_path = None
-        self.kind = "ps5"        # ps5 | steam | steamui : affichage et cas particuliers de l'interface
+        self.kind = "ps5"        # ps5 | steam | steamui | heroic | emu : affichage et cas particuliers de l'interface
         self.appid = ""
         self.sizes = None        # {"jeu", "sauvegardes", "captures"} en octets, calculé en arrière-plan
         self.disk_hint = 0       # Steam : SizeOnDisk du manifeste
         self.shortcut = False    # Steam : raccourci non-Steam
         self.store = ""          # Heroic : legendary | gog | nile | sideload
+        self.rom = ""            # émulateurs : fichier passé à l'émulateur (ROM, ISO, eboot.bin…)
 
     @property
     def uid(self):
