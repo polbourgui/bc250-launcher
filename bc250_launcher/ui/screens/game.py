@@ -1,10 +1,13 @@
 """Page d'un jeu."""
+import time
+
 import pygame
 
 from ...paths import HOME
 from ...sources.kyty import get_setting
 from ...system.stats import game_key
-from ...ui.fmt import fmt_ago, fmt_playtime, fmt_size
+from ...ui.fmt import (STATUS_LABELS, fmt_ago, fmt_playtime, fmt_session_cause, fmt_session_context,
+                       fmt_size)
 from ...modules.save_info import save_info
 from ...system.storage import size_total
 from ...i18n import t
@@ -92,6 +95,8 @@ class GameMixin:
                 self.hints([("A", t('Jouer')), ("L1R1", t('Onglets')), ("B", t('Retour'))])
             elif tab == "Captures":
                 self.hints([("A", t('Voir')), ("X", t('Supprimer')), ("Y", t('Jouer')), ("B", t('Retour'))])
+            elif tab == "Journal":
+                self.hints([("Y", t('Jouer')), ("B", t('Retour'))])
             elif tab in ("Émulateur", "Gamescope"):
                 self.hints([("+", t('Changer')), ("Y", t('Jouer')), ("B", t('Retour'))])
             else:
@@ -111,7 +116,8 @@ class GameMixin:
         avg = st["total"] / st["sessions"] if st["sessions"] else 0
         cards.append((t('Temps de jeu'), fmt_playtime(st["total"]) if st["total"] else "—",
                       [t('{} session(s)', st['sessions']) + (t(', {} en moyenne', fmt_playtime(avg)) if avg else ""),
-                       t('Dernière : {}', fmt_ago(st['last'])) if st["last"] else t('Compté depuis ce menu')]))
+                       t('Dernière : {}', fmt_ago(st['last'])) if st["last"] else t('Compté depuis ce menu')]
+                      + self.last_play_line(g)))
         if g.sizes:
             parts = [t('Jeu : {}', fmt_size(g.sizes['jeu']))]
             if g.sizes.get("sauvegardes"):
@@ -157,6 +163,12 @@ class GameMixin:
                     self.text(self.f_small, wl, self.c["dim"], topleft=(x, y))
                     y += int(30 * s)
 
+    def last_play_line(self, g):
+        e = self.journal.last(g.uid)
+        if not e:
+            return []
+        return [t("Dernière partie : {}", t(STATUS_LABELS.get(e.get("status"), STATUS_LABELS["ok"])))]
+
     def draw_game_list(self, area, focused):
         s = self.s
         g = self.game
@@ -165,6 +177,8 @@ class GameMixin:
             tab = self.game_tabs()[self.gtab]
             if tab == "Gamescope":
                 msg = t("gamescope n'est pas installé (paquet gamescope).")
+            elif tab == "Journal":
+                msg = t("Aucune partie notée : chaque fin de partie lancée d'ici s'inscrit ici.")
             elif tab == "Images":
                 msg = t("Images SteamGridDB : clé API gratuite (steamgriddb.com) dans {}.", "~/.config/steamgriddb_api_key")
             elif not g.title_id:
@@ -226,6 +240,23 @@ class GameMixin:
                     if foc:
                         self.text(self.f_row, "‹", self.c["text"], midright=(vr.left - int(14 * s), r.centery))
                         self.text(self.f_row, "›", self.c["text"], midleft=(vr.right + int(14 * s), r.centery))
+            elif kind == "log":
+                e = data
+                when = time.strftime("%d/%m %H:%M", time.localtime(e.get("start", 0)))
+                self.text(self.f_row, f"{when}  ·  {fmt_playtime(e.get('duration', 0))}", self.c["text"],
+                          topleft=(lx, r.top + int(8 * s)))
+                st = e.get("status", "ok")
+                bad = st in ("gpu", "crash")
+                vr = self.text(self.f_rowb, t(STATUS_LABELS.get(st, STATUS_LABELS["ok"])),
+                               self.c["warn"] if bad else self.c["accent"] if st == "ok" else self.c["dim"],
+                               midright=(r.right - int(28 * s), r.centery))
+                sub = fmt_session_cause(e)
+                if foc and (e.get("detail") or e.get("kyty_log")):
+                    sub = e.get("detail") or e.get("kyty_log")
+                elif fmt_session_context(e):
+                    sub += "  ·  " + fmt_session_context(e)
+                self.text(self.f_small, self.fit(self.f_small, sub, vr.left - lx - int(30 * s)), self.c["dim"],
+                          topleft=(lx, r.top + int(42 * s)))
             elif kind == "gs_all":
                 self.text(self.f_row, t("Appliquer à tous les jeux {}", source_of(g).platform), self.c["text"],
                           topleft=(lx, r.top + int(8 * s)))

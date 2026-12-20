@@ -104,8 +104,9 @@ page jeu (Aperçu, Captures, Émulateur, Patchs), écran « en cours de jeu ».
 
 Classés par intérêt pour Paul :
 
-1. **Journal de stabilité** : à chaque fin de partie, code de sortie, durée, dernière erreur GPU / page fault
-   (journal Kyty + `journalctl -k`), affiché dans la page jeu ; utile pour juger une mise à jour ou un patch.
+1. ✅ **Journal de stabilité** (`system/stability.py`, onglet Journal de la page jeu) : durée, fin (quittée / arrêtée
+   seule), erreurs GPU et segfault du jeu dans `journalctl -k` pendant la partie, dernière erreur du journal Kyty, noyau,
+   version de Kyty, patchs actifs. Pas de code de sortie : `kytyps5-run` ne le transmet pas forcément (à vérifier).
 2. **Sauvegarde des sauvegardes** en un bouton (et automatique avant mise à jour) : archive datée, vers le NAS de Paul
    (CM3588, OMV7) ou en local.
 3. **Menu en jeu** (appui long PS) : fenêtre labwc par-dessus le jeu (quitter, capture, OBS, volume, perfs) ; vérifier

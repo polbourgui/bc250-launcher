@@ -2,7 +2,7 @@
 import re
 import time
 
-from ..i18n import lang, t
+from ..i18n import N, lang, t
 
 
 def fmt_playtime(sec):
@@ -48,3 +48,45 @@ def fmt_size(b):
 
 def short_ver(v):
     return re.sub(r"\.g[0-9a-f]{7,}", "", v)
+
+
+STATUS_LABELS = {"ok": N("Sans erreur"), "gpu": N("Erreur GPU"), "crash": N("Plantage"), "nostart": N("Pas démarré")}
+
+
+def fmt_kernel(release):
+    """« 7.3.9 BC-250 » ou « 7.3.9 générique » (le noyau générique fait saccader les jeux PS5)."""
+    if not release:
+        return ""
+    return t("noyau {} BC-250", release.split("-")[0]) if "bc250" in release else \
+        t("noyau {} générique", release.split("-")[0])
+
+
+def fmt_session_cause(e):
+    """Ce qui s'est passé pendant la partie, en une ligne."""
+    st = e.get("status", "ok")
+    if st == "nostart":
+        return t("Le jeu n'a pas démarré")
+    if st == "gpu":
+        g = e.get("gpu", {})
+        parts = []
+        if g.get("faults"):
+            parts.append(t("{} défaut(s) de page", g["faults"]))
+        if g.get("timeouts"):
+            parts.append(t("{} délai(s) dépassé(s)", g["timeouts"]))
+        if g.get("resets"):
+            parts.append(t("{} réinitialisation(s)", g["resets"]))
+        return t("GPU : {}", ", ".join(parts))
+    if st == "crash":
+        return t("Le processus du jeu a planté")
+    return t("Quittée depuis le menu") if e.get("quit") == "user" else t("Arrêtée par le jeu")
+
+
+def fmt_session_context(e):
+    parts = [fmt_kernel(e.get("kernel", ""))]
+    if e.get("kyty"):
+        parts.append(t("Kyty {}", e["kyty"]))
+    if e.get("patches"):
+        parts.append(t("{} patch(s) actif(s)", len(e.get("patches", []))))
+    if e.get("gamescope"):
+        parts.append("gamescope")
+    return " · ".join(p for p in parts if p)

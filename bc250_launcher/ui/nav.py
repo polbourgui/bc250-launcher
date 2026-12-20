@@ -345,6 +345,8 @@ class NavMixin:
             tabs.append(N("Gamescope"))
         if self.game and self.game.kind not in ("steamui", "app"):
             tabs.append(N("Images"))
+        if self.game and self.game.kind != "steamui":
+            tabs.append(N("Journal"))
         return tabs
 
     def art_rows(self):
@@ -392,6 +394,8 @@ class NavMixin:
             return [("cap", i) for i in range(len(self.game_caps))]
         if tab == "Images":
             return self.art_rows()
+        if tab == "Journal":
+            return [("log", e) for e in self.journal.entries(g.uid)]
         if tab == "Gamescope" and gamescope.available():
             return [("gs", o) for o in gamescope.OPTIONS] + [("gs_all", None)]
         return []

@@ -197,6 +197,9 @@ class KytySource(Source):
     def is_running(self, game):
         return emu_running()
 
+    def crash_names(self, game, cmd):
+        return {"kyty_emulator"}
+
     def stop(self, game, force=False):
         subprocess.run(["pkill", "-KILL" if force else "-TERM", "-x", "kyty_emulator"])
 

@@ -84,7 +84,11 @@ session.
 - **Captures**: screenshots, fullscreen viewer, deletion.
 - **Settings**: OBS, start screen, theme and customization, language, buttons, TV margin, animations, screen blanking,
   updates, storage, game folders, apps, non-Steam shortcuts, emulator choice, desktop, restart, power off.
-- **Game page**: Play button, play time; tabs Overview, Captures, Emulator, Patches, Gamescope, Images.
+- **Game page**: Play button, play time; tabs Overview, Captures, Emulator, Patches, Gamescope, Images, Log.
+- **Log** (stability log, game page): every session started from the launcher, with its length, how it ended
+  (quit or ended by the game), GPU errors from the kernel log during the session (page faults, timeouts, resets),
+  crash of the game process, kernel (BC-250 or generic), Kyty version and active patches; 20 sessions per game in
+  `~/.local/share/bc250-launcher/stability.json`.
 - **Quick access** (Options / Start): Decky-style side panel.
 - **BC-250**: read-only hardware page (see below).
 

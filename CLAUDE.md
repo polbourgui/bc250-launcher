@@ -66,6 +66,7 @@ python3 tests/record_demo.py  # vidéo des animations dans tests/out/ (ffmpeg)
   temporaire et met de faux `steam`, `kytyps5-run`, `grim`, `kyty_emulator`, `gamescope`, `heroic`, `journalctl`, `systemctl`, `pacman -Q`, `wpctl`, `bc250-control-center(-cli)` et des émulateurs (copies de `fakebin/fake-emu`) en tête du PATH
   (`@HOME@` dans les `.json` de `fixtures/home/.config` est remplacé par le HOME temporaire ; `XDG_DATA_DIRS` pointe vers
   `fixtures/home/usr/share` : applis et icônes « système » factices).
+- Journal de stabilité : le faux `journalctl` renvoie `.test-data/journal-session.txt` quand on lui passe `--since`.
 - Centre BC-250 : `BC250_SYSFS`, `BC250_PROCFS`, `BC250_MODULES_DIR` pointent vers `fixtures/home/.test-{sys,proc,modules}`
   (relevés réels de la BC-250, capteurs amdgpu faux compris) ; données des faux binaires dans `fixtures/home/.test-data/`.
 - SteamGridDB : `tests/fake_sgdb.py` est un faux serveur local (`BC250_SGDB_URL`), clé de test « testkey ».
@@ -81,7 +82,7 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `paths.py`, `config.py`, `migrate.py` | chemins XDG, config du launcher, `atomic_write`, migration depuis kyty-menu |
 | `model.py`, `sources/` | `Game` (`source`, `uid = "<source>:<id>"`) ; `sources/base.py` : interface `Source` (scan, lancement, suivi, arrêt) ; `sources/__init__.py` : liste `SOURCES`, `source_of(jeu)` ; `kyty.py` (PS5 .zar, réglages Kyty par jeu), `steam.py` (bibliothèque, raccourcis non-Steam), `heroic.py` (Epic/GOG/Amazon via Heroic, natif ou Flatpak), `emulators/` (une source par plateforme : `catalog.py` = émulateurs et plateformes, `emulator.py`, `sfo.py`), `apps.py` (applis `.desktop` choisies, suivies par session de processus) |
 | `modules/` | optionnels : `kyty_patches`, `save_info` (dernière quête), `captures`, `artwork` (jaquettes : locales, source, SteamGridDB) |
-| `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net`, `bc250` (Centre BC-250 : capteurs hwmon, noyau, journal, services, versions, audio `wpctl` ; lecture seule, fil `Monitor`) |
+| `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net`, `bc250` (Centre BC-250 : capteurs hwmon, noyau, journal, services, versions, audio `wpctl` ; lecture seule, fil `Monitor`), `stability` (journal de stabilité : fin de partie, erreurs GPU et plantages du journal du noyau, `stability.json` ; `Source.crash_names`) |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam), `gamescope` (options par jeu / source, `wrap()`) |
 | `input/controller.py` | manette / clavier, combos |
 | `ui/` | `theme`, `look` (retouches empilables : `self.look`, `self.R(px)` pour les rayons), `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |

@@ -66,7 +66,7 @@ launcher est gardé). Retirer le paquet : `sudo pacman -R bc250-launcher-git`.
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
 - **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, applis de la bibliothèque, raccourcis non-Steam, jeux PS5 depuis Big Picture, émulateur à utiliser (plateformes qui en ont plusieurs d'installés), bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
-- **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
+- **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs, Gamescope, Images, Journal (L1 / R1).
 - **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
 
 | Action | Manette | Clavier |
@@ -229,6 +229,19 @@ puis Réglages > Actualiser la bibliothèque. La liste remplace les dossiers par
 - **Patchs** : tous les patchs du fichier `patches/<ID>.xml`, avec interrupteurs. Les patchs incompatibles se désactivent entre eux (60/40 FPS/Unlock, 1080p/720p, les deux corrections météo, etc.).
 
 Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les mêmes fichiers que le lanceur et Steam. Au premier changement, une copie de l'ancien fichier est gardée en `*.bak-bc250-launcher` (sauf si une copie `*.bak-kytymenu` de l'ancien nom existe déjà : c'est elle, l'original).
+
+**Journal** (onglet de la page du jeu) : chaque partie lancée depuis le launcher y est notée à sa fin, la plus récente
+en haut (20 par jeu, dans `~/.local/share/bc250-launcher/stability.json`) :
+
+- date, durée, et comment elle s'est terminée : quittée depuis le menu ou arrêtée par le jeu ;
+- **Sans erreur**, **Erreur GPU** (défauts de page, délais dépassés, réinitialisations du GPU dans le journal du noyau
+  pendant la partie), **Plantage** (segfault du processus du jeu : `kyty_emulator` pour un jeu PS5, l'émulateur ou
+  l'appli sinon ; pas pour Steam, Heroic ni Flatpak), **Pas démarré** ;
+- le noyau (BC-250 ou générique : le générique fait saccader les jeux PS5), la version de Kyty et le nombre de patchs
+  actifs, pour juger une mise à jour ou un patch ;
+- la ligne sélectionnée montre la ligne d'erreur du noyau, ou la dernière erreur du journal de Kyty du jeu.
+
+L'Aperçu rappelle l'état de la dernière partie. Un lancement quitté aussitôt (moins de 20 s, sans erreur) n'est pas noté.
 
 ## gamescope (option par jeu)
 
