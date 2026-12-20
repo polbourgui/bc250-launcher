@@ -122,6 +122,15 @@ class GameMixin:
                           [t('Lancé via Big Picture')]))
         elif g.source == "heroic":
             cards.append(("Heroic", source_of(g).label(g), [t("Lancé via Heroic"), g.path.replace(HOME, "~")]))
+        elif g.kind == "emu":
+            emu = source_of(g).chosen(self.conf)
+            lines = [g.path.replace(HOME, "~")]
+            gs = gamescope.effective(self.conf, g)
+            if gs["enabled"]:
+                lines.insert(0, t("gamescope : {}", " · ".join(gamescope.summary(gs))))
+            if emu is None:
+                lines.insert(0, t("Installe : {}", source_of(g).emulators()[0].package))
+            cards.append((t("Émulateur"), emu.name if emu else t("Non installé"), lines))
         else:
             active = [p.name for p in self.patches if p.on]
             lines = [t('{} patch(s) actif(s)', len(active)), g.path.replace(HOME, "~")]

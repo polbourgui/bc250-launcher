@@ -50,7 +50,7 @@ try:
     ok(("Epic / GOG", 3) in m.games_by_source(), "panneau d'infos : 3 jeux Epic / GOG")
 
     # --- filtre de la bibliothèque
-    m.lib_filter = [f for f, _ in km.LIB_FILTERS].index("heroic")
+    m.lib_filter = [f for f, _ in m.lib_filters()].index("heroic")
     lib = m.library_games()
     ok(len(lib) == 3 and all(g.source == "heroic" for g in lib), "filtre « Epic / GOG »")
     m.lib_filter = 0

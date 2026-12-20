@@ -26,6 +26,8 @@ ROOT = os.path.dirname(TESTS)
 OUT = os.path.join(TESTS, "out")
 
 # tailles factices des archives de jeu (les fichiers des fixtures sont vides)
+FAKE_EMULATORS = ("shadps4", "rpcs3", "pcsx2-qt", "duckstation-qt", "PPSSPPSDL", "dolphin-emu", "lichii",
+                  "lichii-bc250", "eden")
 FAKE_SIZES = {"PPSA28416": 40 * 2**30, "PPSAGTAVI": 152 * 2**30}
 
 
@@ -83,6 +85,9 @@ def load_menu(fake_sizes=True):
                         fh.write(txt.replace("@HOME@", home))
     bindir = os.path.join(home, ".test-bin")
     shutil.copytree(os.path.join(TESTS, "fixtures", "fakebin"), bindir)
+    # faux émulateurs (tests/fixtures/fakebin/fake-emu) ; cemu et ryujinx absents : « émulateur non installé »
+    for name in FAKE_EMULATORS:
+        shutil.copy(os.path.join(bindir, "fake-emu"), os.path.join(bindir, name))
     sleep = shutil.which("sleep")
     for dst in (os.path.join(bindir, "kyty_emulator"),
                 os.path.join(home, ".local/share/KytyPS5-Native/package/kyty_emulator")):

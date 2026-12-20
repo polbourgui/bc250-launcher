@@ -1,14 +1,14 @@
 """Navigation : réaction aux boutons sur chaque écran."""
 from ..config import save_menu_conf
 from ..launch import gamescope
-from ..sources import BY_ID, source_of
+from ..sources import BY_ID, SOURCES, source_of
 from ..sources.base import shorten
 from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
 from ..modules.captures import list_captures
 from ..system.storage import size_total
 from ..i18n import lang
-from ..ui.constants import A, B, DOWN, L1, LANG_NAMES, LEFT, LIB_FILTERS, PAGES, R1, RIGHT, UP, X, Y
+from ..ui.constants import A, B, DOWN, L1, LANG_NAMES, LEFT, PAGES, R1, RIGHT, UP, X, Y
 from ..ui.glyphs import FAMILY_NAMES
 from ..i18n import N, t
 
@@ -77,7 +77,7 @@ class NavMixin:
         s = self.s
         cols = self.grid_cols(int(230 * s), int(28 * s), self.content_rect().width)
         if b in (L1, R1):
-            self.lib_filter = (self.lib_filter + (1 if b == R1 else -1)) % len(LIB_FILTERS)
+            self.lib_filter = (self.lib_filter + (1 if b == R1 else -1)) % len(self.lib_filters())
             self.lib_i = self.lib_scroll = 0
             return
         if not games:
@@ -152,11 +152,22 @@ class NavMixin:
              bool(self.conf.get("steam_shortcuts")), "steam_shortcuts"),
             ("toggle", t('Jeux PS5 depuis Big Picture'), t('Raccourcis PS5 de Steam lancés par ce launcher'),
              self.handoff_on(), "steam_handoff"),
-        ] if BY_ID["steam"].available() else []) + [
+        ] if BY_ID["steam"].available() else []) + self.emulator_rows() + [
             ("action", t('Bureau KDE'), t("Fermer la session et revenir à l'écran de connexion"), "", "desktop"),
             ("action", t('Redémarrer'), "", "", "reboot"),
             ("action", t('Éteindre'), "", "", "poweroff"),
         ]
+
+    def emulator_rows(self):
+        """Choix de l'émulateur, pour chaque plateforme qui a des jeux et plus d'un émulateur installé."""
+        present = {g.source for g in self.games}
+        rows = []
+        for src in SOURCES:
+            if src.id.startswith("emu.") and src.id in present and len(src.installed()) > 1:
+                emu = src.chosen(self.conf)
+                rows.append(("value", t("Émulateur {}", src.platform), t("Utilisé pour les jeux {}", src.platform),
+                             emu.name, src.id))
+        return rows
 
     def lang_value(self):
         c = self.conf.get("lang", "auto")

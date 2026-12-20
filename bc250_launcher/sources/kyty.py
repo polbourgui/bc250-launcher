@@ -191,7 +191,7 @@ class KytySource(Source):
     def load_meta(self, game):
         load_meta(game)
 
-    def launch_cmd(self, game):
+    def launch_cmd(self, game, conf=None):
         return [RUN_CMD, game.path]
 
     def is_running(self, game):

@@ -157,6 +157,7 @@ def game_pids(game):
 class HeroicSource(Source):
     """Jeux Epic / GOG / Amazon installés avec Heroic Games Launcher, lancés par Heroic."""
     id, name, platform = "heroic", "Heroic", "PC"
+    filter_label = "Epic / GOG"
     start_timeout = STEAM_START_TIMEOUT_S     # Heroic peut d'abord synchroniser les sauvegardes ou préparer Wine
     gamescope_ok = False          # Heroic lance le jeu lui-même (et a son propre réglage gamescope par jeu)
 
@@ -166,7 +167,7 @@ class HeroicSource(Source):
     def scan(self, conf):
         return find_heroic_games()
 
-    def launch_cmd(self, game):
+    def launch_cmd(self, game, conf=None):
         return heroic_cmd() + ["--no-gui", f"heroic://launch?appName={game.appid}&runner={game.store}"]
 
     def is_running(self, game):
