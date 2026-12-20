@@ -1,5 +1,7 @@
 """Navigation : réaction aux boutons sur chaque écran."""
-from ..sources import BY_ID
+from ..config import save_menu_conf
+from ..launch import gamescope
+from ..sources import BY_ID, source_of
 from ..sources.base import shorten
 from ..sources.kyty import SETTINGS, get_setting, set_setting
 from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
@@ -221,9 +223,13 @@ class NavMixin:
 
     # ------------------------------------------------------------ page jeu
     def game_tabs(self):
+        tabs = [N("Aperçu"), N("Captures")]
         if self.game and self.game.kind == "ps5":
-            return [N("Aperçu"), N("Captures"), N("Émulateur"), N("Patchs")]
-        return ["Aperçu", "Captures"]
+            tabs += [N("Émulateur"), N("Patchs")]
+        src = source_of(self.game) if self.game else None
+        if src and src.gamescope_ok:
+            tabs.append(N("Gamescope"))
+        return tabs
 
     def open_game(self, game):
         if game.kind == "steamui":
@@ -243,6 +249,8 @@ class NavMixin:
             return [("patch", i) for i in range(len(self.patches))]
         if tab == "Captures":
             return [("cap", i) for i in range(len(self.game_caps))]
+        if tab == "Gamescope" and gamescope.available():
+            return [("gs", o) for o in gamescope.OPTIONS] + [("gs_all", None)]
         return []
 
     def on_game(self, b):
@@ -291,6 +299,17 @@ class NavMixin:
             elif kind == "patch" and b == A:
                 toggle_patch(self.patches, data)
                 save_patches(self.game.title_id, self.patches)
+            elif kind == "gs":
+                values = [v for v, _ in data["choices"]]
+                cur = gamescope.effective(self.conf, self.game)[data["key"]]
+                i = values.index(cur) if cur in values else 0
+                gamescope.set_option(self.conf, self.game, data["key"],
+                                     values[(i + (-1 if b == LEFT else 1)) % len(values)])
+                save_menu_conf(self.conf)
+            elif kind == "gs_all" and b == A:
+                gamescope.apply_to_source(self.conf, self.game)
+                save_menu_conf(self.conf)
+                self.flash(t("Réglages gamescope appliqués à tous les jeux {}.", source_of(self.game).platform), 4)
 
     def cycle_setting(self, st, step):
         tid = self.game.title_id

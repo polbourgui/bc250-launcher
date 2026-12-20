@@ -314,7 +314,7 @@ Chaque étape = une PR testée hors matériel, avec la liste de ce que Paul doit
 | 2 ✅ | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
 | 3 ✅ | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel (réglage) ; raccourcis non-Steam (réglage) ; temps de jeu par `uid` ; dossiers PS5 configurables (`config.json`, sélecteur à la manette plus tard) ; Steam en arrière-plan reporté (voir §5) | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
 | 4 ✅ | i18n FR/EN (clé = texte français, `en.json`), glyphes par famille de manette (API GameController déjà en place), échelle sur la définition réelle + marge TV, rendus 720p/1080p/4K et anglais | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |
-| 5 | Option gamescope par jeu | réglage dans la page jeu | un jeu avec / sans gamescope, perfs et VRAM |
+| 5 ✅ | Option gamescope par jeu (onglet de la page jeu, défaut par source, `Source.gamescope_ok` : Kyty oui, Steam non) ; `--framerate-limit` et `-F` à vérifier avec la version de gamescope de CachyOS | réglage dans la page jeu | un jeu avec / sans gamescope, perfs et VRAM |
 | 6 | Source Heroic | jeux Epic/GOG | lancement via Heroic |
 | 7 | Sources émulateurs (PS4/PS3, PS2/PS1/PSP, Nintendo dont Lichii) | nouvelles plateformes | un jeu par émulateur installé |
 | 8 | Source applis | tuiles applis | plein écran, retour au launcher |

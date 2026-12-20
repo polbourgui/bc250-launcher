@@ -123,6 +123,18 @@ puis Réglages > Actualiser la bibliothèque. La liste remplace les dossiers par
 
 Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les mêmes fichiers que le lanceur et Steam. Au premier changement, une copie de l'ancien fichier est gardée en `*.bak-bc250-launcher` (sauf si une copie `*.bak-kytymenu` de l'ancien nom existe déjà : c'est elle, l'original).
 
+## gamescope (option par jeu)
+
+Page du jeu > onglet **Gamescope** (jeux PS5 pour l'instant ; pas les jeux Steam, que Steam lance lui-même) :
+activé ou non, résolution de rendu (native, 720p, 900p, 1080p, agrandie à la taille de l'écran), mise à l'échelle
+(FSR, NIS, entier), limite d'images (30, 40, 60), overlay MangoHud. « Appliquer à tous les jeux PS5 » en fait le
+réglage par défaut ; un jeu réglé à part garde le sien. Commande lancée :
+`gamescope -f -W <écran> -H <écran> [-w -h] [-F fsr|nis | -S integer] [--framerate-limit N] [--mangoapp] -- kytyps5-run <jeu>`.
+
+**Désactivé par défaut** : la BC-250 n'a que 512 Mo de VRAM et gamescope ajoute une composition (un peu de
+performances et de latence). Kyty a déjà ses propres réglages d'image (onglet Émulateur). Paquet : `gamescope`
+(et `mangohud` pour l'overlay). Si gamescope n'est pas installé, le jeu est lancé sans, avec un message.
+
 ## Thèmes
 
 Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens). Pour en créer un, copie `~/.config/bc250-launcher/themes/exemple-orange.json`, change le nom et les couleurs, puis relance la session.

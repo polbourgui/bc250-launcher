@@ -25,6 +25,7 @@ class Source:
     start_timeout = START_TIMEOUT_S
     close_steam_first = False   # Steam doit être fermé avant le lancement (mémoire de la BC-250)
     has_meta = False            # load_meta() à lancer dans un fil après scan()
+    gamescope_ok = False        # le jeu peut être lancé dans gamescope (la source lance le jeu elle-même)
 
     def available(self):
         """Rapide, sans E/S lourde : binaire ou dossier présent."""
