@@ -197,7 +197,7 @@ class SettingsMixin:
         btn = pygame.Rect(panel.left + pad, row.bottom + int(24 * s), int(220 * s), int(64 * s))
         if btn.bottom < panel.bottom - int(10 * s):
             self.rr(self.c["accent"], btn, 12)
-            self.text(self.f_h2, t('▶  Jouer'), self.label_color(self.c["accent"]), center=btn.center)
+            self.play_label(btn, self.label_color(self.c["accent"]))
 
     # -- stockage (façon Steam Deck : disque, puis jeux du plus gros au plus petit)
     def draw_storage(self):

@@ -46,7 +46,7 @@ class GameMixin:
         self.rr(self.c["accent"], play, 12)
         if self.gfocus == "play" and self.game_active():
             self.rr(self.c["text"], play.inflate(int(8 * s), int(8 * s)), 15, width=max(2, int(3 * s)))
-        self.text(self.f_h2, t('▶  Jouer'), self.label_color(self.c["accent"]), center=play.center)
+        self.play_label(play, self.label_color(self.c["accent"]))
         st = self.stats.get(game_key(g))
         chips = [(t('TEMPS DE JEU'), fmt_playtime(st["total"]) if st["total"] else "—"),
                  (t('DERNIÈRE SESSION'), fmt_ago(st["last"]) if st["last"] else "—"),

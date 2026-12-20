@@ -53,6 +53,18 @@ class WidgetsMixin:
         knob_col = self.c["bg"] if on and sum(self.c["accent"]) > 600 else (255, 255, 255)   # accent clair (PS5)
         pygame.draw.circle(self.screen, knob_col, (r.right - h // 2 if on else r.left + h // 2, r.centery), knob)
 
+    def play_label(self, rect, color, font=None):
+        """« ▶ Jouer » centré dans un bouton : triangle dessiné (pas de glyphe ▶, absent ou en emoji selon les polices)."""
+        font = font or self.f_h2
+        s = self.s
+        label = t("Jouer")
+        h = int(font.get_height() * 0.62)
+        tri_w, gap = int(h * 0.9), int(14 * s)
+        x = rect.centerx - (tri_w + gap + font.size(label)[0]) // 2
+        cy = rect.centery
+        pygame.draw.polygon(self.screen, color, [(x, cy - h // 2), (x, cy + h // 2), (x + tri_w, cy)])
+        self.text(font, label, color, midleft=(x + tri_w + gap, cy))
+
     def bname(self, btn):
         """Nom d'un bouton en toutes lettres pour les phrases (PS, Create, Guide…)."""
         return glyph_label(self.pad_family(), btn)

@@ -67,10 +67,10 @@ class HomeMixin:
         by = hero.bottom - int(110 * s)
         play = pygame.Rect(x, by, int(260 * s), int(72 * s))
         det = pygame.Rect(play.right + int(18 * s), by, int(220 * s), int(72 * s))
-        for k, (r, label) in enumerate(((play, t('▶  Jouer')), (det, t('Détails')))):
-            base = self.c["accent"] if k == 0 else self.c["row"]
-            self.rr(base, r, 12, alpha=255 if k == 0 else 220)
-            self.text(self.f_h2, label, self.label_color(base) if k == 0 else self.c["text"], center=r.center)
+        self.rr(self.c["accent"], play, 12)
+        self.play_label(play, self.label_color(self.c["accent"]))
+        self.rr(self.c["row"], det, 12, alpha=220)
+        self.text(self.f_h2, t('Détails'), self.c["text"], center=det.center)
         if self.focus == "content" and self.home_row == 0 and not self.any_overlay():
             ring = self.ease_rect("home.btn", (play, det)[self.home_btn].inflate(int(8 * s), int(8 * s)))
             self.rr(self.c["text"], ring, 15, width=max(2, int(3 * s)))
