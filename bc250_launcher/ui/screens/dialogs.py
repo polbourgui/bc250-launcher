@@ -46,7 +46,7 @@ class DialogsMixin:
         panel = pygame.Rect(0, 0, int(1000 * s), int(380 * s))
         panel.center = (self.W // 2, self.H // 2)
         self.rr(self.c["panel"], panel, 22, alpha=235)
-        ic = self.art(g, int(220 * s), int(220 * s), int(16 * s)) if g else None
+        ic = self.art(g, int(220 * s), int(220 * s), self.R(16)) if g else None
         icr = pygame.Rect(panel.left + int(60 * s), panel.centery - int(110 * s), int(220 * s), int(220 * s))
         if ic:
             self.screen.blit(ic, icr)

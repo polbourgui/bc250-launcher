@@ -41,6 +41,8 @@ def load_themes():
             name = t.get("name") or os.path.splitext(os.path.basename(path))[0]
             base = dict(BUILTIN_THEMES["Steam Deck"])
             base.update({k: v for k, v in t.items() if k in THEME_KEYS})
+            if isinstance(t.get("look"), dict):      # un thème peut aussi changer la mise en page (ui/look.py)
+                base["look"] = t["look"]
             themes[name] = base
         except (OSError, ValueError):
             pass

@@ -5,6 +5,20 @@ from ...i18n import t
 
 
 class LibraryMixin:
+    def lib_grid(self):
+        """Grille de la bibliothèque d'après les retouches : (largeur, hauteur, écart, colonnes, hauteur de ligne)."""
+        s = self.s
+        base = int(230 * s * self.look["tile_size"])
+        if self.look["tile_shape"] == "portrait":       # boîte 2:3
+            w = int(base * 0.8)
+            h = int(w * 1.5)
+        else:
+            w = h = base
+        gap = int(28 * s)
+        cols = self.grid_cols(w, gap, self.content_rect().width)
+        rowh = h + (self.f_small.get_height() + int(36 * s) if self.look["captions"] else int(32 * s))
+        return w, h, gap, cols, rowh
+
     # -- bibliothèque
     def draw_library(self):
         s = self.s
@@ -38,9 +52,7 @@ class LibraryMixin:
         if not games:
             self.text(self.f_row, t('Aucun jeu dans cette catégorie'), self.c["dim"], center=area.center)
             return
-        size, gap = int(230 * s), int(28 * s)
-        cols = self.grid_cols(size, gap, area.width)
-        rowh = size + int(66 * s)
+        tw, th, gap, cols, rowh = self.lib_grid()
         visible = max(1, area.height // rowh)
         self.lib_i = min(self.lib_i, len(games) - 1)
         row_i = self.lib_i // cols
@@ -52,16 +64,26 @@ class LibraryMixin:
 
         def cell(i):
             r_, c_ = divmod(i, cols)
-            return pygame.Rect(area.left + c_ * (size + gap), area.top + int(20 * s) + r_ * rowh, size, size)
+            return pygame.Rect(area.left + c_ * (tw + gap), area.top + int(20 * s) + r_ * rowh, tw, th)
         clip = pygame.Rect(0, area.top - int(4 * s), self.W, area.height + int(20 * s))
         self.screen.set_clip(clip)
         foc = self.focus == "content" and not self.any_overlay()
+        zoom = foc and self.look["focus"] == "zoom"
         if foc:
-            self.rr(self.c["accent"], self.ease_rect("lib.halo", cell(self.lib_i)).move(0, -off)
-                    .inflate(int(10 * s), int(10 * s)), 16)
+            self.focus_mark("lib.halo", cell(self.lib_i).move(0, -off))
+        caps = self.look["captions"]
         for i, g in enumerate(games):
             rect = cell(i).move(0, -off)
-            if rect.bottom < clip.top - int(60 * s) or rect.top > clip.bottom:
+            if rect.bottom < clip.top - int(60 * s) or rect.top > clip.bottom or (zoom and i == self.lib_i):
                 continue
-            self.tile(g, rect, foc and i == self.lib_i, halo=False)
+            self.tile(g, rect, foc and i == self.lib_i, caption=caps, halo=False)
+        if zoom:
+            self.tile_zoom("lib.zoom", games[self.lib_i], cell(self.lib_i).move(0, -off), caption=caps)
         self.screen.set_clip(None)
+        if not caps and foc:                      # titres masqués : celui du jeu choisi, en bandeau sur sa jaquette
+            r = cell(self.lib_i).move(0, -off)
+            title = self.fit(self.f_small, games[self.lib_i].title, r.w - int(20 * s))
+            band = pygame.Rect(0, 0, self.f_small.size(title)[0] + int(24 * s), self.f_small.get_height() + int(10 * s))
+            band.midbottom = (r.centerx, r.bottom - int(10 * s))
+            self.rr(self.c["bg"], band, 10, alpha=215)
+            self.text(self.f_small, title, self.c["text"], center=band.center)

@@ -26,6 +26,8 @@ class FrameMixin:
                 self.fade_t0 = now
             self.vkey = key
         self.screen.blit(self.bg, (0, 0))
+        if self.look["background"] == "game" and self.state == "menu" and not self.game_open:
+            self.draw_backdrop()
         if self.state != "menu":
             self.draw_running()
         else:
@@ -35,6 +37,8 @@ class FrameMixin:
                 self.draw_storage()
             elif self.apps_open:
                 self.draw_apps()
+            elif self.look_open:
+                self.draw_look()
             else:
                 self.draw_main()
             if self.viewer_open:
@@ -64,6 +68,14 @@ class FrameMixin:
         self.display.blit(self.screen, (self.ox, self.oy))
         pygame.display.flip()
 
+    def draw_backdrop(self):
+        """Retouche « Fond : image du jeu » : illustration floutée du dernier jeu joué derrière chaque page."""
+        recent = self.recent_games()
+        img = self.art(recent[0], self.W, self.H, blur=True, wide=True) if recent else None
+        if img:
+            self.screen.blit(img, (0, 0))
+            self.rr(self.c["bg"], pygame.Rect(0, 0, self.W, self.H), 0, alpha=200)
+
     def draw_sidebar(self):
         s = self.s
         w = int(310 * s)
@@ -90,12 +102,18 @@ class FrameMixin:
             if pid == "settings" and self.upd["status"] == "available" and self.upd.get("mastag"):
                 pygame.draw.circle(self.screen, self.c["accent"], (r.right - int(26 * s), r.centery), int(7 * s))
         # bas de la barre : heure, IP, OBS
-        by = self.H - int(190 * s)
-        self.text(self.f_h1, time.strftime("%H:%M"), self.c["text"], topleft=(int(40 * s), by))
-        self.text(self.f_small, f"SSH  {self.ip}", self.c["dim"], topleft=(int(40 * s), by + int(62 * s)))
+        lines = []                     # retouche « Barre latérale épurée » : heure et adresse facultatives
+        if self.look["sidebar_clock"]:
+            lines.append((self.f_h1, time.strftime("%H:%M"), self.c["text"], int(62 * s)))
+        if self.look["sidebar_ip"]:
+            lines.append((self.f_small, f"SSH  {self.ip}", self.c["dim"], int(46 * s)))
+        by = self.H - int(82 * s) - sum(h for *_, h in lines)
+        for font, txt, col, h in lines:
+            self.text(font, txt, col, topleft=(int(40 * s), by))
+            by += h
         if self.obs_on:
-            pygame.draw.circle(self.screen, (230, 60, 60), (int(48 * s), by + int(108 * s)), int(7 * s))
-            self.text(self.f_small, "OBS / NDI", self.c["text"], midleft=(int(64 * s), by + int(108 * s)))
+            pygame.draw.circle(self.screen, (230, 60, 60), (int(48 * s), by), int(7 * s))
+            self.text(self.f_small, "OBS / NDI", self.c["text"], midleft=(int(64 * s), by))
 
     def draw_main(self):
         {"home": self.draw_home, "library": self.draw_library,
