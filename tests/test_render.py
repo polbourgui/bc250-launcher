@@ -18,6 +18,9 @@ SUFFIX = os.environ.get("BC250_RENDER_SUFFIX", "")
 ONLY = set(filter(None, os.environ.get("BC250_RENDER_ONLY", "").split(",")))
 m = new_menu(km)
 m.conf["anim"] = False          # images nettes, sans transition en cours
+# journal de stabilité d'exemple (onglet Journal de GTA VI) ; en mémoire seulement
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "stability.json")) as _f:
+    m.journal.data = __import__("json").load(_f)
 if os.environ.get("BC250_RENDER_PAD"):
     m.conf["buttons"] = os.environ["BC250_RENDER_PAD"]
 
@@ -61,6 +64,7 @@ try:
     m.conf["gamescope"] = {gta.uid: {"enabled": True, "res": "720", "filter": "fsr"}}
     k("r1", "down", *["down"] * 2); shot("game_gamescope")
     m.conf.pop("gamescope")
+    k("r1", "r1", "down", "down"); shot("game_journal")
     k("b")
     m.open_game(next(g for g in m.games if g.appid == "Fortress")); shot("game_heroic"); k("b")
     m.open_game(next(g for g in m.games if g.title == "Sky Ruins")); shot("game_emu"); k("b")

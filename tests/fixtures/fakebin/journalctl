@@ -1,3 +1,10 @@
 #!/bin/bash
-# Faux journalctl : journal du noyau relevé sur la BC-250 (tests/fixtures/home/.test-data/journal-k.txt)
+# Faux journalctl : journal du noyau relevé sur la BC-250 (tests/fixtures/home/.test-data/journal-k.txt).
+# Avec --since (journal de stabilité : messages d'une partie) : .test-data/journal-session.txt, écrit par les tests.
+for a in "$@"; do
+    if [ "$a" = "--since" ]; then
+        cat "$HOME/.test-data/journal-session.txt" 2>/dev/null
+        exit 0
+    fi
+done
 cat "$HOME/.test-data/journal-k.txt"

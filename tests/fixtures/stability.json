@@ -1,0 +1,49 @@
+{
+ "kyty:PPSA38500": [
+  {
+   "start": 1797700000,
+   "duration": 9840,
+   "quit": "user",
+   "kernel": "7.3.9-2.523-cachyos-bc250",
+   "kyty": "20261219.r5820-177",
+   "patches": [
+    "60 FPS",
+    "M\u00e9t\u00e9o"
+   ],
+   "status": "ok"
+  },
+  {
+   "start": 1797600000,
+   "duration": 5420,
+   "quit": "self",
+   "kernel": "7.3.9-2.523-cachyos-bc250",
+   "kyty": "20261219.r5820-177",
+   "patches": [
+    "60 FPS"
+   ],
+   "gpu": {
+    "faults": 3,
+    "timeouts": 1
+   },
+   "detail": "amdgpu 0000:01:00.0: [gfxhub] page fault (src_id:0 ring:24 vmid:3 pasid:32771)",
+   "status": "gpu"
+  },
+  {
+   "start": 1797500000,
+   "duration": 2400,
+   "quit": "self",
+   "kernel": "7.3.9-1-cachyos",
+   "kyty": "20261218.r5815-176",
+   "status": "crash",
+   "crash": true,
+   "detail": "kyty_emulator[4242]: segfault at 0 ip 00007f3a sp 00007ffd error 4 in libc.so.6"
+  },
+  {
+   "start": 1797400000,
+   "duration": 12,
+   "quit": "self",
+   "kernel": "7.3.9-1-cachyos",
+   "status": "nostart"
+  }
+ ]
+}

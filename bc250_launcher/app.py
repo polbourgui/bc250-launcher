@@ -19,6 +19,7 @@ from .sources.kyty import kyty_version
 from .sources.steam import steam_running, steam_tile
 from .system.net import local_ip
 from .system.stats import Stats, game_key
+from .system.stability import Journal
 from .modules.save_info import SAVE_ROOT, save_strings
 from .modules.captures import list_captures
 from .modules.artwork import Artwork
@@ -77,6 +78,8 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.setup_geometry()
         self.apply_theme()
         self.stats = Stats()
+        self.journal = Journal()        # journal de stabilité (fins de partie)
+        self.play = None                # partie en cours, pour le journal
         self.kyty_ver = kyty_version()
         self.controllers, self.held, self.dir_held, self.stick = {}, set(), {}, {}
         self.pad_families, self.last_pad = {}, None    # instance SDL -> famille (glyphes)
@@ -279,6 +282,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             elif kind == "steam" and now - self.state_since > 30 and not steam_running():
                 self.set_state("menu")
             elif now - self.state_since > timeout or src.gave_up(self.current, now - self.state_since):
+                self.end_play(started=False)
                 self.set_state("menu")
                 self.flash(t("Le jeu n'a pas démarré.") + src.fail_hint(self.current), 10)
         elif self.state in ("running", "quitting"):
@@ -287,6 +291,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             if not self.game_running():
                 if self.current.kind == "steam" and self.state == "running" and steam_running() and self.steam_ui:
                     self.stats.stop(game_key(self.current))
+                    self.end_play()
                     self.current = self.steam_ui      # jeu Steam fini : on reste dans Big Picture
                     return
                 was_ps5 = source_of(self.current).close_steam_first

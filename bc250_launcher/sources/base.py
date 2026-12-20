@@ -62,6 +62,15 @@ class Source:
     def is_running(self, game):
         return False
 
+    def crash_names(self, game, cmd):
+        """Noms des processus du jeu dont un plantage (segfault…) est cherché dans le journal du noyau ; vide si le
+        jeu passe par un lanceur (Steam, Heroic, Flatpak) qui ne dit pas quel processus est le jeu."""
+        args = list(cmd or [])
+        if args and os.path.basename(args[0]) == "env":          # env VAR=valeur … programme
+            args = [a for a in args[1:] if "=" not in a and not a.startswith("-")]
+        name = os.path.basename(args[0]) if args else ""
+        return set() if name in ("steam", "heroic", "flatpak", "xdg-open", "") else {name}
+
     def stop(self, game, force=False):
         """Demande la fermeture du jeu (force = tuer)."""
 

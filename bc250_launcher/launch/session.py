@@ -13,6 +13,7 @@ from ..sources.steam import handoff_in_use, steam_running, steam_running_appids
 from ..launch.runner import run_detached
 from . import gamescope
 from ..system.stats import game_key
+from ..modules.kyty_patches import load_patches
 from ..i18n import t
 
 
@@ -90,9 +91,16 @@ class LaunchMixin:
             self.flash(src.missing_hint() or t('Source de ce jeu indisponible.'), 10)
             self.set_state("menu")
             return
+        play = {"uid": game.uid, "start": time.time(), "names": sorted(src.crash_names(game, cmd)),
+                "user_quit": False}
+        if game.kind == "ps5":
+            play.update(kyty=True, title_id=game.title_id)
+            if game.title_id:
+                play["patches"] = [p.name for p in load_patches(game.title_id) if p.on]
         if src.gamescope_ok:
             opts = gamescope.effective(self.conf, game)
             if opts["enabled"]:
+                play["gamescope"] = True
                 if gamescope.available():
                     cmd = gamescope.wrap(cmd, opts, *self.display.get_size())
                 else:
@@ -103,6 +111,7 @@ class LaunchMixin:
             self.set_state("menu")
             return
         src.started(game, proc)
+        self.play = play
         self.set_state("starting")
 
     def set_state(self, st):
@@ -113,8 +122,21 @@ class LaunchMixin:
         g = self.current
         if st == "running" and g and g.kind != "steamui":
             self.stats.start(game_key(g), g.title)
+            if self.play:
+                self.play["start"] = time.time()
+        if prev in ("running", "quitting") and st not in ("running", "quitting"):
+            self.end_play()
+        elif st == "menu":
+            self.play = None             # lancement abandonné (Steam n'a pas démarré…)
         if prev == "running" and st != "running":
             self.end_tracking()
+
+    def end_play(self, started=True):
+        """Fin de partie : note-la dans le journal de stabilité (analyse dans un fil)."""
+        play, self.play = self.play, None
+        if play:
+            play["started"] = started
+            self.journal.finish(play["uid"], play)
 
     def end_tracking(self):
         for key in list(self.stats.open):
@@ -135,6 +157,8 @@ class LaunchMixin:
 
     def quit_game(self):
         g = self.current
+        if self.play:
+            self.play["user_quit"] = True
         if g and source_of(g):
             source_of(g).stop(g)
         self.set_state("quitting")
