@@ -73,7 +73,8 @@ La classe `Menu` (`app.py` : état, `tick`, boucle `run`) hérite de mixins, un 
 | `system/` | `stats` (temps de jeu), `storage`, `updates` + `updates_ui`, `power` (veille écran, OBS, alimentation), `display`, `net` |
 | `launch/` | `runner` (détaché, processus), `session` (lancement, suivi, handoff Steam) |
 | `input/controller.py` | manette / clavier, combos |
-| `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `nav` (réaction aux boutons), `constants` |
+| `ui/` | `theme`, `fmt`, `anim`, `assets` (images), `widgets`, `glyphs` (familles de manette), `nav` (réaction aux boutons), `constants` |
+| `i18n/` | `t()`, `N()`, `set_lang()`, `en.json` ; `keys.py` liste les textes marqués |
 | `ui/screens/` | `frame` (image complète, barre latérale), `home`, `library`, `captures`, `settings`, `game`, `dialogs` |
 
 Une nouvelle source (Heroic, émulateur…) = une sous-classe de `Source` ajoutée à `SOURCES` ; le lancement, le suivi, le
@@ -95,7 +96,12 @@ dans **chaque** module qui le définit ou l'importe (un `from .x import f` crée
   repart de la cible. Fondu entre écrans via `view_key()`. Respecte `self.anim_on()`.
 - Écritures de fichiers de config : `atomic_write` + copie `.bak-bc250-launcher` (une seule : un `.bak-kytymenu` existant compte) ; les valeurs utilisateur dans
   `~/.config/KytyPS5-Native/{menu,env,vblank,patches}/<TITLEID>` priment sur `/usr/share/kytyps5-native/title-defaults`.
-- Textes de l'interface en français, ton court, façon Steam Deck / Decky.
+- Textes de l'interface en français, ton court, façon Steam Deck / Decky, **toujours dans `t("…")`** (le texte
+  français sert de clé ; valeurs : `t("{} jeu(x)", n)`) ou `N("…")` pour une constante de module traduite à l'affichage
+  avec `t(label)`. Ajoute la traduction dans `bc250_launcher/i18n/en.json` : `python3 -m bc250_launcher.i18n.keys en`
+  liste celles qui manquent, et `tests/test_i18n.py` échoue tant qu'il en manque. Regarde aussi les PNG `*_en`.
+- Boutons : dans les aides, les noms logiques (`A`, `B`, `X`, `Y`, `OPT`, `L1R1`, `+` = croix) ; dans une phrase,
+  `self.bname("GUIDE")` / `self.bname("BACK")` (PS / Create, Xbox / View…), jamais « PS » ou « Create » en dur.
 - Garde `LISEZMOI.md` à jour (commandes manette, fichiers installés) à chaque changement visible.
 
 ## Sécurité et précautions (obligatoire)

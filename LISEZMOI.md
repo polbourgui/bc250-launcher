@@ -36,7 +36,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
 - **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam (L1 / R1), tuile Steam (Big Picture).
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
-- **Réglages** : OBS (NDI), accueil au démarrage, thème, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, bureau, redémarrer, éteindre, informations.
+- **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
 - **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
 - **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
@@ -64,6 +64,12 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 **Veille de l'écran** : après 5 min sans toucher la manette dans ce menu (réglable, ou Jamais), l'écran est éteint avec `wlopm` ; n'importe quel bouton le rallume (cet appui n'agit pas). Jamais pendant un jeu ni quand Steam est ouvert (Steam a son propre réglage).
 
 **Animations** : défilements, sélection, onglets, fondus entre écrans et panneau d'accès rapide. Désactivables dans Réglages.
+
+## Langue, manettes, écran
+
+- **Langue** : français ou anglais. « Auto » suit la langue du système (`LANG` : `fr_…` → français, sinon anglais). Réglages > Langue pour la forcer.
+- **Boutons** : les icônes d'aide suivent la manette utilisée en dernier : PlayStation (Croix, Rond, Carré, Triangle, PS, Create), Xbox (A B X Y, View, Menu), Nintendo (lettres de la manette, +, −, Home) ou générique. Réglages > Boutons pour forcer une famille. Les commandes ne changent pas : bouton du bas pour valider (Croix / A), droite pour revenir (Rond / B) ; sur une manette Nintendo, SDL suit les lettres imprimées (A à droite).
+- **Écran** : l'interface s'adapte à la définition (720p, 1080p, 4K). Si la TV coupe les bords, Réglages > Marge TV (2, 4 ou 6 % de chaque côté).
 
 ## Steam Big Picture comme accueil
 

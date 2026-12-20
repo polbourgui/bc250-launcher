@@ -12,6 +12,7 @@ from ..sources.kyty import emu_running, load_meta
 from ..sources.steam import handoff_in_use, steam_running, steam_running_appids
 from ..launch.runner import run_detached
 from ..system.stats import game_key
+from ..i18n import t
 
 
 class LaunchMixin:
@@ -67,11 +68,11 @@ class LaunchMixin:
 
     def launch(self, game):
         if emu_running():
-            self.flash("Un jeu tourne déjà.")
+            self.flash(t('Un jeu tourne déjà.'))
             return
         src = source_of(game)
         if src is None:
-            self.flash("Source de ce jeu indisponible.")
+            self.flash(t('Source de ce jeu indisponible.'))
             return
         self.current = game
         self.viewer_open = self.qam_open = False
@@ -84,7 +85,7 @@ class LaunchMixin:
     def start_game(self, game):
         cmd = source_of(game).launch_cmd(game)
         if not run_detached(cmd):
-            self.flash(f"Impossible de lancer {cmd[0]}.")
+            self.flash(t('Impossible de lancer {}.', cmd[0]))
             self.set_state("menu")
             return
         self.set_state("starting")

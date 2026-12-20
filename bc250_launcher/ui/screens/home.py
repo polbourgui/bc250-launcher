@@ -4,6 +4,7 @@ import pygame
 from ...system.stats import game_key
 from ...ui.fmt import fmt_ago, fmt_playtime
 from ...modules.save_info import save_info
+from ...i18n import t
 
 
 class HomeMixin:
@@ -13,8 +14,8 @@ class HomeMixin:
         area = self.content_rect()
         recent = self.recent_games()
         if not recent:
-            self.text(self.f_h2, "Aucun jeu trouvé", self.c["text"], center=area.center)
-            self.text(self.f_small, "Ajoute un jeu dans ~/Jeux/PS5 puis Réglages → Actualiser",
+            self.text(self.f_h2, t('Aucun jeu trouvé'), self.c["text"], center=area.center)
+            self.text(self.f_small, t('Ajoute un jeu dans {} puis Réglages → Actualiser', self.dirs_label("kyty").split(", ")[0]),
                       self.c["dim"], center=(area.centerx, area.centery + int(50 * s)))
             return
         g = recent[0]
@@ -44,19 +45,19 @@ class HomeMixin:
             self.img_cache[vkey] = veil
         self.screen.blit(veil, hero)
         x = hero.left + int(48 * s)
-        self.text(self.f_tiny, "REPRENDRE" if st["last"] else "À DÉCOUVRIR", self.c["accent"],
+        self.text(self.f_tiny, t('REPRENDRE') if st["last"] else t('À DÉCOUVRIR'), self.c["accent"],
                   topleft=(x, hero.top + int(44 * s)))
         tr = self.text(self.f_hero, self.fit(self.f_hero, g.title, int(hero.w * 0.6)), self.c["text"], True,
                        topleft=(x, hero.top + int(74 * s)))
         self.badge(g, tr.right + int(18 * s), tr.centery)
         y = tr.bottom + int(18 * s)
-        line = (f"{fmt_playtime(st['total'])} de jeu  ·  dernière session {fmt_ago(st['last'])}"
-                if st["total"] else "Pas encore joué depuis ce menu")
+        line = (t('{} de jeu  ·  dernière session {}', fmt_playtime(st['total']), fmt_ago(st['last']))
+                if st["total"] else t('Pas encore joué depuis ce menu'))
         self.text(self.f_row, line, self.c["text"], True, topleft=(x, y))
         y += int(46 * s)
         info = save_info(g)
         if info:
-            self.text(self.f_small, f"SAUVEGARDE · {fmt_ago(info['date']).upper()}", self.c["dim"], True,
+            self.text(self.f_small, t('SAUVEGARDE · {}', fmt_ago(info['date']).upper()), self.c["dim"], True,
                       topleft=(x, y))
             y += int(32 * s)
             if info["quest"]:
@@ -66,7 +67,7 @@ class HomeMixin:
         by = hero.bottom - int(110 * s)
         play = pygame.Rect(x, by, int(260 * s), int(72 * s))
         det = pygame.Rect(play.right + int(18 * s), by, int(220 * s), int(72 * s))
-        for k, (r, label) in enumerate(((play, "▶  Jouer"), (det, "Détails"))):
+        for k, (r, label) in enumerate(((play, t('▶  Jouer')), (det, t('Détails')))):
             base = self.c["accent"] if k == 0 else self.c["row"]
             self.rr(base, r, 12, alpha=255 if k == 0 else 220)
             self.text(self.f_h2, label, self.label_color(base) if k == 0 else self.c["text"], center=r.center)
@@ -77,7 +78,7 @@ class HomeMixin:
         row = recent[1:]
         if row:
             ry = hero.bottom + int(36 * s)
-            self.section("Récemment joués", area.left, ry)
+            self.section(t('Récemment joués'), area.left, ry)
             size, gap = int(190 * s), int(24 * s)
             start = max(0, self.home_col - (area.width // (size + gap)) + 1) if self.home_row == 1 else 0
             off = round(self.ease("home.row", start * (size + gap)))

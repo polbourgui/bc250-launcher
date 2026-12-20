@@ -8,6 +8,7 @@ from ..paths import CACHE, EMU, KYTY_CONF, KYTY_LOG_DIR, RUN_CMD
 from ..config import atomic_write, read_text
 from ..model import Game
 from .base import Source, shorten
+from ..i18n import N, t
 
 # ~/Games/PS5 : convention des paquets MastaG ; ~/Jeux/PS5 : dossier historique de Kyty minimal
 DEFAULT_DIRS = ("~/Games/PS5", "~/Jeux/PS5")
@@ -16,24 +17,24 @@ DEFAULT_DIRS = ("~/Games/PS5", "~/Jeux/PS5")
 # --------------------------------------------------------------- réglages Kyty
 # fichier : menu / env (lignes CLÉ=valeur) ou vblank (une valeur). "" = par défaut (ligne retirée).
 SETTINGS = [
-    dict(file="menu", key="KYTY_UPSCALER", label="Mise à l'échelle",
-         help="game = TAA d'origine du jeu",
-         choices=[("", "Par défaut"), ("game", "Jeu (TAA)")]),
-    dict(file="menu", key="KYTY_FRAMEGEN", label="Génération d'images",
-         help="Pour écrans 120 Hz et plus",
-         choices=[("", "Par défaut"), ("off", "Désactivée"), ("fsr3", "FSR 3")]),
-    dict(file="menu", key="KYTY_FLIP_RATE", label="Limite d'images",
-         help="1 = jeu à 30 i/s (doublé par la génération d'images)",
-         choices=[("", "Par défaut"), ("0", "Aucune"), ("1", "Moitié")]),
-    dict(file="vblank", key=None, label="Fréquence de l'écran",
-         help="Doit correspondre à ton écran",
-         choices=[("", "Par défaut"), ("60", "60 Hz"), ("120", "120 Hz"), ("144", "144 Hz")]),
-    dict(file="env", key="KYTY_THREAD_RT", label="Priorité temps réel",
-         help="Moins de saccades ; repasser à Normale si gel",
-         choices=[("", "Par défaut"), ("0", "Normale"), ("1", "Temps réel")]),
-    dict(file="env", key="KYTYPS5_LOG", label="Journal de l'émulateur",
-         help="Désactivé = un peu plus fluide, mais pas de log en cas de crash",
-         choices=[("", "Par défaut"), ("1", "Activé"), ("0", "Désactivé")]),
+    dict(file="menu", key="KYTY_UPSCALER", label=N("Mise à l'échelle"),
+         help=N("game = TAA d'origine du jeu"),
+         choices=[("", N("Par défaut")), ("game", N("Jeu (TAA)"))]),
+    dict(file="menu", key="KYTY_FRAMEGEN", label=N("Génération d'images"),
+         help=N("Pour écrans 120 Hz et plus"),
+         choices=[("", N("Par défaut")), ("off", N("Désactivée")), ("fsr3", "FSR 3")]),
+    dict(file="menu", key="KYTY_FLIP_RATE", label=N("Limite d'images"),
+         help=N("1 = jeu à 30 i/s (doublé par la génération d'images)"),
+         choices=[("", N("Par défaut")), ("0", N("Aucune")), ("1", N("Moitié"))]),
+    dict(file="vblank", key=None, label=N("Fréquence de l'écran"),
+         help=N("Doit correspondre à ton écran"),
+         choices=[("", N("Par défaut")), ("60", "60 Hz"), ("120", "120 Hz"), ("144", "144 Hz")]),
+    dict(file="env", key="KYTY_THREAD_RT", label=N("Priorité temps réel"),
+         help=N("Moins de saccades ; repasser à Normale si gel"),
+         choices=[("", N("Par défaut")), ("0", N("Normale")), ("1", N("Temps réel"))]),
+    dict(file="env", key="KYTYPS5_LOG", label=N("Journal de l'émulateur"),
+         help=N("Désactivé = un peu plus fluide, mais pas de log en cas de crash"),
+         choices=[("", N("Par défaut")), ("1", N("Activé")), ("0", N("Désactivé"))]),
 ]
 
 # Patchs mutuellement exclusifs (activer l'un coupe les autres du groupe)
@@ -199,7 +200,7 @@ class KytySource(Source):
         subprocess.run(["pkill", "-KILL" if force else "-TERM", "-x", "kyty_emulator"])
 
     def fail_hint(self, game):
-        return f" Journal : {shorten(KYTY_LOG_DIR)}"
+        return t(' Journal : {}', shorten(KYTY_LOG_DIR))
 
 
 def kyty_version():

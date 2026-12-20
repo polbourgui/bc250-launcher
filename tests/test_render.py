@@ -1,4 +1,8 @@
-"""Rend chaque écran du menu en PNG dans tests/out/ (à regarder après chaque changement visuel)."""
+"""Rend chaque écran du menu en PNG dans tests/out/ (à regarder après chaque changement visuel).
+
+Variantes (tests/run_all.sh) : BC250_TEST_LANG=en, BC250_LAUNCHER_SIZE=1920x1080, BC250_RENDER_PAD=playstation
+(glyphes), BC250_RENDER_SUFFIX=_en (nom des images), BC250_RENDER_ONLY=home,settings (sous-ensemble).
+"""
 from harness import load_menu, new_menu, OUT, cleanup
 import os
 
@@ -10,8 +14,12 @@ import time  # noqa: E402
 _strftime = time.strftime
 time.strftime = lambda fmt, *t: "20:30" if fmt == "%H:%M" and not t else _strftime(fmt, *t)
 
+SUFFIX = os.environ.get("BC250_RENDER_SUFFIX", "")
+ONLY = set(filter(None, os.environ.get("BC250_RENDER_ONLY", "").split(",")))
 m = new_menu(km)
 m.conf["anim"] = False          # images nettes, sans transition en cours
+if os.environ.get("BC250_RENDER_PAD"):
+    m.conf["buttons"] = os.environ["BC250_RENDER_PAD"]
 
 
 def k(*bs):
@@ -20,10 +28,12 @@ def k(*bs):
 
 
 def shot(name):
+    if ONLY and name not in ONLY:
+        return
     for _ in range(8):
         m.load_thumbs()
         m.draw()
-    pygame.image.save(m.screen, os.path.join(OUT, f"{name}.png"))
+    pygame.image.save(m.screen, os.path.join(OUT, f"{name}{SUFFIX}.png"))
     print("  ", name)
 
 
@@ -37,7 +47,7 @@ try:
     k("left", "down"); shot("captures")
     k("right", "a"); shot("viewer"); k("b")
     k("left", "down"); shot("settings")
-    k("right", *["down"] * 5); shot("settings_updates")
+    k("right", *["down"] * 8); shot("settings_updates")
     k("down", "a"); shot("storage"); k("b")
     k(*["down"] * 4); shot("settings_sources")
     k("start"); shot("qam"); k("b")

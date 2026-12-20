@@ -1,31 +1,33 @@
-"""Mise en forme des durées, dates, tailles et versions."""
+"""Mise en forme des durées, dates, tailles et versions (selon la langue)."""
 import re
 import time
+
+from ..i18n import lang, t
 
 
 def fmt_playtime(sec):
     sec = int(sec)
     if sec < 60:
-        return "moins d'une minute"
+        return t("moins d'une minute")
     h, m = sec // 3600, sec % 3600 // 60
-    return f"{h} h {m:02d}" if h else f"{m} min"
+    return t("{} h {:02d}", h, m) if h else t("{} min", m)
 
 
 def fmt_ago(ts):
     if not ts:
-        return "jamais"
+        return t("jamais")
     d = time.time() - ts
     if d < 120:
-        return "à l'instant"
+        return t("à l'instant")
     if d < 3600:
-        return f"il y a {int(d // 60)} min"
+        return t("il y a {} min", int(d // 60))
     if d < 86400:
-        return f"il y a {int(d // 3600)} h"
+        return t("il y a {} h", int(d // 3600))
     if d < 2 * 86400:
-        return "hier"
+        return t("hier")
     if d < 30 * 86400:
-        return f"il y a {int(d // 86400)} jours"
-    return time.strftime("le %d/%m/%Y", time.localtime(ts))
+        return t("il y a {} jours", int(d // 86400))
+    return time.strftime(t("le %d/%m/%Y"), time.localtime(ts))
 
 
 def fmt_clock(sec):
@@ -35,12 +37,13 @@ def fmt_clock(sec):
 
 def fmt_size(b):
     if b >= 10 * 2**30:
-        return f"{b / 2**30:.0f} Go"
+        return t("{} Go", f"{b / 2**30:.0f}")
     if b >= 2**30:
-        return f"{b / 2**30:.1f} Go".replace(".", ",")
+        v = f"{b / 2**30:.1f}"
+        return t("{} Go", v.replace(".", ",") if lang() == "fr" else v)
     if b >= 2**20:
-        return f"{b / 2**20:.0f} Mo"
-    return f"{b / 2**10:.0f} Ko" if b else "0"
+        return t("{} Mo", f"{b / 2**20:.0f}")
+    return t("{} Ko", f"{b / 2**10:.0f}") if b else "0"
 
 
 def short_ver(v):

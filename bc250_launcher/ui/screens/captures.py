@@ -2,6 +2,7 @@
 import os
 
 import pygame
+from ...i18n import t
 
 
 class CapturesMixin:
@@ -47,12 +48,12 @@ class CapturesMixin:
     def draw_captures(self):
         s = self.s
         area = self.content_rect()
-        self.text(self.f_h1, "Captures", self.c["text"], topleft=(area.left, int(48 * s)))
-        self.text(self.f_small, f"{len(self.captures_all)} capture(s)  ·  en jeu : bouton Create", self.c["dim"],
+        self.text(self.f_h1, t("Captures"), self.c["text"], topleft=(area.left, int(48 * s)))
+        self.text(self.f_small, t('{} capture(s)  ·  en jeu : bouton {}', len(self.captures_all), self.bname("BACK")), self.c["dim"],
                   topleft=(area.left + int(260 * s), int(64 * s)))
         if not self.captures_all:
-            self.text(self.f_h2, "Aucune capture pour l'instant", self.c["text"], center=area.center)
-            self.text(self.f_small, "Pendant une partie PS5, appuie sur Create (le bouton de partage).",
+            self.text(self.f_h2, t("Aucune capture pour l'instant"), self.c["text"], center=area.center)
+            self.text(self.f_small, t('Pendant une partie PS5, appuie sur {} (le bouton de partage).', self.bname("BACK")),
                       self.c["dim"], center=(area.centerx, area.centery + int(48 * s)))
             return
         self.cap_i = min(self.cap_i, len(self.captures_all) - 1)
@@ -85,4 +86,4 @@ class CapturesMixin:
         self.text(self.f_row, f"{self.viewer_i + 1} / {len(self.viewer_list)}", (200, 200, 200),
                   midright=(self.W - int(40 * s), top.centery))
         if not (self.qam_open or self.confirm):
-            self.hints([("+", "Précédente / suivante"), ("X", "Supprimer"), ("B", "Retour")])
+            self.hints([("+", t('Précédente / suivante')), ("X", t('Supprimer')), ("B", t('Retour'))])

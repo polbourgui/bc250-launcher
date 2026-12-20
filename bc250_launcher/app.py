@@ -10,9 +10,9 @@ import time
 import pygame
 from pygame._sdl2 import controller as sdlctl
 
-from .paths import HOME, QUIT_HOLD_S, REQUEST, RUNTIME
+from .paths import CONF, HOME, QUIT_HOLD_S, REQUEST, RUNTIME
 from .ui.theme import THEME_KEYS, hex_rgb, load_themes
-from .config import load_menu_conf
+from .config import load_menu_conf, save_menu_conf
 from .sources import scan_all, source_of
 from .sources.kyty import kyty_version
 from .sources.steam import steam_running, steam_tile
@@ -40,6 +40,7 @@ from .ui.screens.captures import CapturesMixin
 from .ui.screens.settings import SettingsMixin
 from .ui.screens.game import GameMixin
 from .ui.screens.dialogs import DialogsMixin
+from .i18n import set_lang, t
 
 
 class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMixin, LaunchMixin, WidgetsMixin, FrameMixin, HomeMixin, LibraryMixin, CapturesMixin, SettingsMixin, GameMixin, DialogsMixin):
@@ -50,24 +51,16 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         sdlctl.init()
         pygame.mouse.set_visible(False)
         windowed = bool(os.environ.get("BC250_LAUNCHER_WINDOWED") or os.environ.get("KYTY_MENU_WINDOWED"))
-        self.display = pygame.display.set_mode((1280, 720) if windowed else (0, 0),
-                                               0 if windowed else pygame.FULLSCREEN)
+        size = window_size(os.environ.get("BC250_LAUNCHER_SIZE", ""))
+        self.display = pygame.display.set_mode(size if windowed else (0, 0), 0 if windowed else pygame.FULLSCREEN)
         pygame.display.set_caption("BC-250 Launcher")
-        self.W, self.H = self.display.get_size()
-        # dessin sur une image opaque recopiée d'un bloc (Wayland : sinon textes en rectangles pleins)
-        self.screen = pygame.Surface((self.W, self.H), 0, 32)
-        self.s = s = self.H / 1080
-        fam = "notosans,dejavusans,sans"
-        self.f_hero = pygame.font.SysFont(fam, int(68 * s), bold=True)
-        self.f_h1 = pygame.font.SysFont(fam, int(46 * s), bold=True)
-        self.f_h2 = pygame.font.SysFont(fam, int(32 * s), bold=True)
-        self.f_row = pygame.font.SysFont(fam, int(28 * s))
-        self.f_rowb = pygame.font.SysFont(fam, int(28 * s), bold=True)
-        self.f_small = pygame.font.SysFont(fam, int(23 * s))
-        self.f_tiny = pygame.font.SysFont(fam, int(19 * s), bold=True)
-        self.f_icon = pygame.font.SysFont("dejavusans,notosanssymbols2,notosanssymbols,sans", int(30 * s))
-        self.img_cache, self.thumb_cache, self.thumb_queue = {}, {}, []
         self.conf = load_menu_conf()
+        if "lang" not in self.conf and os.path.isdir(os.path.join(CONF, "kyty-menu")):
+            self.conf["lang"] = "fr"        # ancien Kyty minimal (tout en français) : pas de bascule en anglais
+            save_menu_conf(self.conf)
+        set_lang(self.conf.get("lang", "auto"))
+        self.img_cache, self.thumb_cache, self.thumb_queue = {}, {}, []
+        self.setup_geometry()
         self.themes = load_themes()
         self.theme_name = self.conf.get("theme", "Steam Deck")
         if self.theme_name not in self.themes:
@@ -76,6 +69,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.stats = Stats()
         self.kyty_ver = kyty_version()
         self.controllers, self.held, self.dir_held, self.stick = {}, set(), {}, {}
+        self.pad_families, self.last_pad = {}, None    # instance SDL -> famille (glyphes)
         self.combo_since = None
         self.create_at, self.create_combo = 0.0, False
         # stockage, mises à jour, veille
@@ -124,10 +118,36 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         self.disk_short = ""
         self.refresh()
 
+    # ------------------------------------------------------------ écran
+    def setup_geometry(self):
+        """Taille de l'image, échelle et polices d'après l'écran réel et la marge TV (overscan, en %)."""
+        dw, dh = self.display.get_size()
+        o = self.conf.get("overscan", 0) / 100
+        self.W, self.H = int(dw * (1 - 2 * o)) // 2 * 2, int(dh * (1 - 2 * o)) // 2 * 2
+        self.ox, self.oy = (dw - self.W) // 2, (dh - self.H) // 2
+        # dessin sur une image opaque recopiée d'un bloc (Wayland : sinon textes en rectangles pleins)
+        self.screen = pygame.Surface((self.W, self.H), 0, 32)
+        self.s = s = self.H / 1080
+        fam = "notosans,dejavusans,sans"
+        self.f_hero = pygame.font.SysFont(fam, int(68 * s), bold=True)
+        self.f_h1 = pygame.font.SysFont(fam, int(46 * s), bold=True)
+        self.f_h2 = pygame.font.SysFont(fam, int(32 * s), bold=True)
+        self.f_row = pygame.font.SysFont(fam, int(28 * s))
+        self.f_rowb = pygame.font.SysFont(fam, int(28 * s), bold=True)
+        self.f_small = pygame.font.SysFont(fam, int(23 * s))
+        self.f_tiny = pygame.font.SysFont(fam, int(19 * s), bold=True)
+        self.f_icon = pygame.font.SysFont("dejavusans,notosanssymbols2,notosanssymbols,sans", int(30 * s))
+        self.img_cache.clear()
+        self.thumb_cache.clear()
+        self.anim = {}
+        self.fade_from = None
+        if hasattr(self, "c"):
+            self.apply_theme()
+
     # ------------------------------------------------------------ thème
     def apply_theme(self):
-        t = self.themes[self.theme_name]
-        self.c = {k: hex_rgb(t[k]) for k in THEME_KEYS}
+        th = self.themes[self.theme_name]
+        self.c = {k: hex_rgb(th[k]) for k in THEME_KEYS}
         self.bg = pygame.Surface((self.W, self.H), 0, 32)
         top, bot = self.c["bg2"], self.c["bg"]
         for y in range(self.H):
@@ -141,21 +161,21 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
         games = scan_all(self.conf)
         metas = [threading.Thread(target=source_of(g).load_meta, args=(g,), daemon=True) for g in games
                  if source_of(g).has_meta]
-        for t in metas:
-            t.start()
+        for th in metas:
+            th.start()
         self.steam_ui = steam_tile()
         self.games = games
 
         def sizes():
-            for t in metas:
-                t.join()            # l'identifiant du jeu sert à trouver ses sauvegardes
+            for th in metas:
+                th.join()            # l'identifiant du jeu sert à trouver ses sauvegardes
             measure_sizes(games)
         threading.Thread(target=sizes, daemon=True).start()
         self.captures_all = list_captures()
         try:
             du = shutil.disk_usage(HOME)
-            self.disk_free = f"{du.free / 2**30:.0f} Go libres sur {du.total / 2**30:.0f} Go"
-            self.disk_short = f"{du.free / 2**30:.0f} Go libres"
+            self.disk_free = t('{:.0f} Go libres sur {:.0f} Go', du.free / 2**30, du.total / 2**30)
+            self.disk_short = t('{:.0f} Go libres', du.free / 2**30)
             self.du = du
         except OSError:
             self.disk_free = self.disk_short = "?"
@@ -207,7 +227,7 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                 self.set_state("menu")
             elif now - self.state_since > timeout:
                 self.set_state("menu")
-                self.flash("Le jeu n'a pas démarré." + src.fail_hint(self.current), 10)
+                self.flash(t("Le jeu n'a pas démarré.") + src.fail_hint(self.current), 10)
         elif self.state in ("running", "quitting"):
             if self.current.kind == "steamui" and self.state == "running":
                 self.track_steam()
@@ -273,6 +293,15 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
                 clock.tick(60 if self.animating else 30)
 
 
+def window_size(spec):
+    """BC250_LAUNCHER_SIZE=1920x1080 (fenêtre, tests) ; 1280x720 par défaut."""
+    try:
+        w, h = (int(v) for v in spec.lower().split("x"))
+        return (w, h) if w > 0 and h > 0 else (1280, 720)
+    except ValueError:
+        return (1280, 720)
+
+
 RESTART = 75   # code de sortie non nul : la boucle de labwc/autostart relance le launcher
 
 
@@ -291,10 +320,9 @@ def main():
         return 0
     if sys.argv[1:] == ["--migrate"]:
         r = migrate.run(force=True)
-        print(f"Migration depuis kyty-menu : {r['copied']} fichier(s) copié(s), "
-              f"{r['kept']} déjà présent(s) (gardés), {len(r['errors'])} erreur(s).")
+        print(t('Migration depuis kyty-menu : {} fichier(s) copié(s), {} déjà présent(s) (gardés), {} erreur(s).', r['copied'], r['kept'], len(r['errors'])))
         for e in r["errors"]:
             print("  ", e)
-        print("Journal :", migrate.LOG)
+        print(t('Journal :'), migrate.LOG)
         return 1 if r["errors"] else 0
     return Menu().run()

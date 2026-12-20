@@ -1,6 +1,8 @@
 """Briques de dessin : textes, rectangles arrondis, tuiles, glyphes, aides."""
 import pygame
 
+from .glyphs import SHAPES, label as glyph_label
+
 
 class WidgetsMixin:
     # ------------------------------------------------------------ primitives de dessin
@@ -43,20 +45,50 @@ class WidgetsMixin:
         knob = h // 2 - int(4 * s)
         pygame.draw.circle(self.screen, (255, 255, 255), (r.right - h // 2 if on else r.left + h // 2, r.centery), knob)
 
-    def glyph(self, label, x, cy):
+    def bname(self, btn):
+        """Nom d'un bouton en toutes lettres pour les phrases (PS, Create, Guide…)."""
+        return glyph_label(self.pad_family(), btn)
+
+    def glyph_size(self, btn):
         s = self.s
-        btn, txt = label
+        lab = glyph_label(self.pad_family(), btn)
+        if lab in SHAPES or len(lab) <= 2:
+            return int(32 * s)
+        return self.f_tiny.size(lab)[0] + int(16 * s)
+
+    def glyph(self, item, x, cy):
+        s = self.s
+        btn, txt = item
+        lab = glyph_label(self.pad_family(), btn)
         rad = int(16 * s)
-        if len(btn) > 2:
-            r = pygame.Rect(0, 0, self.f_tiny.size(btn)[0] + int(16 * s), 2 * rad)
+        ink = self.c["bg"]
+        if lab in SHAPES or len(lab) <= 2:
+            c = (x + rad, cy)
+            pygame.draw.circle(self.screen, self.c["text"], c, rad)
+            k, w = int(7 * s), max(2, int(2.6 * s))
+            if btn == "+":                       # croix directionnelle
+                a, b = int(9 * s), int(3 * s)
+                pygame.draw.rect(self.screen, ink, (c[0] - a, c[1] - b, 2 * a, 2 * b))
+                pygame.draw.rect(self.screen, ink, (c[0] - b, c[1] - a, 2 * b, 2 * a))
+            elif lab == "cross":
+                pygame.draw.line(self.screen, ink, (c[0] - k, c[1] - k), (c[0] + k, c[1] + k), w)
+                pygame.draw.line(self.screen, ink, (c[0] - k, c[1] + k), (c[0] + k, c[1] - k), w)
+            elif lab == "circle":
+                pygame.draw.circle(self.screen, ink, c, k + 1, w)
+            elif lab == "square":
+                pygame.draw.rect(self.screen, ink, (c[0] - k, c[1] - k, 2 * k, 2 * k), w)
+            elif lab == "triangle":
+                pygame.draw.polygon(self.screen, ink, [(c[0], c[1] - k - 1), (c[0] - k - 1, c[1] + k - 1),
+                                                       (c[0] + k + 1, c[1] + k - 1)], w)
+            else:
+                self.text(self.f_tiny, lab, ink, center=c)
+            x2 = x + 2 * rad
+        else:
+            r = pygame.Rect(0, 0, self.f_tiny.size(lab)[0] + int(16 * s), 2 * rad)
             r.midleft = (x, cy)
             pygame.draw.rect(self.screen, self.c["text"], r, border_radius=rad)
-            self.text(self.f_tiny, btn, self.c["bg"], center=r.center)
+            self.text(self.f_tiny, lab, ink, center=r.center)
             x2 = r.right
-        else:
-            pygame.draw.circle(self.screen, self.c["text"], (x + rad, cy), rad)
-            self.text(self.f_tiny, btn, self.c["bg"], center=(x + rad, cy))
-            x2 = x + 2 * rad
         r = self.text(self.f_small, txt, self.c["text"], midleft=(x2 + int(10 * s), cy))
         return r.right + int(34 * s)
 
@@ -66,8 +98,7 @@ class WidgetsMixin:
         self.rr(self.c["bg"], bar, 0, alpha=230)
         widths = 0
         for btn, txt in items:
-            bw = (self.f_tiny.size(btn)[0] + int(16 * s)) if len(btn) > 2 else int(32 * s)
-            widths += bw + int(10 * s) + self.f_small.size(txt)[0] + int(34 * s)
+            widths += self.glyph_size(btn) + int(10 * s) + self.f_small.size(txt)[0] + int(34 * s)
         x = self.W - int(40 * s) - widths
         for it in items:
             x = self.glyph(it, x, bar.centery)

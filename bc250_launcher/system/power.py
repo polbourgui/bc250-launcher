@@ -7,7 +7,15 @@ import time
 from ..config import save_menu_conf
 from ..launch.runner import run_detached
 from ..modules.captures import list_captures
-from ..ui.constants import SLEEP_CHOICES
+from ..ui.constants import SLEEP_CHOICES, LANG_CHOICES, OVERSCAN_CHOICES
+from ..i18n import set_lang, t
+from ..ui.glyphs import FAMILIES
+
+
+
+def cycle(options, cur, step):
+    i = options.index(cur) if cur in options else 0
+    return options[(i + step) % len(options)]
 
 
 class SystemMixin:
@@ -30,7 +38,7 @@ class SystemMixin:
         try:
             os.remove(path)
         except OSError as e:
-            self.flash(f"Suppression impossible : {e}")
+            self.flash(t('Suppression impossible : {}', e))
             return
         self.captures_all = list_captures()
         if self.game:
@@ -42,7 +50,7 @@ class SystemMixin:
             self.gsel = min(self.gsel, max(0, len(self.game_caps) - 1))
         if not self.viewer_list:
             self.viewer_open = False
-        self.flash("Capture supprimée.", 2)
+        self.flash(t('Capture supprimée.'), 2)
 
     # ------------------------------------------------------------ actions système
     def obs_running(self):
@@ -52,12 +60,12 @@ class SystemMixin:
         if self.obs_running():
             subprocess.run(["pkill", "-x", "obs"])
             self.obs_on = False
-            self.flash("OBS arrêté.", 3)
+            self.flash(t('OBS arrêté.'), 3)
         elif shutil.which("obs") and run_detached(["obs", "--minimize-to-tray"]):
             self.obs_on = True
-            self.flash("OBS lancé en arrière-plan (sortie NDI).", 4)
+            self.flash(t('OBS lancé en arrière-plan (sortie NDI).'), 4)
         else:
-            self.flash("OBS introuvable.", 4)
+            self.flash(t('OBS introuvable.'), 4)
 
     def home(self):
         h = self.conf.get("home", "steam")
@@ -93,6 +101,22 @@ class SystemMixin:
             self.conf["theme"] = self.theme_name
             save_menu_conf(self.conf)
             return
+        if action == "lang":
+            cur = self.conf.get("lang", "auto")
+            self.conf["lang"] = cycle(LANG_CHOICES, cur, step)
+            set_lang(self.conf["lang"])
+            save_menu_conf(self.conf)
+            return
+        if action == "buttons":
+            opts = ["auto"] + FAMILIES
+            self.conf["buttons"] = cycle(opts, self.conf.get("buttons", "auto"), step)
+            save_menu_conf(self.conf)
+            return
+        if action == "overscan":
+            self.conf["overscan"] = cycle(OVERSCAN_CHOICES, self.conf.get("overscan", 0), step)
+            save_menu_conf(self.conf)
+            self.setup_geometry()
+            return
         if action == "steam_shortcuts":
             self.conf["steam_shortcuts"] = not self.conf.get("steam_shortcuts")
             save_menu_conf(self.conf)
@@ -103,11 +127,11 @@ class SystemMixin:
             save_menu_conf(self.conf)
             return
         if action == "dirs":
-            self.flash("Dossiers : clé « dirs » de ~/.config/bc250-launcher/config.json, puis Actualiser.", 6)
+            self.flash(t('Dossiers : clé « dirs » de ~/.config/bc250-launcher/config.json, puis Actualiser.'), 6)
             return
         if action == "refresh":
             self.refresh()
-            self.flash(f"{len(self.games)} jeu(x) trouvé(s).", 3)
+            self.flash(t('{} jeu(x) trouvé(s).', len(self.games)), 3)
             return
         if not confirmed:
             return self.ask(action)
