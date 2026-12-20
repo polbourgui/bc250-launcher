@@ -1,0 +1,12 @@
+{
+  "bios_version": "P3.00",
+  "kernel": "7.3.9-2.523-cachyos-bc250",
+  "layout_mismatch_suspected": true,
+  "metrics": {"sclk": {"raw": "0: 350Mhz \n1: 7058Mhz *\n2: 2230Mhz", "status": "invalid", "unit": "MHz", "value": null},
+              "temperature": {"raw": "0", "status": "invalid", "unit": "°C", "value": null}},
+  "metrics_decode": "patched-eight-core",
+  "physical_cores": 8,
+  "recommendation": "enable_smu_reporting_patch",
+  "schema_version": 1,
+  "status": "invalid"
+}

@@ -1,0 +1,9 @@
+#!/bin/bash
+# Faux systemctl : « show <unité> » lit .test-data/systemctl.txt ; le reste (reboot, poweroff…) est seulement noté.
+if [ "$1" = show ]; then
+    line=$(grep -F "$2 " "$HOME/.test-data/systemctl.txt")
+    if [ -z "$line" ]; then echo "LoadState=not-found"; echo "ActiveState=inactive"; exit 0; fi
+    for kv in ${line#* }; do echo "$kv"; done
+    exit 0
+fi
+echo "systemctl $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"

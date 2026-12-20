@@ -1,0 +1,1 @@
+BOOT_IMAGE=/@/boot/vmlinuz-linux-cachyos-bc250 root=UUID=a36854f7 rw rootflags=subvol=@ nowatchdog nvme_load=YES splash loglevel=3 ttm.pages_limit=3670016 amdgpu.sched_policy=2 amdgpu.vm_update_mode=0 amdgpu.bc250_cc_write_mode=3 amdgpu.bc250_gfx_eop_events=2 amdgpu.cwsr_enable=0

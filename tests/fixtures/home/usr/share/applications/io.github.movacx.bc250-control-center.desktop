@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=BC250 Control Center
+Comment=Tableau de bord et réglages de la BC-250
+Exec=bc250-control-center
+Icon=io.github.movacx.bc250-control-center
+Categories=System;Settings;

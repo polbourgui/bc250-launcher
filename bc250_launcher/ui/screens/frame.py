@@ -101,6 +101,8 @@ class FrameMixin:
             self.text(self.f_rowb if active else self.f_row, t(label), col, midleft=(r.left + int(80 * s), r.centery))
             if pid == "settings" and self.upd["status"] == "available" and self.upd.get("mastag"):
                 pygame.draw.circle(self.screen, self.c["accent"], (r.right - int(26 * s), r.centery), int(7 * s))
+            if pid == "bc250" and self.bc.data.get("warning"):         # noyau BC-250 absent, paramètres ignorés
+                pygame.draw.circle(self.screen, self.c["warn"], (r.right - int(26 * s), r.centery), int(7 * s))
         # bas de la barre : heure, IP, OBS
         lines = []                     # retouche « Barre latérale épurée » : heure et adresse facultatives
         if self.look["sidebar_clock"]:
@@ -117,7 +119,8 @@ class FrameMixin:
 
     def draw_main(self):
         {"home": self.draw_home, "library": self.draw_library,
-         "captures": self.draw_captures, "settings": self.draw_settings}[self.page]()
+         "captures": self.draw_captures, "settings": self.draw_settings,
+         "bc250": self.draw_bc250}[self.page]()
         self.draw_sidebar()
         if not self.any_overlay():
             if self.focus == "side":
@@ -128,4 +131,5 @@ class FrameMixin:
                     "library": [("L1R1", t('Filtre')), ("A", t('Détails')), ("Y", t('Jouer')), ("OPT", t('Accès rapide'))],
                     "captures": [("A", t('Voir')), ("X", t('Supprimer')), ("OPT", t('Accès rapide'))],
                     "settings": [("A", t('Changer')), ("OPT", t('Accès rapide'))],
+                    "bc250": [("A", t('Choisir')), ("+", t('Changer')), ("OPT", t('Accès rapide'))],
                 }[self.page])

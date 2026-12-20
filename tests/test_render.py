@@ -68,6 +68,7 @@ try:
     m.open_game(next(g for g in m.games if g.appid == "kodi.desktop")); shot("game_app"); k("b")
     m.do_system("apps"); k("down"); shot("apps"); m.apps_open = False
     m.do_system("look"); k("down", "down", "a"); shot("look"); k("a", "b")
+    m.page, m.focus, m.bc_i = "bc250", "content", 0; shot("center"); m.page = "settings"
     m.ask("poweroff"); shot("confirm"); k("b")
     m.upd = {"status": "available", "others": 4, "reboot": True, "checked": 0,
              "mastag": [("kytyps5-native-git", "20261218.r5691.g25e839f-173", "20261219.r5702.g8a1c3d0-174")]}

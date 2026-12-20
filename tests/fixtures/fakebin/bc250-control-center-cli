@@ -1,0 +1,3 @@
+#!/bin/bash
+# Faux CLI de BC250 Control Center : « --json telemetry » = relevé réel de la BC-250 (télémétrie SMU invalide)
+case " $* " in *" telemetry "*) cat "$HOME/.test-data/cc-telemetry.json" ;; *) exit 2 ;; esac

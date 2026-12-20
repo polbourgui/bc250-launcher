@@ -106,6 +106,9 @@ def load_menu(fake_sizes=True):
                                                            else "_US.UTF-8"),
         "XDG_DATA_DIRS": os.path.join(home, "usr/share"),     # applis et icônes « système » factices
         "BC250_TEST_BIN": bindir, "BC250_TEST_CALLS": os.path.join(home, "calls.log"),
+        # Centre BC-250 : sysfs, /proc et modules du noyau relevés sur une vraie BC-250 (tests/fixtures/home/.test-*)
+        "BC250_SYSFS": os.path.join(home, ".test-sys"), "BC250_PROCFS": os.path.join(home, ".test-proc"),
+        "BC250_MODULES_DIR": os.path.join(home, ".test-modules"),
     })
     os.environ.pop("WAYLAND_DISPLAY", None)      # pas de wlopm en test
     os.environ.pop("LC_ALL", None)

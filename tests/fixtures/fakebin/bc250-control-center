@@ -1,0 +1,4 @@
+#!/bin/bash
+# Faux BC250 Control Center (appli PyQt6) : reste ouvert BC250_FAKE_GAME_S secondes
+echo "bc250-control-center $*" >> "${BC250_TEST_CALLS:-/tmp/bc250-test-calls}"
+exec sleep "${BC250_FAKE_GAME_S:-3}"

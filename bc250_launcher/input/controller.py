@@ -150,4 +150,5 @@ class InputMixin:
         if self.focus == "side":
             return self.on_side(b)
         {"home": self.on_home, "library": self.on_library,
-         "captures": self.on_captures, "settings": self.on_settings}[self.page](b)
+         "captures": self.on_captures, "settings": self.on_settings,
+         "bc250": self.on_bc250}[self.page](b)

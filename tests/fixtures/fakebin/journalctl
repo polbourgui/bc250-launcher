@@ -1,0 +1,3 @@
+#!/bin/bash
+# Faux journalctl : journal du noyau relevé sur la BC-250 (tests/fixtures/home/.test-data/journal-k.txt)
+cat "$HOME/.test-data/journal-k.txt"

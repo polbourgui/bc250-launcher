@@ -2,6 +2,10 @@
 # transmet la session au portail de capture (OBS, NDI)
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
 mkdir -p "$HOME/.cache/bc250-launcher"
+# agent polkit : fenêtre de mot de passe des réglages de BC250 Control Center (aucun agent sinon dans labwc)
+for agent in /usr/lib/polkit-kde-authentication-agent-1 /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1; do
+  if [ -x "$agent" ]; then "$agent" >/dev/null 2>&1 & break; fi
+done
 (
   # Relance le launcher s'il plante ; un arrêt normal (code 0) ne le relance pas.
   while :; do

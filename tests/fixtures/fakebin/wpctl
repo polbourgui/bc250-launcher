@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Faux wpctl : état dans $HOME/.test-data/wpctl.json ; status (format de wpctl 1.6), set-default, set-volume, set-mute."""
+import json, os, sys
+path = os.path.join(os.environ["HOME"], ".test-data", "wpctl.json")
+st = json.load(open(path))
+a = sys.argv[1:]
+with open(os.environ.get("BC250_TEST_CALLS", "/tmp/bc250-test-calls"), "a") as f:
+    f.write("wpctl " + " ".join(a) + "\n")
+cur = next(s for s in st["sinks"] if s["id"] == st["default"])
+if a[:1] == ["status"]:
+    print("PipeWire 'pipewire-0' [1.6.12, paulb@cachyos-x8664, cookie:365796631]")
+    print(" └─ Clients:\n        33. WirePlumber                         [1.6.12, paulb@cachyos-x8664, pid:1009]\n")
+    print("Audio\n ├─ Devices:\n │      44. HD-Audio Generic                    [alsa]\n │\n ├─ Sinks:")
+    for s in st["sinks"]:
+        mark = "*" if s["id"] == st["default"] else " "
+        print(f" │  {mark}   {s['id']}. {s['name']} [vol: {s['volume']:.2f}{' MUTED' if s['muted'] else ''}]")
+    print(" │\n ├─ Sources:\n │\n ├─ Filters:\n │\n └─ Streams:\n\nVideo\n ├─ Devices:\n │\n ├─ Sinks:\n │\n └─ Streams:")
+    print("\nSettings\n └─ Default Configured Devices:\n         0. Audio/Sink    alsa_output.pci-0000_01_00.1.hdmi-stereo")
+elif a[:1] == ["set-default"]:
+    st["default"] = int(a[1])
+elif a[:1] == ["set-volume"]:
+    v = a[-1]
+    step = float(v[:-2]) / 100
+    cur["volume"] = round(min(1.0, max(0.0, cur["volume"] + (step if v.endswith("+") else -step))), 2)
+elif a[:1] == ["set-mute"]:
+    cur["muted"] = not cur["muted"]
+json.dump(st, open(path, "w"))

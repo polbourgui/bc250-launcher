@@ -16,6 +16,11 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
   `ttm.pages_limit=3670016 amdgpu.sched_policy=2 amdgpu.vm_update_mode=0 amdgpu.bc250_cc_write_mode=3
   amdgpu.bc250_gfx_eop_events=2 amdgpu.cwsr_enable=0 nowatchdog`. Les anciens `gfx_queues/tlb_flush_type/
   flush_by_runlist` (AppImage) ont été retirés. `bc250-fixes` installé, service `bc250-ksoftirqd-rt` activé.
+- Capteurs (relevé du 20/12/2026) : `amdgpu` hwmon **faux** (temp 0, PPT 1200 W, vddgfx 47 V ; le control center
+  dit `status: invalid`, `recommendation: enable_smu_reporting_patch`). Justes : `bc250_vrm` (VIN, puissances,
+  températures VRM CPU/GPU), `k10temp` (Tctl), `nct6686` (ventilateur « Pump Fan » ~1700 tr/min), `nvme`.
+  Installés : `bc250-control-center-git` 1.23.1, `cyan-skillfish-governor-smu` 0.4.15 (service actif), `kyty-lodhw`,
+  `polkit-kde-agent` (pas lancé dans labwc avant l'étape 10). Audio : une sortie HDMI « Philips FHDTV ».
 - Dépôts pacman de MastaG : `bc250-emulators` (kytyps5-native-git) et `bc250-cachyos` (noyau, Mesa, Proton).
 - **Noyau : toujours `linux-cachyos-bc250`** (`uname -r` finit par `-cachyos-bc250`). `linux-cachyos` (générique) et
   `linux-cachyos-lts` sont aussi installés. Piège vu le 20/12/2026 : après une mise à jour des noyaux (7.3.8 → 7.3.9),

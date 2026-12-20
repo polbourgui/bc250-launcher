@@ -1,0 +1,5 @@
+linux-cachyos-bc250 7.3.9-2.523
+kytyps5-native-git 20261219.r5820.g3524ab1-177
+mesa 3:26.3.2-2.521
+bc250-control-center-git 1.23.1.r155.g797e389-1
+cyan-skillfish-governor-smu 0.4.15-1

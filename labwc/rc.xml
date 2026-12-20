@@ -9,6 +9,7 @@
     <windowRule identifier="firefox*"><action name="Maximize"/></windowRule>
     <windowRule identifier="*obsproject*"><action name="Maximize"/></windowRule>
     <windowRule identifier="obs"><action name="Maximize"/></windowRule>
+    <windowRule identifier="*bc250*control*"><action name="Maximize"/></windowRule>
   </windowRules>
   <keyboard>
     <default/>

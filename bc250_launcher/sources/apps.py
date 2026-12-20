@@ -20,7 +20,7 @@ from .base import Source
 FLATPAK_EXPORTS = [os.path.join(DATA, "flatpak/exports/share"), "/var/lib/flatpak/exports/share"]
 # défauts (début d'identifiant .desktop, en minuscules) : proposés tant que rien n'est choisi
 DEFAULT_APPS = ("firefox", "vacuumtube", "rocks.shy.vacuumtube", "kodi", "tv.kodi.kodi", "com.obsproject.studio",
-                "obs", "bc250-control-center")
+                "obs", "bc250-control-center", "io.github.movacx.bc250-control-center")
 HIDDEN_APPS = ("steam.desktop", "bc250-launcher", "kyty-menu")      # déjà des sources ou ce launcher
 ICON_SIZES = ("512x512", "256x256", "192x192", "128x128", "96x96", "64x64", "48x48", "scalable")
 APP_START_TIMEOUT_S = 30
@@ -191,14 +191,18 @@ class AppsSource(Source):
         for i in self.chosen_ids(conf):
             if i not in self.all:
                 continue
-            path, e = self.all[i]
-            g = Game(path, source="apps")
-            g.kind, g.appid, g.title = "app", i, local_name(e) or i
-            g.icon_path = find_icon(e.get("Icon"))
-            g.art_fit = "contain"
-            games.append(g)
+            games.append(self.make_game(i))
         games.sort(key=lambda g: g.title.lower())
         return games
+
+    def make_game(self, i):
+        """Tuile d'une appli du catalogue (identifiant .desktop)."""
+        path, e = self.all[i]
+        g = Game(path, source="apps")
+        g.kind, g.appid, g.title = "app", i, local_name(e) or i
+        g.icon_path = find_icon(e.get("Icon"))
+        g.art_fit = "contain"
+        return g
 
     def launch_cmd(self, game, conf=None):
         e = parse_desktop(game.path)
