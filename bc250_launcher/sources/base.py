@@ -53,6 +53,14 @@ class Source:
     def stop(self, game, force=False):
         """Demande la fermeture du jeu (force = tuer)."""
 
+    def label(self, game):
+        """Nom court de la provenance (liste Stockage) : PS5, Steam, Epic Games…"""
+        return self.platform
+
+    def badge(self, game):
+        """Étiquette sur les tuiles et la page du jeu (PS5, STEAM, EPIC…)."""
+        return self.platform
+
     def fail_hint(self, game):
         """Complément du message « Le jeu n'a pas démarré. »"""
         return ""

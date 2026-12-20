@@ -20,10 +20,13 @@ class Game:
         self.sizes = None        # {"jeu", "sauvegardes", "captures"} en octets, calculé en arrière-plan
         self.disk_hint = 0       # Steam : SizeOnDisk du manifeste
         self.shortcut = False    # Steam : raccourci non-Steam
+        self.store = ""          # Heroic : legendary | gog | nile | sideload
 
     @property
     def uid(self):
         """Clé unique « <source>:<id> » : temps de jeu, et plus tard réglages par jeu et jaquettes."""
         if self.source == "steam":
             return f"steam:{self.appid}" if self.appid else "steam:bigpicture"
+        if self.source == "heroic":
+            return f"heroic:{self.appid}"          # appName d'Heroic (Epic : nom, GOG : nombre, Amazon : id)
         return f"{self.source}:{self.title_id or os.path.basename(self.path.rstrip('/'))}"

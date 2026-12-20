@@ -1,0 +1,17 @@
+{
+  "games": [
+    {
+      "runner": "sideload",
+      "app_name": "sl-pixel",
+      "title": "Pixel Quest",
+      "install": {
+        "executable": "@HOME@/Games/Heroic/PixelQuest/pixelquest.sh",
+        "platform": "linux"
+      },
+      "folder_name": "@HOME@/Games/Heroic/PixelQuest",
+      "is_installed": true,
+      "art_cover": "",
+      "art_square": ""
+    }
+  ]
+}

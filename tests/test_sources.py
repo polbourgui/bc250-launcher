@@ -26,7 +26,7 @@ def wait_menu(m, limit=8):
 
 try:
     m = new_menu(km)
-    ok([s.id for s in km.SOURCES] == ["kyty", "steam"], "sources : Kyty puis Steam")
+    ok([s.id for s in km.SOURCES] == ["kyty", "steam", "heroic"], "sources : Kyty, Steam puis Heroic")
     gta = next(g for g in m.games if g.title_id == "PPSA38500")
     cp = next(g for g in m.games if g.appid == "1245620")
     ok(gta.source == "kyty" and gta.uid == "kyty:PPSA38500", "uid d'un jeu PS5 : kyty:<TITLEID>")

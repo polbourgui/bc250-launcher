@@ -181,6 +181,16 @@ class Menu(AnimMixin, AssetsMixin, InputMixin, NavMixin, UpdatesMixin, SystemMix
             self.disk_free = self.disk_short = "?"
             self.du = None
 
+    def games_by_source(self):
+        """[(libellé du filtre, nombre de jeux)] pour le panneau d'informations."""
+        names = dict(LIB_FILTERS)
+        out = []
+        for sid, label in LIB_FILTERS[1:]:
+            n = sum(g.source == sid for g in self.games)
+            if n:
+                out.append((names[sid], n))
+        return out
+
     def recent_games(self):
         return sorted(self.games, key=lambda g: (-self.stats.get(game_key(g))["last"], g.title.lower()))
 

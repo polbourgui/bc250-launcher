@@ -1,8 +1,9 @@
 """Sources de jeux. L'ordre de SOURCES est celui de la bibliothèque (et des filtres)."""
 from .kyty import KytySource
 from .steam import SteamSource
+from .heroic import HeroicSource
 
-SOURCES = [KytySource(), SteamSource()]
+SOURCES = [KytySource(), SteamSource(), HeroicSource()]
 BY_ID = {s.id: s for s in SOURCES}
 
 

@@ -218,6 +218,12 @@ class SteamSource(Source):
         games.sort(key=lambda g: g.title.lower())
         return games
 
+    def badge(self, game):
+        return "STEAM"
+
+    def label(self, game):
+        return "Steam"
+
     def launch_cmd(self, game):
         cmd = ["steam", "-gamepadui"]
         if game.kind == "steam":

@@ -2,7 +2,7 @@
 
 (Anciennement « Kyty minimal ». En cours de refonte en launcher multi-sources : voir `docs/PLAN-bc250-launcher.md`.)
 
-Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`) et la bibliothèque Steam. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+Une session sans bureau : labwc (compositeur Wayland léger) + `bc250-launcher`, un menu plein écran qui réunit les jeux PS5 (KytyPS5 Native, lancés avec `kytyps5-run`), la bibliothèque Steam et les jeux Epic / GOG installés avec Heroic. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
 
 ## Installation (sur la BC-250)
 
@@ -34,7 +34,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 **Barre latérale** : Accueil, Bibliothèque, Captures, Réglages (gauche depuis le bord du contenu).
 
 - **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
-- **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam (L1 / R1), tuile Steam (Big Picture).
+- **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam / Epic / GOG (L1 / R1), tuile Steam (Big Picture).
 - **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
 - **Réglages** : OBS (NDI), accueil au démarrage, thème, langue, boutons, marge TV, animations, veille de l'écran, mises à jour, stockage, actualiser, dossiers des jeux PS5, raccourcis non-Steam, jeux PS5 depuis Big Picture, bureau, redémarrer, éteindre, informations.
 - **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
@@ -53,7 +53,7 @@ Déconnecte-toi et choisis **BC-250 Launcher (manette)** sur l'écran de connexi
 | Capture d'écran en jeu PS5 | Create (appui court) | — |
 | Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
 
-**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
+**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/bc250-launcher/stats.json`, par identifiant unique (`kyty:<TITLEID>`, `steam:<AppID>`, `heroic:<appName>`). Les clés de l'ancien format sont converties au premier démarrage (copie `stats.json.bak-bc250-launcher` gardée).
 
 **Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `bc250-launcher --save-info PPSA38500`.
 
@@ -104,6 +104,20 @@ Avec Transmission, `bc250-convert-hook` (ou l'ancien nom `kyty-convert-hook`) la
 - Avant un jeu PS5, Steam est fermé automatiquement pour libérer la mémoire.
 - Premier lancement : Steam peut demander la connexion ou se mettre à jour ; le menu attend jusqu'à 10 min.
 - Un jeu installé depuis Steam apparaît après « Actualiser ».
+
+## Epic, GOG et Amazon (Heroic)
+
+Les jeux installés avec **Heroic Games Launcher** (paquet `heroic-games-launcher-bin` ou Flatpak
+`com.heroicgameslauncher.hgl`) apparaissent dans la bibliothèque avec une pastille EPIC, GOG, AMAZON ou PC (jeu
+ajouté à la main dans Heroic) et leurs images déjà téléchargées par Heroic. Filtre « Epic / GOG » (L1 / R1).
+
+- Lancement : `heroic --no-gui "heroic://launch?appName=<id>&runner=<legendary|gog|nile|sideload>"` (ou
+  `flatpak run com.heroicgameslauncher.hgl …`). Heroic garde la main sur les comptes, les téléchargements,
+  Wine/Proton et la synchro des sauvegardes : règle-les une fois dans Heroic (Bureau KDE ou Steam).
+- Suivi : le jeu est « en cours » tant qu'un processus tourne dans son dossier d'installation. PS + Select 2 s le
+  ferme. Le menu attend jusqu'à 10 min au premier lancement (préfixe Wine, synchro).
+- Un jeu installé ou désinstallé dans Heroic apparaît ou disparaît après « Actualiser ».
+- Les jeux Heroic ne passent pas par gamescope depuis ce menu (Heroic a son propre réglage gamescope par jeu).
 
 ## Dossiers des jeux PS5
 

@@ -1,0 +1,12 @@
+{
+  "games": [
+    {
+      "app_name": "1207658924",
+      "title": "Nebula Drift",
+      "runner": "gog",
+      "art_square": "https://example.invalid/art/nebula_sq.jpg",
+      "art_cover": "https://example.invalid/art/nebula_cover.jpg",
+      "is_installed": true
+    }
+  ]
+}
