@@ -29,6 +29,16 @@ Le dépôt est la **source** ; le système n'utilise que les copies installées.
 `bash install.sh` puis relancer le menu (`pkill -f /usr/local/bin/kyty-menu` : l'autostart le relance)
 ou la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la session de Paul).
 
+## Où tu tournes : session cloud ou BC-250
+
+- **Session cloud** (cas habituel : Paul pilote depuis son téléphone) : tu n'as **pas** accès à la BC-250, ni à Kyty,
+  Steam, labwc, systemd de la machine ou au réseau local. Tu écris le code, tu lances `tests/setup-cloud.sh` puis
+  `tests/run_all.sh`, tu regardes les PNG, tu commites sur une branche et tu ouvres une pull request. Tout ce qui
+  dépend du vrai matériel (chemins sysfs, `amdgpu_top`, `journalctl -k`, sorties de Kyty) doit avoir une fixture ou
+  un faux binaire dans `tests/`, et ce qui reste à vérifier sur la machine est listé dans la description de la PR.
+- **Sur la BC-250** (Remote Control ou SSH) : tu peux tester pour de vrai, en respectant les règles de sécurité.
+- Déploiement par Paul sur la BC-250 : `cd ~/kyty-minimal; and git pull; and bash install.sh`.
+
 ## Tester
 
 ```
