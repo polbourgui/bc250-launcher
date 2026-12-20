@@ -10,7 +10,7 @@ bash install.sh
 ```
 
 Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
-- `/usr/local/bin/kyty-menu` et `/usr/local/bin/kyty-minimal-session`
+- `/usr/local/bin/kyty-menu` (lanceur), le code du menu dans `/usr/local/lib/bc250-launcher/`, et `/usr/local/bin/kyty-minimal-session`
 - `/usr/share/wayland-sessions/kyty-minimal.desktop`
 - `~/.config/kyty-labwc/` (configuration labwc séparée de tout autre usage)
 

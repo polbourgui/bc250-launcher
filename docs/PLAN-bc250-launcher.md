@@ -301,7 +301,7 @@ Chaque étape = une PR testée hors matériel, avec la liste de ce que Paul doit
 | # | Étape | Changement visible | À vérifier sur la BC-250 |
 | --- | --- | --- | --- |
 | 0 | **Ce plan** | — | relecture |
-| 1 | Découpage de `kyty-menu.py` en paquet `bc250_launcher/` **sans changement de comportement** (PNG identiques) | aucun | le menu se lance et tout marche comme avant |
+| 1 ✅ | Découpage de `kyty-menu.py` en paquet `bc250_launcher/` **sans changement de comportement** (PNG identiques) | aucun | le menu se lance et tout marche comme avant |
 | 2 | Renommage + migration + `install.sh`/`uninstall.sh` + session `bc250-launcher` | nom, session | migration de ses réglages, stats, thèmes ; raccourcis Steam toujours OK |
 | 3 | Interface `Source`, Kyty et Steam portés ; Steam devient une bibliothèque, handoff optionnel | bibliothèque Steam complète | lancement jeux PS5 / Steam, temps de jeu, retour au launcher |
 | 4 | i18n FR/EN, glyphes et API GameController, détection d'écran | anglais, glyphes | DualSense + une autre manette si dispo ; TV 1080p/4K |

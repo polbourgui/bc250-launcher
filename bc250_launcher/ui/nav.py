@@ -1,0 +1,307 @@
+"""Navigation : réaction aux boutons sur chaque écran."""
+from ..sources.kyty import SETTINGS, get_setting, set_setting
+from ..modules.kyty_patches import load_patches, save_patches, toggle_patch
+from ..modules.captures import list_captures
+from ..system.storage import size_total
+from ..ui.constants import A, B, DOWN, L1, LEFT, LIB_FILTERS, PAGES, R1, RIGHT, UP, X, Y
+
+
+class NavMixin:
+    def on_side(self, b):
+        if b == UP:
+            self.side_i = max(0, self.side_i - 1)
+        elif b == DOWN:
+            self.side_i = min(len(PAGES) - 1, self.side_i + 1)
+        elif b in (RIGHT, A):
+            self.focus = "content"
+            return
+        else:
+            return
+        self.page = PAGES[self.side_i][0]
+        if self.page == "captures":
+            self.captures_all = list_captures()
+
+    def to_side(self):
+        self.focus = "side"
+        self.side_i = [p[0] for p in PAGES].index(self.page)
+
+    def on_home(self, b):
+        recent = self.recent_games()
+        if not recent:
+            if b == LEFT:
+                self.to_side()
+            return
+        hero = recent[0]
+        if self.home_row == 0:
+            if b == LEFT:
+                if self.home_btn == 0:
+                    self.to_side()
+                else:
+                    self.home_btn = 0
+            elif b == RIGHT:
+                self.home_btn = 1
+            elif b == DOWN and len(recent) > 1:
+                self.home_row, self.home_col = 1, 0
+            elif b == A:
+                self.launch(hero) if self.home_btn == 0 else self.open_game(hero)
+            elif b == Y:
+                self.launch(hero)
+        else:
+            row = recent[1:]
+            if b == LEFT:
+                if self.home_col == 0:
+                    self.to_side()
+                else:
+                    self.home_col -= 1
+            elif b == RIGHT:
+                self.home_col = min(len(row) - 1, self.home_col + 1)
+            elif b == UP:
+                self.home_row = 0
+            elif b == A:
+                self.open_game(row[self.home_col])
+            elif b == Y:
+                self.launch(row[self.home_col])
+
+    def grid_cols(self, tile, gap, width):
+        return max(1, (width + gap) // (tile + gap))
+
+    def on_library(self, b):
+        games = self.library_games()
+        s = self.s
+        cols = self.grid_cols(int(230 * s), int(28 * s), self.content_rect().width)
+        if b in (L1, R1):
+            self.lib_filter = (self.lib_filter + (1 if b == R1 else -1)) % len(LIB_FILTERS)
+            self.lib_i = self.lib_scroll = 0
+            return
+        if not games:
+            if b == LEFT:
+                self.to_side()
+            return
+        i = self.lib_i
+        if b == LEFT:
+            if i % cols == 0:
+                return self.to_side()
+            i -= 1
+        elif b == RIGHT:
+            i = min(len(games) - 1, i + 1)
+        elif b == UP:
+            i = i - cols if i >= cols else i
+        elif b == DOWN:
+            i = min(len(games) - 1, i + cols)
+        elif b == A:
+            g = games[i]
+            return self.open_steam() if g.kind == "steamui" else self.open_game(g)
+        elif b == Y:
+            g = games[i]
+            return self.open_steam() if g.kind == "steamui" else self.launch(g)
+        self.lib_i = i
+
+    def on_captures(self, b):
+        caps = self.captures_all
+        cols = self.grid_cols(int(360 * self.s), int(24 * self.s), self.content_rect().width)
+        if not caps:
+            if b == LEFT:
+                self.to_side()
+            return
+        i = self.cap_i
+        if b == LEFT:
+            if i % cols == 0:
+                return self.to_side()
+            i -= 1
+        elif b == RIGHT:
+            i = min(len(caps) - 1, i + 1)
+        elif b == UP:
+            i = i - cols if i >= cols else i
+        elif b == DOWN:
+            i = min(len(caps) - 1, i + cols)
+        elif b == A:
+            return self.open_viewer(caps, i)
+        elif b == X:
+            self.viewer_list, self.viewer_i = caps, i
+            return self.ask("delete")
+        self.cap_i = i
+
+    def settings_rows(self):
+        sl = self.conf.get("sleep_min", 5)
+        return [
+            ("toggle", "OBS (sortie NDI)", "Capture et diffusion vers ton PC", self.obs_on, "obs"),
+            ("value", "Accueil au démarrage", "Steam Big Picture ou ce menu",
+             "Steam" if self.home() == "steam" else "Menu Kyty", "home"),
+            ("value", "Thème", "Couleurs de l'interface", self.theme_name, "theme"),
+            ("toggle", "Animations", "Défilements, sélection et transitions fluides", self.anim_on(), "anim"),
+            ("value", "Veille de l'écran", "Écran éteint après inactivité dans ce menu (jamais en jeu)",
+             f"{sl} min" if sl else "Jamais", "sleep"),
+            ("action", "Mises à jour", self.upd_sub(), self.upd_value(), "update"),
+            ("action", "Stockage", "Espace occupé par chaque jeu", self.disk_short, "storage"),
+            ("action", "Actualiser la bibliothèque", "Après l'ajout ou la conversion d'un jeu", "", "refresh"),
+            ("action", "Bureau KDE", "Fermer la session et revenir à l'écran de connexion", "", "desktop"),
+            ("action", "Redémarrer", "", "", "reboot"),
+            ("action", "Éteindre", "", "", "poweroff"),
+        ]
+
+    def on_settings(self, b):
+        rows = self.settings_rows()
+        if b == LEFT:
+            if rows[self.set_i][0] == "value":
+                return self.do_system(rows[self.set_i][4], step=-1)
+            return self.to_side()
+        if b == UP:
+            self.set_i = max(0, self.set_i - 1)
+        elif b == DOWN:
+            self.set_i = min(len(rows) - 1, self.set_i + 1)
+        elif b in (A, RIGHT):
+            if b == RIGHT and rows[self.set_i][0] != "value":
+                return
+            self.do_system(rows[self.set_i][4])
+
+    def on_qam(self, b):
+        rows = self.settings_rows()
+        if b == B:
+            self.qam_open = False
+        elif b == UP:
+            self.qam_i = max(0, self.qam_i - 1)
+        elif b == DOWN:
+            self.qam_i = min(len(rows) - 1, self.qam_i + 1)
+        elif b in (A, RIGHT, LEFT):
+            if b != A and rows[self.qam_i][0] != "value":
+                return
+            self.do_system(rows[self.qam_i][4], step=-1 if b == LEFT else 1)
+
+    # ------------------------------------------------------------ stockage
+    def storage_games(self):
+        games = [g for g in self.games if g.kind in ("ps5", "steam")]
+        return sorted(games, key=lambda g: (g.sizes is None, -size_total(g), g.title.lower()))
+
+    def on_storage(self, b):
+        games = self.storage_games()
+        if b == B:
+            self.storage_open = False
+        elif b == UP:
+            self.sto_i = max(0, self.sto_i - 1)
+        elif b == DOWN:
+            self.sto_i = min(max(0, len(games) - 1), self.sto_i + 1)
+        elif b == A and games:
+            self.open_game(games[self.sto_i])
+        elif b == Y and games:
+            self.launch(games[self.sto_i])
+
+    def view_key(self):
+        return (self.state == "menu", self.page, self.game_open, id(self.game) if self.game_open else 0,
+                self.gtab if self.game_open else 0, self.viewer_open, self.storage_open, bool(self.confirm),
+                self.lib_filter if self.page == "library" else 0)
+
+    # ------------------------------------------------------------ page jeu
+    def game_tabs(self):
+        if self.game and self.game.kind == "ps5":
+            return ["Aperçu", "Captures", "Émulateur", "Patchs"]
+        return ["Aperçu", "Captures"]
+
+    def open_game(self, game):
+        if game.kind == "steamui":
+            return self.open_steam()
+        self.game = game
+        self.game_open = True
+        self.gtab, self.gfocus, self.gsel, self.gscroll = 0, "play", 0, 0
+        self.patches = load_patches(game.title_id) if game.kind == "ps5" and game.title_id else []
+        self.game_caps = list_captures(game)
+
+    def game_rows(self):
+        tab = self.game_tabs()[self.gtab]
+        g = self.game
+        if tab == "Émulateur" and g.title_id:
+            return [("setting", st) for st in SETTINGS]
+        if tab == "Patchs":
+            return [("patch", i) for i in range(len(self.patches))]
+        if tab == "Captures":
+            return [("cap", i) for i in range(len(self.game_caps))]
+        return []
+
+    def on_game(self, b):
+        tabs = self.game_tabs()
+        if b == B:
+            self.game_open = False
+            return
+        if b in (L1, R1):
+            self.gtab = (self.gtab + (1 if b == R1 else -1)) % len(tabs)
+            self.gsel, self.gscroll = 0, 0
+            self.gfocus = "play"
+            return
+        if b == Y:
+            return self.launch(self.game)
+        rows = self.game_rows()
+        tab = tabs[self.gtab]
+        if self.gfocus == "play":
+            if b == A:
+                self.launch(self.game)
+            elif b == DOWN and rows:
+                self.gfocus, self.gsel = "rows", 0
+            return
+        cols = self.grid_cols(int(330 * self.s), int(22 * self.s), self.content_rect(full=True).width) \
+            if tab == "Captures" else 1
+        if b == UP:
+            if self.gsel < cols:
+                self.gfocus = "play"
+            else:
+                self.gsel -= cols
+        elif b == DOWN:
+            self.gsel = min(len(rows) - 1, self.gsel + cols)
+        elif tab == "Captures":
+            if b == LEFT:
+                self.gsel = max(0, self.gsel - 1)
+            elif b == RIGHT:
+                self.gsel = min(len(rows) - 1, self.gsel + 1)
+            elif b == A:
+                self.open_viewer(self.game_caps, self.gsel)
+            elif b == X:
+                self.viewer_list, self.viewer_i = self.game_caps, self.gsel
+                self.ask("delete")
+        elif b in (A, LEFT, RIGHT):
+            kind, data = rows[self.gsel]
+            if kind == "setting":
+                self.cycle_setting(data, -1 if b == LEFT else 1)
+            elif kind == "patch" and b == A:
+                toggle_patch(self.patches, data)
+                save_patches(self.game.title_id, self.patches)
+
+    def cycle_setting(self, st, step):
+        tid = self.game.title_id
+        cur = get_setting(tid, st)
+        values = [v for v, _ in st["choices"]]
+        if cur not in values:
+            values.append(cur)
+        new = values[(values.index(cur) + step) % len(values)]
+        try:
+            set_setting(tid, st, new)
+        except OSError as e:
+            self.flash(f"Écriture impossible : {e}")
+
+    def setting_label(self, st, value):
+        return next((label for v, label in st["choices"] if v == value), value)
+
+    # ------------------------------------------------------------ visionneuse / confirmation
+    def open_viewer(self, lst, i):
+        self.viewer_list, self.viewer_i = lst, i
+        self.viewer_open = True
+
+    def on_viewer(self, b):
+        if b == B:
+            self.viewer_open = False
+        elif b == LEFT:
+            self.viewer_i = max(0, self.viewer_i - 1)
+        elif b == RIGHT:
+            self.viewer_i = min(len(self.viewer_list) - 1, self.viewer_i + 1)
+        elif b == X:
+            self.ask("delete")
+
+    def ask(self, action):
+        self.confirm = action
+
+    def on_confirm(self, b):
+        if b == A:
+            action, self.confirm = self.confirm, None
+            if action == "delete":
+                self.delete_capture()
+            else:
+                self.do_system(action, confirmed=True)
+        elif b == B:
+            self.confirm = None
