@@ -1,0 +1,3 @@
+#!/bin/sh
+# Session « Kyty minimal » : labwc avec sa propre configuration, qui lance kyty-menu.
+exec labwc -C "$HOME/.config/kyty-labwc"

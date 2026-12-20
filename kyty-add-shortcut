@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""kyty-add-shortcut : ajoute un raccourci « non-Steam » à Steam, sans passer par l'interface.
+
+Usage : kyty-add-shortcut "Nom" /chemin/vers/programme [options de lancement…]
+Exemples :
+  kyty-add-shortcut "VacuumTube" /usr/bin/vacuumtube
+  kyty-add-shortcut "VacuumTube" /usr/bin/flatpak run rocks.shy.VacuumTube
+  kyty-add-shortcut "Firefox" /usr/bin/firefox --kiosk https://www.google.com
+
+Steam doit être fermé. Une copie de shortcuts.vdf est gardée (.bak-kyty-<date>).
+Un raccourci du même nom n'est pas ajouté deux fois.
+"""
+import glob
+import os
+import shlex
+import shutil
+import struct
+import subprocess
+import sys
+import time
+import zlib
+
+def backup(path):
+    """Copie datée de path, sans jamais écraser une copie existante."""
+    base = path + ".bak-kyty-" + time.strftime("%Y%m%d-%H%M%S")
+    bak, n = base, 1
+    while os.path.exists(bak):
+        n += 1
+        bak = f"{base}-{n}"
+    shutil.copy2(path, bak)
+
+
+T_MAP, T_STR, T_INT, T_FLOAT, T_PTR, T_WSTR, T_COLOR, T_U64, T_END, T_I64 = 0, 1, 2, 3, 4, 5, 6, 7, 8, 10
+FIXED = {T_INT: 4, T_FLOAT: 4, T_PTR: 4, T_COLOR: 4, T_U64: 8, T_I64: 8}
+
+
+def read_cstr(b, i):
+    j = b.index(b"\x00", i)
+    return b[i:j], j + 1
+
+
+def parse(b, i=0):
+    """Liste de (type, clé, valeur) ; valeur = liste pour une map, bytes sinon."""
+    items = []
+    while i < len(b):
+        t = b[i]
+        i += 1
+        if t == T_END:
+            return items, i
+        key, i = read_cstr(b, i)
+        if t == T_MAP:
+            val, i = parse(b, i)
+        elif t == T_STR:
+            val, i = read_cstr(b, i)
+        elif t in FIXED:
+            val, i = b[i:i + FIXED[t]], i + FIXED[t]
+        else:
+            raise ValueError(f"type VDF inconnu {t} à l'octet {i}")
+        items.append((t, key, val))
+    return items, i
+
+
+def dump(items):
+    out = bytearray()
+    for t, key, val in items:
+        out += bytes([t]) + key + b"\x00"
+        if t == T_MAP:
+            out += dump(val) + bytes([T_END])
+        elif t == T_STR:
+            out += val + b"\x00"
+        else:
+            out += val
+    return bytes(out)
+
+
+def s(key, value):
+    return (T_STR, key.encode(), value.encode())
+
+
+def n(key, value):
+    return (T_INT, key.encode(), struct.pack("<i", value))
+
+
+def main():
+    if len(sys.argv) < 3:
+        print(__doc__)
+        return 2
+    name, exe, opts = sys.argv[1], sys.argv[2], sys.argv[3:]
+    exe = shutil.which(exe) or exe
+    if not os.path.exists(exe):
+        sys.exit(f"Programme introuvable : {exe}")
+    if subprocess.run(["pgrep", "-x", "steam"], stdout=subprocess.DEVNULL).returncode == 0:
+        sys.exit("Steam est ouvert : ferme-le d'abord (steam -shutdown), puis relance cette commande.")
+    users = glob.glob(os.path.expanduser("~/.local/share/Steam/userdata/*/config"))
+    if not users:
+        sys.exit("Aucun profil Steam trouvé (Steam a-t-il déjà été lancé et connecté ?).")
+
+    quoted_exe = f'"{exe}"'
+    appid = zlib.crc32((quoted_exe + name).encode()) | 0x80000000
+    entry = [
+        (T_INT, b"appid", struct.pack("<I", appid)),
+        s("AppName", name), s("Exe", quoted_exe), s("StartDir", f'"{os.path.dirname(exe)}/"'),
+        s("icon", ""), s("ShortcutPath", ""), s("LaunchOptions", " ".join(shlex.quote(o) for o in opts)),
+        n("IsHidden", 0), n("AllowDesktopConfig", 1), n("AllowOverlay", 1), n("OpenVR", 0),
+        n("Devkit", 0), s("DevkitGameID", ""), n("DevkitOverrideAppID", 0), n("LastPlayTime", 0),
+        s("FlatpakAppID", ""), s("sortas", ""), (T_MAP, b"tags", []),
+    ]
+
+    for cfg in users:
+        path = os.path.join(cfg, "shortcuts.vdf")
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                items, _ = parse(f.read())
+        else:
+            items = [(T_MAP, b"shortcuts", [])]
+        root = next((v for t, k, v in items if t == T_MAP and k.lower() == b"shortcuts"), None)
+        if root is None:
+            root = []
+            items.append((T_MAP, b"shortcuts", root))
+        names = [dict((k.lower(), v) for _, k, v in sc).get(b"appname", b"").decode("utf-8", "replace")
+                 for _, _, sc in root]
+        if name in names:
+            print(f"{path} : « {name} » existe déjà, rien à faire")
+            continue
+        root.append((T_MAP, str(len(root)).encode(), entry))
+        if os.path.exists(path):
+            backup(path)
+        with open(path + ".tmp", "wb") as f:
+            f.write(dump(items) + bytes([T_END]))   # octet de fin du fichier, exigé par Steam
+        os.replace(path + ".tmp", path)
+        print(f"{path} : « {name} » ajouté")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

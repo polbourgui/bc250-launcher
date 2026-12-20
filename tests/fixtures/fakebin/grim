@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "grim $*" >> "${KYTY_TEST_CALLS:-/tmp/kyty-test-calls}"; touch "$1"

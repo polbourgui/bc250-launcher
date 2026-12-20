@@ -1,0 +1,7 @@
+#!/bin/sh
+# Appelé par Transmission à la fin d'un téléchargement (script-torrent-done-filename).
+# Lance kyty-convert dans une unité systemd à part, en priorité basse, pour ne pas bloquer Transmission.
+p="$TR_TORRENT_DIR/$TR_TORRENT_NAME"
+exec systemd-run --user --collect --unit="kyty-convert-$(date +%s)-$$" \
+    --nice=19 -p IOSchedulingClass=idle \
+    /usr/local/bin/kyty-convert "$p"

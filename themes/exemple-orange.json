@@ -1,0 +1,13 @@
+{
+  "name": "Orange",
+  "bg": "#120c08",
+  "bg2": "#3a1f0e",
+  "panel": "#21170f",
+  "row": "#2e2016",
+  "focus": "#4a3322",
+  "accent": "#ff8a1f",
+  "text": "#fff4ea",
+  "dim": "#b39a86",
+  "off": "#5a4636",
+  "warn": "#ffd166"
+}

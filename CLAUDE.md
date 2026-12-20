@@ -1,0 +1,76 @@
+# Kyty minimal — instructions pour Claude Code
+
+Session « manette seule » pour une **AMD BC-250** (APU Cyan Skillfish, gfx1013) sous **CachyOS**, qui émule des jeux
+PS5 avec **KytyPS5 Native** (paquet `kytyps5-native-git` du dépôt de MastaG) et lance aussi Steam Big Picture.
+Propriétaire : Paul. **Réponds toujours en français.** Shell de l'utilisateur : fish (donne des commandes compatibles
+fish : `; and`, pas de `&&` ni de `$(...)` dans ce que tu lui demandes de taper).
+
+Contexte complet (matériel, chemins, historique, problèmes connus) : `docs/CONTEXTE.md`. Lis-le avant tout
+changement qui touche le système, Steam, Kyty ou la session.
+
+## Ce que contient le dépôt
+
+| Fichier | Rôle | Installé dans |
+| --- | --- | --- |
+| `kyty-menu.py` | Le menu plein écran (pygame/SDL2, Wayland), un seul fichier | `/usr/local/bin/kyty-menu` |
+| `kyty-minimal-session`, `kyty-minimal.desktop` | Session de connexion labwc | `/usr/local/bin`, `/usr/share/wayland-sessions` |
+| `labwc/` | rc.xml, environment, autostart (boucle qui relance le menu) | `~/.config/kyty-labwc/` |
+| `portal/labwc-portals.conf` | ScreenCast/Screenshot via xdg-desktop-portal-wlr (OBS) | `~/.config/xdg-desktop-portal/` |
+| `kyty-handoff` | Remplace `kytyps5-run` dans les raccourcis Steam : ferme Steam, le menu lance le jeu, puis rouvre Big Picture | `/usr/local/bin` |
+| `kyty-steam-shortcuts` | Réécrit `shortcuts.vdf` (kytyps5-run ↔ kyty-handoff), `--undo` | `/usr/local/bin` |
+| `kyty-add-shortcut` | Ajoute un raccourci non-Steam (VDF binaire) | `/usr/local/bin` |
+| `kyty-convert`, `kyty-convert-hook` | Dossier de jeu → .zar → .lz4.zar (hook Transmission) | `/usr/local/bin` |
+| `kyty-update` | `pacman -Syu` lancé depuis le menu (règle sudo NOPASSWD dédiée) | `/usr/local/bin`, `/etc/sudoers.d/kyty-update` |
+| `themes/` | Thèmes JSON d'exemple | `~/.config/kyty-menu/themes/` |
+| `install.sh` / `uninstall.sh` | Déploiement / retrait | — |
+| `tests/` | Tests hors matériel (faux HOME, faux Steam/Kyty, SDL « dummy ») | — |
+
+Le dépôt est la **source** ; le système n'utilise que les copies installées. Après une modification :
+`bash install.sh` puis relancer le menu (`pkill -f /usr/local/bin/kyty-menu` : l'autostart le relance)
+ou la session (`loginctl terminate-user $USER`, **demande avant** : ça coupe la session de Paul).
+
+## Tester
+
+```
+tests/run_all.sh            # compile, vérifie les scripts bash, tests de logique + rendu PNG de chaque écran
+python3 tests/record_demo.py  # vidéo des animations dans tests/out/ (ffmpeg)
+```
+
+- Après tout changement visuel : **regarde** les PNG de `tests/out/` (lis les images), pas seulement le code.
+- Les tests ne touchent ni au vrai HOME ni à Steam : `tests/harness.py` copie `tests/fixtures/home` dans un dossier
+  temporaire et met de faux `steam`, `kytyps5-run`, `grim`, `kyty_emulator` en tête du PATH.
+- Sur la BC-250, valide ensuite pour de vrai (menu relancé, manette) et dis à Paul ce qui reste à vérifier à l'écran.
+
+## Règles de code du menu
+
+- Python 3 + pygame uniquement (paquets Arch), pas de dépendance pip.
+- Dessin sur une surface hors écran 32 bits (`self.screen`) puis blit sur l'écran : contourne un bug alpha Wayland
+  qui transformait le texte en blocs. Ne dessine jamais directement sur `self.display`.
+- Tailles toujours multipliées par `self.s` (échelle 1080p) ; teste en 720p (tests) et pense au 1080p/4K de la TV.
+- Tout ce qui est lent (disque, réseau, `pacman`, lecture d'archives .zar) va dans un fil `threading` en arrière-plan ;
+  la boucle d'affichage ne doit jamais bloquer (30 i/s au repos, 60 pendant une animation, 4 en jeu).
+- Animations : `self.ease(clé, cible)` / `self.ease_rect(...)` en pixels ; une clé non utilisée à l'image précédente
+  repart de la cible. Fondu entre écrans via `view_key()`. Respecte `self.anim_on()`.
+- Écritures de fichiers de config : `atomic_write` + copie `.bak-kytymenu` ; les valeurs utilisateur dans
+  `~/.config/KytyPS5-Native/{menu,env,vblank,patches}/<TITLEID>` priment sur `/usr/share/kytyps5-native/title-defaults`.
+- Textes de l'interface en français, ton court, façon Steam Deck / Decky.
+- Garde `LISEZMOI.md` à jour (commandes manette, fichiers installés) à chaque changement visible.
+
+## Sécurité et précautions (obligatoire)
+
+- **Jamais** de `shortcuts.vdf` modifié pendant que Steam tourne (Steam l'écrase ou le supprime). Le VDF binaire doit
+  se terminer par l'octet `0x08` final. Toujours une sauvegarde unique (`backup()` dans les scripts) avant écriture.
+- Avant toute modification système (paquets, noyau, GRUB, cmdline, `/etc`) : instantané **snapper**
+  (`sudo snapper -c root create -d "..."`), et demande à Paul.
+- Ne touche pas aux paramètres noyau amdgpu ni au BIOS sans accord explicite : la carte a été stabilisée à grand-peine
+  (voir CONTEXTE.md).
+- Pas de suspension/veille machine : seulement l'extinction de l'écran (`wlopm`).
+- Ne supprime jamais de sauvegardes de jeu (`~/.local/share/KytyPS5-Native/data/_SaveData`) ni de captures sans
+  confirmation.
+- **Hors périmètre** : déchiffrement ou extraction de paquets PS5 (.pkg). Paul fait cette étape lui-même sur Windows ;
+  ne l'écris pas et ne l'automatise pas. `kyty-convert` part d'un dossier de jeu déjà extrait.
+- Les règles sudo NOPASSWD restent limitées à une commande exacte sans argument (modèle : `kyty-update`).
+
+## Pistes ouvertes
+
+Voir la fin de `docs/CONTEXTE.md` (services embarqués à ajouter, tests en attente côté Paul).

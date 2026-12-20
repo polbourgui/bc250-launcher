@@ -1,0 +1,6 @@
+XKB_DEFAULT_LAYOUT=fr
+XCURSOR_SIZE=24
+# Firefox en X11 (XWayland) : nécessaire pour le clavier virtuel / l'overlay de Steam
+MOZ_ENABLE_WAYLAND=0
+# format « : » attendu par xdg-desktop-portal (le gestionnaire de connexion met « ; »)
+XDG_CURRENT_DESKTOP=labwc:wlroots

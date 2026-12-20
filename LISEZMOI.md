@@ -1,0 +1,114 @@
+# Kyty minimal : session manette pour la BC-250
+
+Une session sans bureau : labwc (compositeur Wayland léger) + `kyty-menu`, un menu plein écran qui liste les jeux de `~/Jeux/PS5` et les lance avec `kytyps5-run`. Aucun réglage système n'est modifié : pas de GRUB, de PAM ni de service.
+
+## Installation (sur la BC-250)
+
+```
+cd ~/kyty-minimal
+bash install.sh
+```
+
+Installe `labwc`, `xorg-xwayland` et `python-pygame`, puis :
+- `/usr/local/bin/kyty-menu` et `/usr/local/bin/kyty-minimal-session`
+- `/usr/share/wayland-sessions/kyty-minimal.desktop`
+- `~/.config/kyty-labwc/` (configuration labwc séparée de tout autre usage)
+
+Déconnecte-toi et choisis **Kyty minimal (manette)** sur l'écran de connexion.
+
+## Utilisation (interface façon Steam Deck)
+
+**Barre latérale** : Accueil, Bibliothèque, Captures, Réglages (gauche depuis le bord du contenu).
+
+- **Accueil** : grande carte « Reprendre » (dernier jeu joué) avec temps de jeu, dernière session et intitulé de la dernière sauvegarde ; rangée des jeux récents.
+- **Bibliothèque** : tous les jeux, filtres Tous / PS5 / Steam (L1 / R1), tuile Steam (Big Picture).
+- **Captures** : toutes les captures d'écran, visionneuse plein écran, suppression.
+- **Réglages** : OBS (NDI), accueil au démarrage, thème, animations, veille de l'écran, mises à jour, stockage, actualiser, bureau, redémarrer, éteindre, informations.
+- **Stockage** : barre du disque, puis chaque jeu du plus gros au plus petit (jeu, sauvegardes, captures).
+- **Page d'un jeu** : bannière, bouton Jouer, temps de jeu ; onglets Aperçu, Captures, Émulateur, Patchs (L1 / R1).
+- **Accès rapide** (bouton Options / Start) : panneau à droite façon Decky.
+
+| Action | Manette | Clavier |
+| --- | --- | --- |
+| Naviguer | Croix / stick gauche | Flèches |
+| Valider / ouvrir | A | Entrée |
+| Retour | B | Échap |
+| Jouer directement | Y | Y |
+| Supprimer une capture | X | X |
+| Onglets, filtres | L1 / R1 | Q / E |
+| Accès rapide | Options | Tab |
+| Capture d'écran en jeu PS5 | Create (appui court) | — |
+| Quitter le jeu en cours | Maintenir PS + Create 2 s | — |
+
+**Temps de jeu** : compté pour les jeux lancés depuis ce menu ou via Big Picture (jeux PS5 et Steam), enregistré toutes les 30 s dans `~/.local/share/kyty-menu/stats.json`.
+
+**Dernière sauvegarde** : le texte que le jeu écrit dans les informations de sa sauvegarde (comme la liste des sauvegardes de la PS5). Pour voir ce qui est lu : `kyty-menu --save-info PPSA38500`.
+
+**Captures** : `~/Images/Captures Kyty/<jeu>/`. Appui court sur Create pendant un jeu PS5 ; PS + Create sert à quitter, et dans les jeux Steam Create reste au jeu (capture Steam : Steam + R1).
+
+**Mises à jour** : le menu vérifie toutes les 6 h (`checkupdates`) et signale celles de KytyPS5 Native (dépôt `bc250-emulators`) et des paquets de MastaG (`bc250-cachyos`) par une pastille sur Réglages. L'installation fait un `pacman -Syu` complet via `/usr/local/bin/kyty-update`, seule commande autorisée sans mot de passe (`/etc/sudoers.d/kyty-update`). Journal : `~/.cache/kyty-menu/update.log`. Après un nouveau noyau, la ligne propose de redémarrer.
+
+**Veille de l'écran** : après 5 min sans toucher la manette dans ce menu (réglable, ou Jamais), l'écran est éteint avec `wlopm` ; n'importe quel bouton le rallume (cet appui n'agit pas). Jamais pendant un jeu ni quand Steam est ouvert (Steam a son propre réglage).
+
+**Animations** : défilements, sélection, onglets, fondus entre écrans et panneau d'accès rapide. Désactivables dans Réglages.
+
+## Steam Big Picture comme accueil
+
+Par défaut (« Accueil : Steam » dans la barre système), la session s'ouvre directement sur **Steam Big Picture**. Le menu Kyty reste en arrière-plan :
+
+- Un jeu PS5 lancé depuis Steam passe par `kyty-handoff` : Steam se ferme (mémoire libérée), le menu lance le jeu, puis rouvre Big Picture quand tu le quittes.
+- Quitter Steam (Alimentation > Quitter Steam) affiche le menu Kyty : réglages des jeux PS5, thèmes, Bureau KDE, Éteindre. La tuile Steam y rouvre Big Picture.
+- « Accueil : Menu » revient au fonctionnement précédent (le menu Kyty d'abord).
+
+Pour que les raccourcis PS5 de Steam passent par `kyty-handoff`, Steam fermé :
+
+```
+kyty-steam-shortcuts
+```
+
+À relancer après chaque `kytyps5-steam-sync` (qui remet `kytyps5-run` pour les nouveaux jeux). `kyty-steam-shortcuts --undo` remet tout comme avant. Hors de la session Kyty minimal (Plasma, mode Jeu), `kyty-handoff` lance simplement le jeu avec `kytyps5-run`.
+
+## Conversion automatique des jeux téléchargés
+
+`kyty-convert <dossier ou .zar>` : dossier du jeu (avec `eboot.bin`) → `.zar` → `.lz4.zar` rangé dans `~/Jeux/PS5` (nommé d'après l'identifiant du jeu). Le téléchargement d'origine n'est pas touché ; le `.zar` intermédiaire est supprimé. Une conversion à la fois, pause automatique pendant qu'un jeu PS5 tourne, vérification de l'archive avant de la ranger. Les `.pkg` ne sont pas pris en charge. Journal : `~/.cache/kyty-convert.log`.
+
+Avec Transmission, `kyty-convert-hook` la lance à la fin de chaque téléchargement (voir `settings.json` : `script-torrent-done-enabled` et `script-torrent-done-filename`).
+
+## Steam (Big Picture)
+
+- **Tuile Steam** (entre les jeux PS5 et les jeux Steam) : ouvre Steam en **Big Picture** (`steam -gamepadui`) pour la boutique, les téléchargements, les réglages et tous tes jeux. Quitter Steam (menu Alimentation > Quitter Steam) ramène au menu ; PS + Select 2 s ferme Steam.
+- **Jeux Steam installés** : ils apparaissent dans la rangée avec leurs images Steam et une pastille STEAM. Ils se lancent aussi via Big Picture (`steam -gamepadui steam://rungameid/<AppID>`). À la fin du jeu tu restes dans Big Picture ; quitte Steam pour revenir au menu. PS + Select 2 s ferme le jeu en cours.
+- Les outils (Proton, runtimes) et les raccourcis non-Steam (dont les jeux PS5 ajoutés par `kytyps5-steam-sync`) ne sont pas affichés.
+- Avant un jeu PS5, Steam est fermé automatiquement pour libérer la mémoire.
+- Premier lancement : Steam peut demander la connexion ou se mettre à jour ; le menu attend jusqu'à 10 min.
+- Un jeu installé depuis Steam apparaît après « Actualiser ».
+
+## Page du jeu
+
+- **Jouer** : bouton de lancement et résumé des réglages et patchs actifs.
+- **Émulateur** : mise à l'échelle, génération d'images, limite d'images, fréquence de l'écran (vblank), priorité temps réel, journal. « Par défaut » retire la ligne du fichier : Kyty applique alors sa valeur par défaut pour le jeu.
+- **Patchs** : tous les patchs du fichier `patches/<ID>.xml`, avec interrupteurs. Les patchs incompatibles se désactivent entre eux (60/40 FPS/Unlock, 1080p/720p, les deux corrections météo, etc.).
+
+Les changements sont écrits tout de suite dans `~/.config/KytyPS5-Native/`, les mêmes fichiers que le lanceur et Steam. Au premier changement, une copie de l'ancien fichier est gardée en `*.bak-kytymenu`.
+
+## Thèmes
+
+Comme CSS Loader : « Thème » dans la barre du bas fait défiler les thèmes (Steam Deck, PS5, Catppuccin Mocha, Nord, puis les tiens). Pour en créer un, copie `~/.config/kyty-menu/themes/exemple-orange.json`, change le nom et les couleurs, puis relance la session.
+
+## Vue épurée
+
+« Vue » dans la barre du bas bascule entre **Épurée** (par défaut) et **Classique**. La vue épurée reprend l'esprit de deux thèmes CSS Loader de SuchMeme :
+- **Switch Like Home** pour l'accueil : jeux alignés en bas, nom du jeu au-dessus de celui sélectionné, pas de titre de section ;
+- **Clean Gameview** pour la page du jeu : illustration en plein écran, titre en grand, bouton Jouer et une ligne de résumé, onglets en pastilles. Elle se combine avec n'importe quel thème de couleurs. L'illustration est `sce_sys/pic0.png`, extraite de l'archive du jeu au premier affichage.
+
+## Démarrage direct
+
+Une fois testé : Paramètres système > Écran de connexion > connexion automatique, session **Kyty minimal (manette)**.
+
+## En cas de souci
+
+- Journal du menu : `~/.cache/kyty-menu.log`
+- Journal du jeu : `~/.local/share/KytyPS5-Native/logs/`
+- Quitter le jeu à distance : `pkill -x kyty_emulator` en SSH
+- Revenir au bureau : `loginctl terminate-user paulb` en SSH, puis choisir Plasma
+- Désinstaller : `bash uninstall.sh`

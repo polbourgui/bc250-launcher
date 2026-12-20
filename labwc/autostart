@@ -1,0 +1,11 @@
+# Lancé par labwc au démarrage de la session « Kyty minimal ».
+# transmet la session au portail de capture (OBS, NDI)
+dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+mkdir -p "$HOME/.cache"
+(
+  # Relance le menu s'il plante ; un arrêt normal (code 0) ne le relance pas.
+  while :; do
+    /usr/local/bin/kyty-menu && break
+    sleep 2
+  done
+) >>"$HOME/.cache/kyty-menu.log" 2>&1 &

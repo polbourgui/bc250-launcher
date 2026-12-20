@@ -1,0 +1,6 @@
+#!/bin/bash
+echo "steam $*" >> "${KYTY_TEST_CALLS:-/tmp/kyty-test-calls}"
+last=${@: -1}
+case "$*" in *-shutdown*) pkill -f "fake-steam-client"; exit;; esac
+pgrep -f fake-steam-client >/dev/null || (exec -a "fake-steam-client" sleep 30) &
+case "$last" in *rungameid/*) id=${last##*/}; (exec -a "reaper SteamLaunch AppId=$id -- game" sleep 3) & ;; esac

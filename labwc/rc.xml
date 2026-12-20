@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <windowRules>
+    <!-- pas de barres de titre : tout est en plein écran -->
+    <windowRule identifier="*" serverDecoration="no"/>
+    <!-- VacuumTube (YouTube TV) : plein écran à l'ouverture -->
+    <windowRule identifier="*acuum*ube*"><action name="ToggleFullscreen"/></windowRule>
+  </windowRules>
+  <keyboard>
+    <default/>
+    <!-- secours au clavier -->
+    <keybind key="C-A-BackSpace"><action name="Exit"/></keybind>
+    <keybind key="C-A-t"><action name="Execute" command="konsole"/></keybind>
+  </keyboard>
+</labwc_config>
