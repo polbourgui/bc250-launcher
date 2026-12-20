@@ -34,6 +34,7 @@ avec la communauté :
 | Diffusion | `install.sh` maintenant, **PKGBUILD plus tard** (structure prête dès le début) |
 | Session | **labwc** par défaut, **gamescope en option par jeu** |
 | Méthode | Ce plan d'abord, puis une PR par étape |
+| Licence | **MIT** (fichier `LICENSE`, 20/12/2026) : pas de code GPL copié dans le launcher ; les outils GPL sont seulement lancés ou lus |
 
 ## 3. Session : labwc + gamescope par jeu
 
@@ -312,8 +313,8 @@ Ensuite : services embarqués (§9) dans l'ordre de `docs/CONTEXTE.md`.
 
 ## 13. Questions encore ouvertes
 
-1. **Licence** du launcher pour la diffusion (MIT, comme le control center, ou GPL-3) ? Elle conditionne la
-   réutilisation de code GPL (gaming-control-center, bc250-sleep) — les données BSD/MIT restent utilisables.
+1. ~~Licence~~ : **MIT**, décidé le 20/12/2026. Reste à faire clarifier par Necrosiak la licence de bc250-toolkit-decky
+   (BSD-3 dans `LICENSE`, GPL-3.0 dans `package.json`) avant de réutiliser sa base de correctifs par jeu.
 2. **Contact amont** : veux-tu que je prépare une proposition (issue) pour movacx/bc250-control-center sur un
    protocole « launcher » (§7.3) ? Rien ne sera publié sans ton accord.
 3. **Dossiers de jeux** : convention `~/Games/<Plateforme>` (MastaG) par défaut, en gardant `~/Jeux/PS5` chez toi ?
