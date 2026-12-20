@@ -21,7 +21,10 @@ Ce qui est marqué « non vérifié » n'a pas été confirmé sur la machine.
   `linux-cachyos-lts` sont aussi installés. Piège vu le 20/12/2026 : après une mise à jour des noyaux (7.3.8 → 7.3.9),
   `grub-mkconfig` a mis le noyau générique en entrée par défaut ; `amdgpu.bc250_*` est alors ignoré
   (`journalctl -k -b | grep "unknown parameter"`) et GTA VI saccade fortement. Vérifier après chaque mise à jour
-  de noyau ; correctif proposé : `GRUB_TOP_LEVEL="/boot/vmlinuz-linux-cachyos-bc250"` dans `/etc/default/grub`.
+  de noyau. Cause : `GRUB_DEFAULT=saved` mémorisait l'entrée « bc250 7.3.8 », disparue à la mise à jour, et
+  `GRUB_TOP_LEVEL` (réglage CachyOS) désignait le noyau générique. **Corrigé le 20/12/2026** :
+  `GRUB_TOP_LEVEL='/boot/vmlinuz-linux-cachyos-bc250'` (ligne 66 de `/etc/default/grub`), `saved_entry` effacé
+  (`grub-editenv - unset saved_entry`), `grub-mkconfig` ; instantané snapper avant.
 
 ## KytyPS5 Native
 
